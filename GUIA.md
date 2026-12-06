@@ -16,7 +16,7 @@ além das **temperaturas e potências** da CPU e da GPU e da **temperatura de ca
 | Porta | 8090 (TCP, liberada no firewall do Windows) |
 | Inicia com o Windows | sim (chave HKCU\...\Run\SnoopView) |
 | Pasta | `Tab3-SM-T211\SnoopView` (exe + `www\index.html`); a versão portátil é `SnoopView-Portatil\` |
-| Aparência | marca Snoop View, seis temas e editor visual, 6 telas |
+| Aparência | marca Snoop View, seis temas, editor visual com perfis completos, 6 telas |
 | Temperaturas | **CPU, GPU e discos: o app lê sozinho** (CPU pelo driver PawnIO). Afterburner é opcional |
 
 ### Como usar no tablet
@@ -148,7 +148,7 @@ Cartão baixinho (2 linhas) entra no modo compacto, com anel menor, para o conte
 | **Indicadores** | com um bloco selecionado, ligue/desligue anel, núcleos, temperatura, gráfico, taxas, E/S, rodapé, segundos, data ou lista de alertas. |
 | **Discos no painel** | uma pílula por disco (com a temperatura dele) e a pílula **todos**: `C:` mostra só o sistema, `D:`/`E:`/pendrive mostra o escolhido, **todos** mostra a lista com todos os discos e a % de cada um. |
 | **Extras do painel** | **gráficos e barras** (histórico), **temperaturas** (as faixas de °C) e **relógio do topo** continuam valendo para o painel inteiro. |
-| **Perfis** | crie, duplique, renomeie e exclua perfis de **layout** (até 12). Cada um guarda cartões, posições, colunas, espaçamento e encaixe. O tema e os indicadores são globais. O perfil **Padrão** não pode ser excluído. |
+| **Perfis** | até 12 perfis completos. Cada um guarda layout, widgets, sensores, tema, cores, preferências visuais, pontos dos gráficos e intervalo de atualização. Crie, renomeie, duplique, exclua, exporte e importe. O perfil **Padrão** não pode ser renomeado nem excluído. O botão da prévia também leva você ao perfil ativo. |
 | **Prévia** | abre o painel em 1024×600, com os gráficos redesenhados, sem sair do editor. Fecha em **fechar**, no fundo ou com `Esc`. |
 | **salvar no PC** | grava a configuração (a etiqueta muda de “não salvo” para “salvo”). Nada é gravado sozinho. |
 | **padrão** | volta o layout de fábrica (3 colunas, seis cartões, espaçamento 9) e mantém tema, indicadores e os demais perfis. Pede confirmação. |
@@ -156,6 +156,37 @@ Cartão baixinho (2 linhas) entra no modo compacto, com anel menor, para o conte
 Se apagar o `config.json`, o painel volta ao padrão. O estúdio não muda o que o app mede,
 só o que aparece na tela. A escolha dos discos também fica gravada ali (chave `diskSel`):
 `"*"` = todos, `"C:"`/`"D:"` = aquele disco, vazio = o disco do sistema.
+
+### Perfis prontos (completo, gaming, minimalista…)
+Na primeira vez o app já traz cinco perfis prontos, além do **Padrão** (que guarda a tela
+como você deixou):
+
+| Perfil | Para quê |
+|---|---|
+| **Completo** | tudo ligado: processador, memória, placa de vídeo, rede, armazenamento, processos, relógio, temperaturas, gráficos e alertas. |
+| **Gaming** | CPU, GPU, memória e temperaturas em primeiro plano, com gráficos e pontos de histórico mais longos para ver o que aconteceu durante a partida. |
+| **Minimalista** | só processador, memória, rede e relógio — limpo e legível de longe, sem brilho nem desfoque. |
+| **Monitoramento térmico** | temperaturas, gráficos e discos, com o histórico dos sensores em destaque. |
+| **Diagnóstico** | processos, alertas, gráficos e rede, junto da central de diagnóstico. |
+
+| Botão | O que faz |
+|---|---|
+| **lista de perfis** | aplica o perfil escolhido na hora, com o tema, as cores e os widgets dele. A troca só vale depois de **salvar no PC**. |
+| **nome do novo perfil → criar** | cria um perfil vazio a partir do que está na tela agora (até 12). |
+| **novo nome do perfil → renomear** | renomeia o perfil ativo. Esse botão fica desligado no **Padrão**. |
+| **duplicar atual** | copia o perfil ativo inteiro, com um nome novo automático (`Gaming 2`, `Gaming 3`…). |
+| **excluir** | apaga o perfil ativo e volta para o **Padrão**. Pede confirmação. |
+| **exportar atual** / **exportar todos** | baixa um arquivo `.json` com os perfis escolhidos (o Chrome salva em Downloads). |
+| **importar** | escolhe um arquivo `.json`, **mostra o que foi validado** e só aplica depois de tocar em **importar** de novo. |
+
+O que você apagar não volta: os perfis prontos entram **uma única vez**, na primeira
+execução (chave `seeded` do `config.json`). Se apagar o **Gaming**, ele não reaparece.
+
+Importar é seguro e não aplica nada sozinho: o app lê o JSON, confere formato, nome, layout,
+cardápio de widgets, tema, cores e gráficos, e monta o perfil de novo campo por campo.
+**Nenhum código do arquivo é executado** e um arquivo inválido só mostra o motivo na tela.
+Perfis importados ganham um nome com ` (2)`, ` (3)` quando o nome já existe e não substituem
+nada. O arquivo é limitado a 256 KB.
 
 Depois de salvar, recarregue a página no tablet para ver o layout novo. O app em si não
 precisa ser reiniciado.

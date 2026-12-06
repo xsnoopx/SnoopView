@@ -1419,6 +1419,24 @@
   .s8profileadd input { flex:1; margin-right:4px; }
   .s8profileacts { display:flex; margin-top:4px; }
   .s8profileacts .s8btn { flex:1; padding:6px 3px; }
+  .s8profilerow { display:flex; margin-top:4px; }
+  .s8profilerow input { flex:1; margin-right:4px; }
+  .s8profilerow .s8btn { flex:0 0 64px; padding:6px 3px; }
+  .s8profileio { display:flex; flex-wrap:wrap; margin-top:2px; }
+  .s8profileio .s8btn { flex:1 1 30%; padding:6px 3px; margin:4px 4px 0 0; }
+  .s8profileio .s8btn:last-child { margin-right:0; }
+  .s8btn:disabled { opacity:.4; cursor:default; filter:saturate(.45); }
+  .s8file { display:none; }
+  .s8importbox { margin-top:6px; border:1px solid rgba(138,182,255,.16); border-radius:8px; padding:6px 7px; background:rgba(140,180,255,.045); }
+  .s8importbox.bad { border-color:rgba(255,95,109,.42); background:rgba(255,95,109,.05); }
+  .s8importtitle { font:700 8.7px/1.2 'Segoe UI',Roboto,sans-serif; color:#dcecff; }
+  .s8importbox.bad .s8importtitle { color:#ffb3b8; }
+  .s8importlist { max-height:84px; overflow-y:auto; margin-top:4px; color:#8ea6c4; font-size:8px; line-height:1.45; }
+  .s8importlist b { color:#dff6ff; font-weight:600; }
+  .s8importwarn { margin-top:4px; color:#7d93b3; font-size:7.5px; line-height:1.35; }
+  .s8importacts { display:flex; margin-top:5px; }
+  .s8importacts .s8btn { flex:1; padding:5px 4px; }
+  .s8importacts .s8btn + .s8btn { margin-left:4px; }
   .s8note { font-size:7.8px; color:#6d82a2; line-height:1.35; margin-top:5px; }
   .s8foot { flex:0 0 auto; display:flex; align-items:center; justify-content:space-between; padding-top:6px; border-top:1px solid rgba(138,182,255,.08); }
   .s8foot span { font-size:8.3px; color:#7d94b4; }
@@ -1485,6 +1503,17 @@
   body.light .s8row > span.lb { font-size:8.8px; letter-spacing:.9px; color:#36536f; }
   body.light .s8colors label { font-size:8.2px; font-weight:600; letter-spacing:.7px; color:#36536f; }
   body.light .s8theme { font-size:8.2px; }
+  body.light .s8profiles select,
+  body.light .s8profiles input[type=text] { background:rgba(255,255,255,.62); border-color:rgba(20,50,80,.16); color:#28445f; }
+  body.light .s8profiles select option { background:#fff; color:#28445f; }
+  body.light .s8importbox { background:rgba(255,255,255,.64); border-color:rgba(20,50,80,.16); }
+  body.light .s8importbox.bad { background:rgba(220,38,38,.055); border-color:rgba(190,30,45,.4); }
+  body.light .s8importtitle { color:#17324b; }
+  body.light .s8importbox.bad .s8importtitle { color:#a51f2d; }
+  body.light .s8importlist { color:#48627d; }
+  body.light .s8importlist b { color:#0d3b57; }
+  body.light .s8importwarn, body.light .s8note { color:#4e6680; }
+  body.light .s8foot { border-top-color:rgba(20,50,80,.1); }
   body.light .cblk span { color:#14314e; font-size:9.2px; }
   body.light .cblk em { color:#3f5c77; font-size:8px; }
   body.light .s8selbox, body.light .s8inds { background:rgba(20,50,80,.04); }
@@ -1885,12 +1914,26 @@
 
         <div class="s8pane" id="stpProfiles">
           <div class="s8group">
-            <div class="s8row"><span class="lb">perfil de layout</span><span class="s8val" id="stProfileCount">1</span></div>
-            <div class="s8profiles"><select id="stProfile" aria-label="perfil de layout"></select>
+            <div class="s8row"><span class="lb">perfil do painel</span><span class="s8val" id="stProfileCount">1</span></div>
+            <div class="s8profiles"><select id="stProfile" aria-label="perfil do painel"></select>
+              <div class="s8profilerow"><input type="text" id="stProfileRename" maxlength="28" placeholder="novo nome do perfil"><button type="button" class="s8btn ghost" id="stProfileRenameBtn">renomear</button></div>
               <div class="s8profileadd"><input type="text" id="stProfileName" maxlength="28" placeholder="nome do novo perfil"><button type="button" class="s8btn primary" id="stProfileAdd">criar</button></div>
               <div class="s8profileacts"><button type="button" class="s8btn ghost" id="stProfileDup">duplicar atual</button><button type="button" class="s8btn danger" id="stProfileDel">excluir</button></div>
+              <div class="s8profileio"><button type="button" class="s8btn ghost" id="stProfileExport">exportar atual</button><button type="button" class="s8btn ghost" id="stProfileExportAll">exportar todos</button><button type="button" class="s8btn ghost" id="stProfileImport">importar</button></div>
+              <input type="file" id="stProfileFile" class="s8file" accept=".json,application/json">
+              <div class="s8importbox hidden" id="stImportBox" aria-live="polite">
+                <div class="s8importtitle" id="stImportTitle">verificando arquivo…</div>
+                <div class="s8importlist" id="stImportList"></div>
+                <div class="s8importwarn">somente dados do perfil. nenhum código do arquivo é executado.</div>
+                <div class="s8importacts"><button type="button" class="s8btn ghost" id="stImportCancel">cancelar</button><button type="button" class="s8btn primary" id="stImportApply" disabled>importar</button></div>
+              </div>
             </div>
-            <div class="s8note">cada perfil guarda cartões, posições, tamanhos, colunas e espaçamento. a aparência é compartilhada. use salvar para gravar o perfil no PC.</div>
+            <div class="s8note">cada perfil guarda layout, widgets, sensores, tema, cores, gráficos e atualização. importar apenas valida dados; nada é aplicado antes de confirmar.</div>
+          </div>
+          <div class="s8group">
+            <div class="s8row"><span class="lb">atualização do painel</span><select class="s8select" id="stRefresh" aria-label="atualização do painel"><option value="1000">1 segundo</option><option value="2000">2 segundos</option><option value="5000">5 segundos</option><option value="10000">10 segundos</option></select></div>
+            <div class="s8row"><span class="lb">pontos nos gráficos</span><select class="s8select" id="stChartLen" aria-label="pontos nos gráficos"><option value="30">30 pontos</option><option value="60">60 pontos</option><option value="90">90 pontos</option><option value="120">120 pontos</option><option value="180">180 pontos</option></select></div>
+            <div class="s8note">as duas opções fazem parte do perfil. a central técnica e o histórico local não são alterados.</div>
           </div>
           <div class="s8group">
             <div class="s8row"><span class="lb">ações do editor</span><button type="button" class="s8btn ghost" id="stPreview2">abrir prévia</button><button type="button" class="s8btn ghost" id="stReset2">restaurar</button></div>
@@ -2081,6 +2124,7 @@
   }
 
   function drawSpark(canvas, data, color, fixedMax) {
+    if (data && cfg.chartLen && data.length > cfg.chartLen) data = data.slice(data.length - cfg.chartLen);
     var dpr = window.devicePixelRatio || 1, w = canvas.clientWidth, h = canvas.clientHeight;
     if (!w || !h) return;
     if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
@@ -2712,9 +2756,10 @@
   window.__sv = function () { return cfg; };
   var cfg = {
     cols: 3, pal: 'neon', sparks: 1, temps: 1, clock: 1, diskSel: '',
+    chartLen: 90, refresh: 1000,
     cards: baseCards(), layout: cloneLay(DEF3),
     theme: defaultTheme(), grid: { gap: 9, snap: 1, show: 1 }, ind: baseInd(),
-    profiles: { active: 'Padrão', items: {} }
+    profiles: { active: 'Padrão', seeded: 0, items: {} }
   };
   var selK = null, dirty = false, profileDirty = false;
   function pal() {
@@ -2921,10 +2966,46 @@
     box.appendChild(a);
   }
   // ---------------- perfis ----------------
+  function cloneTheme(t) {
+    t = t || defaultTheme();
+    return {
+      name: THEMES.hasOwnProperty(t.name) ? t.name : 'neon', mode: t.mode === 'light' ? 'light' : 'dark',
+      wallpaper: t.wallpaper || 'aurora', primary: t.primary, secondary: t.secondary, graph: t.graph,
+      glow: t.glow, transparency: t.transparency, blur: t.blur, radius: t.radius
+    };
+  }
+  function cloneInd(src) {
+    var out = baseInd();
+    src = src || {};
+    for (var k in out) if (out.hasOwnProperty(k) && src[k] && typeof src[k] === 'object') {
+      var defs = INDICATORS[k] || [];
+      for (var i = 0; i < defs.length; i++) if (src[k][defs[i].k] !== undefined) out[k][defs[i].k] = src[k][defs[i].k] ? 1 : 0;
+    }
+    return out;
+  }
+  function chartLenOk(v) { return v === 30 || v === 60 || v === 90 || v === 120 || v === 180; }
+  function refreshOk(v) { return v === 1000 || v === 2000 || v === 5000 || v === 10000; }
+  function safeDiskSel(v) {
+    v = String(v === undefined || v === null ? '' : v);
+    if (v.length > 200 || !/^[A-Za-z0-9:_,.*\-]*$/.test(v)) return '*';
+    return v;
+  }
+  function nameError(v) {
+    var s = String(v === undefined || v === null ? '' : v);
+    if (!s.replace(/^\s+|\s+$/g, '')) return 'digite um nome para o perfil';
+    if (s.length > 28) return 'o nome do perfil deve ter até 28 caracteres';
+    if (/[\u0000-\u001f\u007f<>]/.test(s)) return 'o nome do perfil tem caracteres não permitidos';
+    if (s === '__proto__' || Object.prototype.hasOwnProperty.call(Object.prototype, s)) return 'esse nome não pode ser usado';
+    return null;
+  }
+  function cleanName(v) { return String(v === undefined || v === null ? '' : v).replace(/^\s+|\s+$/g, ''); }
   function snapState() {
     return {
-      cols: cfg.cols, layout: cloneLay(cfg.layout), cards: cloneMap(cfg.cards),
-      grid: { gap: cfg.grid.gap, snap: cfg.grid.snap, show: cfg.grid.show }
+      v: 2, cols: cfg.cols, layout: cloneLay(cfg.layout), cards: cloneMap(cfg.cards),
+      grid: { gap: cfg.grid.gap, snap: cfg.grid.snap, show: cfg.grid.show },
+      theme: cloneTheme(cfg.theme), ind: cloneInd(cfg.ind),
+      diskSel: cfg.diskSel, sparks: cfg.sparks ? 1 : 0, temps: cfg.temps ? 1 : 0, clock: cfg.clock ? 1 : 0,
+      chartLen: cfg.chartLen, refresh: cfg.refresh
     };
   }
   function layoutOk(v) {
@@ -2944,9 +3025,25 @@
       cfg.grid.snap = +s.grid.snap === 2 ? 2 : 1;
       cfg.grid.show = s.grid.show === undefined ? cfg.grid.show : (s.grid.show ? 1 : 0);
     }
+    if (s.theme && typeof s.theme === 'object') {
+      cfg.theme = readTheme({ theme: s.theme });
+      cfg.pal = THEMES[cfg.theme.name] ? THEMES[cfg.theme.name].pal : (PAL[cfg.pal] ? cfg.pal : 'neon');
+    }
+    if (s.ind) cfg.ind = cloneInd(s.ind);
+    if (s.diskSel !== undefined) cfg.diskSel = safeDiskSel(s.diskSel);
+    if (s.sparks !== undefined) cfg.sparks = s.sparks ? 1 : 0;
+    if (s.temps !== undefined) cfg.temps = s.temps ? 1 : 0;
+    if (s.clock !== undefined) cfg.clock = s.clock ? 1 : 0;
+    if (chartLenOk(+s.chartLen)) cfg.chartLen = +s.chartLen;
+    if (refreshOk(+s.refresh)) cfg.refresh = +s.refresh;
+    scheduleTick();
     return true;
   }
-  function activeProfile() { return cfg.profiles && cfg.profiles.active || 'Padrão'; }
+  function own(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+  function activeProfile() {
+    var p = cfg.profiles;
+    return p && p.items && own(p.items, p.active) ? p.active : 'Padrão';
+  }
   function saveCurrentProfile() {
     if (!cfg.profiles) cfg.profiles = { active: 'Padrão', items: {} };
     var n = activeProfile();
@@ -2954,22 +3051,24 @@
   }
   function profileNames() {
     var out = [];
-    for (var k in cfg.profiles.items) if (cfg.profiles.items.hasOwnProperty(k)) out.push(k);
+    for (var k in cfg.profiles.items) if (Object.prototype.hasOwnProperty.call(cfg.profiles.items, k)) out.push(k);
     return out;
   }
   function switchProfile(name) {
-    if (!name || name === activeProfile() || !cfg.profiles.items[name]) return;
+    if (!name || name === activeProfile() || !own(cfg.profiles.items, name)) return;
     saveCurrentProfile();
     var s = cfg.profiles.items[name];
     applyState(s);
     cfg.profiles.active = name;
     selK = null;
+    if (el('stProfileRename')) el('stProfileRename').value = '';
     buildCanvas(); applyCfg(); syncStudio(); markDirty('perfil ' + name + ' carregado — não salvo');
   }
   function newProfile(name) {
-    name = String(name || '').replace(/^\s+|\s+$/g, '').slice(0, 28);
-    if (!name) { msg('digite um nome para o perfil'); return; }
-    if (cfg.profiles.items[name]) { msg('já existe um perfil com esse nome'); return; }
+    name = cleanName(name).slice(0, 28);
+    var bad = nameError(name);
+    if (bad) { msg(bad); return; }
+    if (own(cfg.profiles.items, name)) { msg('já existe um perfil com esse nome'); return; }
     if (profileNames().length >= 12) { msg('limite de 12 perfis — exclua um antes de criar outro'); return; }
     saveCurrentProfile();
     cfg.profiles.items[name] = snapState();
@@ -2977,10 +3076,26 @@
     if (el('stProfileName')) el('stProfileName').value = '';
     syncStudio(); markDirty('perfil ' + name + ' criado — salve para manter');
   }
+  function renameProfile(name) {
+    var old = activeProfile();
+    if (old === 'Padrão') { msg('o perfil Padrão não pode ser renomeado'); return; }
+    name = cleanName(name).slice(0, 28);
+    var bad = nameError(name);
+    if (bad) { msg(bad); return; }
+    if (name === old) { msg('o perfil já tem esse nome'); return; }
+    if (own(cfg.profiles.items, name)) { msg('já existe um perfil com esse nome'); return; }
+    saveCurrentProfile();
+    var data = cfg.profiles.items[old];
+    delete cfg.profiles.items[old];
+    cfg.profiles.items[name] = data;
+    cfg.profiles.active = name;
+    if (el('stProfileRename')) el('stProfileRename').value = '';
+    syncStudio(); markDirty('perfil renomeado para ' + name + ' — salve para manter');
+  }
   function duplicateProfile() {
     if (profileNames().length >= 12) { msg('limite de 12 perfis — exclua um antes de duplicar'); return; }
-    var base = activeProfile(), name = base + ' 2', n = 2;
-    while (cfg.profiles.items[name]) { n++; name = base + ' ' + n; }
+    var base = cleanName(activeProfile()).slice(0, 25), name = base + ' 2', n = 2;
+    while (own(cfg.profiles.items, name)) { n++; name = base + ' ' + n; }
     saveCurrentProfile();
     cfg.profiles.items[name] = snapState();
     cfg.profiles.active = name;
@@ -2990,12 +3105,313 @@
     var name = activeProfile();
     if (name === 'Padrão') { msg('o perfil Padrão não pode ser excluído'); return; }
     if (profileNames().length <= 1) { msg('mantenha ao menos um perfil'); return; }
-    if (!window.confirm('Excluir o perfil "' + name + '"?')) return;
+    if (!window.confirm('Excluir o perfil "' + name + '"? O layout, tema e preferências desse perfil serão removidos.')) return;
     delete cfg.profiles.items[name];
     cfg.profiles.active = 'Padrão';
     applyState(cfg.profiles.items['Padrão']);
     selK = null;
     buildCanvas(); applyCfg(); syncStudio(); markDirty('perfil excluído — não salvo');
+  }
+
+  // ---------------- perfis iniciais da Etapa 09 ----------------
+  function cardsOnly(keys) {
+    var c = baseCards(), i;
+    for (i = 0; i < KINDS.length; i++) c[KINDS[i]] = 0;
+    for (i = 0; i < keys.length; i++) if (c[keys[i]] !== undefined) c[keys[i]] = 1;
+    return c;
+  }
+  function indOnly(overrides) {
+    var r = baseInd(), k, ks, i;
+    for (k in overrides) if (overrides.hasOwnProperty(k)) {
+      ks = INDICATORS[k] || [];
+      for (i = 0; i < ks.length; i++) if (overrides[k][ks[i].k] !== undefined) r[k][ks[i].k] = overrides[k][ks[i].k] ? 1 : 0;
+    }
+    return r;
+  }
+  function presetTheme(name, wall, c1, c2, cg, glow, trans, blur, radius) {
+    var t = defaultTheme();
+    t.name = name; t.mode = 'dark'; t.wallpaper = wall;
+    t.primary = c1; t.secondary = c2; t.graph = cg;
+    t.glow = glow; t.transparency = trans; t.blur = blur; t.radius = radius;
+    return t;
+  }
+  var PROFILE_PRESETS = [
+    {
+      name: 'Completo', cols: 3, cards: ['cpu', 'mem', 'gpu', 'net', 'disk', 'proc', 'clock', 'temps', 'charts', 'alerts'],
+      layout: {
+        cpu: [1, 1, 3, 3], mem: [4, 1, 3, 3], gpu: [7, 1, 3, 3], net: [10, 1, 3, 3],
+        disk: [1, 4, 2, 3], proc: [3, 4, 2, 3], clock: [5, 4, 2, 3], temps: [7, 4, 2, 3], charts: [9, 4, 2, 3], alerts: [11, 4, 2, 3]
+      },
+      theme: presetTheme('neon', 'aurora', '#22d3ee', '#6f8cff', '#4f8bff', 100, 18, 6, 16),
+      grid: { gap: 7, snap: 1, show: 1 }, sparks: 1, temps: 1, clock: 1, chartLen: 90, refresh: 1000
+    },
+    {
+      name: 'Gaming', cols: 3, cards: ['cpu', 'mem', 'gpu', 'net', 'clock', 'temps', 'charts', 'alerts'],
+      layout: {
+        cpu: [1, 1, 4, 2], gpu: [5, 1, 4, 2], mem: [9, 1, 4, 2],
+        charts: [1, 3, 8, 2], temps: [9, 3, 4, 2],
+        net: [1, 5, 4, 2], alerts: [5, 5, 4, 2], clock: [9, 5, 4, 2]
+      },
+      theme: presetTheme('inferno', 'mesh', '#ff7a18', '#ff3d81', '#ffb545', 120, 10, 8, 14),
+      grid: { gap: 9, snap: 2, show: 1 }, sparks: 1, temps: 1, clock: 1, chartLen: 120, refresh: 1000
+    },
+    {
+      name: 'Minimalista', cols: 2, cards: ['cpu', 'mem', 'net', 'clock'],
+      layout: {
+        cpu: [1, 1, 6, 3], mem: [7, 1, 6, 3], net: [1, 4, 6, 3], clock: [7, 4, 6, 3]
+      },
+      theme: presetTheme('stealth', 'grid', '#7ef0c0', '#9fb6ff', '#7ef0c0', 60, 30, 0, 10),
+      grid: { gap: 14, snap: 2, show: 0 }, sparks: 0, temps: 0, clock: 1, chartLen: 60, refresh: 2000,
+      ind: { cpu: { cores: 0, detail: 0 }, mem: { graph: 0, temp: 0, detail: 0 }, net: { graph: 0, detail: 0 } }
+    },
+    {
+      name: 'Monitoramento térmico', cols: 3, cards: ['cpu', 'gpu', 'disk', 'temps', 'charts', 'alerts'],
+      layout: {
+        temps: [1, 1, 3, 3], cpu: [4, 1, 3, 3], gpu: [7, 1, 3, 3], disk: [10, 1, 3, 3],
+        charts: [1, 4, 8, 3], alerts: [9, 4, 4, 3]
+      },
+      theme: presetTheme('ice', 'aurora', '#62e6ff', '#7aa7ff', '#ffb545', 90, 20, 6, 16),
+      grid: { gap: 8, snap: 1, show: 1 }, sparks: 1, temps: 1, clock: 0, chartLen: 120, refresh: 1000
+    },
+    {
+      name: 'Diagnóstico', cols: 3, cards: ['cpu', 'mem', 'gpu', 'net', 'disk', 'proc', 'temps', 'charts', 'alerts'],
+      layout: {
+        cpu: [1, 1, 3, 3], mem: [4, 1, 3, 3], gpu: [7, 1, 3, 3], net: [10, 1, 3, 3],
+        disk: [1, 4, 2, 3], proc: [3, 4, 2, 3], temps: [5, 4, 2, 3], charts: [7, 4, 3, 3], alerts: [10, 4, 3, 3]
+      },
+      theme: presetTheme('purple', 'mesh', '#b388ff', '#6f8cff', '#4f8bff', 80, 24, 5, 12),
+      grid: { gap: 7, snap: 1, show: 1 }, sparks: 1, temps: 1, clock: 0, chartLen: 90, refresh: 2000
+    }
+  ];
+  function presetSnapshot(def) {
+    var theme = cloneTheme(def.theme), cards = cardsOnly(def.cards), layout = cloneLay(DEF3), key;
+    for (key in def.layout) if (def.layout.hasOwnProperty(key)) layout[key] = def.layout[key].slice();
+    return {
+      v: 2, cols: def.cols, layout: layout, cards: cards,
+      grid: { gap: def.grid.gap, snap: def.grid.snap, show: def.grid.show },
+      theme: theme, ind: indOnly(def.ind || {}), diskSel: '*',
+      sparks: def.sparks, temps: def.temps, clock: def.clock,
+      chartLen: def.chartLen, refresh: def.refresh
+    };
+  }
+  function seedStage9() {
+    if (!cfg.profiles) cfg.profiles = { active: 'Padrão', items: {} };
+    if (cfg.profiles.seeded) return;
+    var names = profileNames();
+    for (var i = 0; i < PROFILE_PRESETS.length && names.length < 12; i++) {
+      var n = PROFILE_PRESETS[i].name;
+      if (!cfg.profiles.items[n]) { cfg.profiles.items[n] = presetSnapshot(PROFILE_PRESETS[i]); names.push(n); }
+    }
+    cfg.profiles.seeded = 1;
+  }
+  var pendingImport = null;
+  function profileBundle(onlyActive) {
+    saveCurrentProfile();
+    var names = onlyActive ? [activeProfile()] : profileNames(), list = [];
+    for (var i = 0; i < names.length; i++) {
+      var n = names[i];
+      list.push({ name: n, data: cfg.profiles.items[n] });
+    }
+    return {
+      format: 'snoopview-profiles', version: 1, app: 'Snoop View',
+      exportedAt: new Date().toISOString(), active: activeProfile(), profiles: list
+    };
+  }
+  function slugName(v) {
+    return String(v || 'perfil').normalize ? String(v || 'perfil').normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9._-]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase() : 'perfil';
+  }
+  function downloadProfiles(onlyActive) {
+    var bundle = profileBundle(onlyActive);
+    if (bundle.profiles.length > 12) { msg('limite de 12 perfis — exportação cancelada'); return; }
+    var text = JSON.stringify(bundle, null, 2);
+    if (text.length > 262144) { msg('os perfis passaram do limite de 256 KB — exportação cancelada'); return; }
+    var name = onlyActive ? 'snoopview-perfil-' + (slugName(activeProfile()) || 'perfil') + '.json' : 'snoopview-perfis.json';
+    var blob = new Blob([text], { type: 'application/json;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = name; a.style.display = 'none';
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); URL.revokeObjectURL(url); }, 1200);
+    msg((onlyActive ? 'perfil exportado' : 'todos os perfis exportados') + ' — downloads/' + name);
+  }
+  function numIn(v, a, b) { return typeof v === 'number' && isFinite(v) && Math.floor(v) === v && v >= a && v <= b; }
+  function bitIn(v, d) { return v === undefined ? d : (v === 0 || v === false ? 0 : (v === 1 || v === true ? 1 : null)); }
+  function validateProfileData(d) {
+    if (!d || typeof d !== 'object' || Array.isArray(d)) throw new Error('dados do perfil ausentes');
+    if (d.v !== 2 && d.v !== undefined) throw new Error('versão de perfil desconhecida');
+    if (!d.cards || typeof d.cards !== 'object' || Array.isArray(d.cards)) throw new Error('lista de widgets ausente');
+    if (!d.layout || typeof d.layout !== 'object' || Array.isArray(d.layout)) throw new Error('layout ausente');
+    var cards = baseCards(), any = 0, i, j, k;
+    for (i = 0; i < KINDS.length; i++) {
+      k = KINDS[i];
+      if (d.cards[k] === undefined) { cards[k] = 0; continue; }
+      var bit = bitIn(d.cards[k], 0);
+      if (bit === null) throw new Error('valor inválido no widget ' + k);
+      cards[k] = bit; if (bit) any++;
+    }
+    if (!any) throw new Error('o perfil não tem nenhum widget ligado');
+    var layout = cloneLay(DEF3);
+    for (i = 0; i < KINDS.length; i++) {
+      k = KINDS[i];
+      if (d.layout[k] === undefined) {
+        if (cards[k]) throw new Error('posição ausente para ' + k);
+        continue;
+      }
+      var a = d.layout[k];
+      if (!a || typeof a !== 'object' || a.length !== 4) throw new Error('posição inválida para ' + k);
+      for (j = 0; j < 4; j++) if (!numIn(+a[j], 0, 1000) || Math.floor(+a[j]) !== +a[j]) throw new Error('posição inválida para ' + k);
+      if (!layoutOk(a)) throw new Error('posição fora da grade para ' + k);
+      layout[k] = [+a[0], +a[1], +a[2], +a[3]];
+    }
+    for (i = 0; i < KINDS.length; i++) if (cards[KINDS[i]]) for (j = i + 1; j < KINDS.length; j++) {
+      if (cards[KINDS[j]] && overlaps(layout[KINDS[i]], layout[KINDS[j]])) throw new Error('widgets sobrepostos: ' + KINDS[i] + ' e ' + KINDS[j]);
+    }
+    if (!d.grid || typeof d.grid !== 'object') throw new Error('grade ausente');
+    if (!numIn(+d.grid.gap, 0, 16)) throw new Error('espaçamento inválido');
+    if (+d.grid.snap !== 1 && +d.grid.snap !== 2) throw new Error('encaixe inválido');
+    var show = bitIn(d.grid.show, 1);
+    if (show === null) throw new Error('visibilidade da grade inválida');
+    var cols = d.cols === undefined ? 3 : +d.cols;
+    if (cols !== 2 && cols !== 3) throw new Error('colunas inválidas');
+    var t = d.theme;
+    if (!t || typeof t !== 'object' || !THEMES.hasOwnProperty(t.name)) throw new Error('tema ausente ou desconhecido');
+    if (t.mode !== 'dark' && t.mode !== 'light') throw new Error('modo do tema inválido');
+    if (['aurora', 'mesh', 'grid', 'solid'].indexOf(t.wallpaper) < 0) throw new Error('papel de parede inválido');
+    if (!isHex(t.primary) || !isHex(t.secondary) || !isHex(t.graph)) throw new Error('cor inválida no tema');
+    if (!numIn(t.glow, 0, 160) || !numIn(t.transparency, 0, 85) || !numIn(t.blur, 0, 14) || !numIn(t.radius, 0, 26)) throw new Error('medida visual inválida');
+    var ind = baseInd();
+    if (d.ind !== undefined) {
+      if (!d.ind || typeof d.ind !== 'object' || Array.isArray(d.ind)) throw new Error('indicadores inválidos');
+      for (i = 0; i < KINDS.length; i++) {
+        k = KINDS[i];
+        if (!d.ind[k]) continue;
+        if (typeof d.ind[k] !== 'object' || Array.isArray(d.ind[k])) throw new Error('indicadores inválidos em ' + k);
+        var defs = INDICATORS[k] || [];
+        for (j = 0; j < defs.length; j++) if (d.ind[k][defs[j].k] !== undefined) {
+          var ib = bitIn(d.ind[k][defs[j].k], 1);
+          if (ib === null) throw new Error('indicador inválido em ' + k);
+          ind[k][defs[j].k] = ib;
+        }
+      }
+    }
+    var diskSel = d.diskSel === undefined ? '*' : String(d.diskSel);
+    if (diskSel.length > 200 || !/^[A-Za-z0-9:_,.*\-]*$/.test(diskSel)) throw new Error('seleção de discos inválida');
+    var sparks = bitIn(d.sparks, 1), temps = bitIn(d.temps, 1), clock = bitIn(d.clock, 1);
+    if (sparks === null || temps === null || clock === null) throw new Error('preferência visual inválida');
+    var chartLen = d.chartLen === undefined ? 90 : +d.chartLen;
+    if (!chartLenOk(chartLen)) throw new Error('quantidade de pontos inválida');
+    var refresh = d.refresh === undefined ? 1000 : +d.refresh;
+    if (!refreshOk(refresh)) throw new Error('intervalo de atualização inválido');
+    return {
+      v: 2, cols: cols, layout: layout, cards: cards,
+      grid: { gap: +d.grid.gap, snap: +d.grid.snap, show: show },
+      theme: {
+        name: t.name, mode: t.mode, wallpaper: t.wallpaper,
+        primary: String(t.primary).toLowerCase(), secondary: String(t.secondary).toLowerCase(), graph: String(t.graph).toLowerCase(),
+        glow: +t.glow, transparency: +t.transparency, blur: +t.blur, radius: +t.radius
+      },
+      ind: ind, diskSel: diskSel, sparks: sparks, temps: temps, clock: clock,
+      chartLen: chartLen, refresh: refresh
+    };
+  }
+  function parseProfileBundle(text) {
+    text = String(text);
+    if (text.length > 262144) throw new Error('arquivo maior que 256 KB');
+    text = text.replace(/^\uFEFF/, '');
+    var root;
+    try { root = JSON.parse(text); } catch (e) { throw new Error('o arquivo não é um JSON válido'); }
+    if (!root || typeof root !== 'object' || Array.isArray(root)) throw new Error('formato de arquivo desconhecido');
+    if (root.format !== 'snoopview-profiles' || root.version !== 1) throw new Error('este não é um arquivo de perfis do Snoop View');
+    if (!root.profiles || !Array.isArray(root.profiles) || !root.profiles.length) throw new Error('o arquivo não contém perfis');
+    if (root.profiles.length > 12) throw new Error('o arquivo tem mais de 12 perfis');
+    var list = [], seen = {};
+    for (var i = 0; i < root.profiles.length; i++) {
+      var p = root.profiles[i];
+      if (!p || typeof p !== 'object' || Array.isArray(p)) throw new Error('perfil ' + (i + 1) + ' inválido');
+      var name = cleanName(p.name);
+      var bad = nameError(name);
+      if (bad) throw new Error('perfil ' + (i + 1) + ': ' + bad);
+      if (seen[name]) throw new Error('o arquivo repete o perfil ' + name);
+      seen[name] = 1;
+      try { list.push({ name: name, data: validateProfileData(p.data) }); }
+      catch (e) { throw new Error('perfil "' + name + '": ' + e.message); }
+    }
+    return list;
+  }
+  function uniqueImportName(base, used) {
+    base = base.slice(0, 28);
+    if (base !== 'Padrão' && !own(cfg.profiles.items, base) && !used[base]) return base;
+    var n = 2, suffix, root;
+    do {
+      suffix = ' (' + n + ')';
+      root = base.slice(0, 28 - suffix.length);
+      if (used[root + suffix]) n++;
+    } while (own(cfg.profiles.items, root + suffix) || used[root + suffix]);
+    return root + suffix;
+  }
+  function importError(text) {
+    pendingImport = null;
+    var box = el('stImportBox'), title = el('stImportTitle'), list = el('stImportList'), apply = el('stImportApply');
+    if (!box) return;
+    box.classList.remove('hidden'); box.className = 's8importbox bad';
+    if (title) title.textContent = 'arquivo recusado';
+    if (list) { list.innerHTML = ''; var p = document.createElement('div'); p.textContent = text; list.appendChild(p); }
+    if (apply) apply.disabled = true;
+  }
+  function showImportPreview(list) {
+    var need = profileNames().length + list.length;
+    if (need > 12) { importError('o arquivo tem ' + list.length + ' perfis e só há ' + (12 - profileNames().length) + ' espaços. exclua um perfil antes de importar.'); return; }
+    var used = {}, final = [], i;
+    for (i = 0; i < list.length; i++) {
+      var nm = uniqueImportName(list[i].name, used);
+      used[nm] = 1; final.push({ name: nm, data: list[i].data });
+    }
+    pendingImport = final;
+    var box = el('stImportBox'), title = el('stImportTitle'), boxList = el('stImportList'), apply = el('stImportApply');
+    if (!box) return;
+    box.classList.remove('hidden'); box.className = 's8importbox';
+    if (title) title.textContent = final.length + (final.length === 1 ? ' perfil validado' : ' perfis validados');
+    if (boxList) {
+      boxList.innerHTML = '';
+      for (i = 0; i < final.length; i++) {
+        var row = document.createElement('div');
+        var b = document.createElement('b'); b.textContent = final[i].name;
+        var on = 0, k;
+        for (k = 0; k < KINDS.length; k++) if (final[i].data.cards[KINDS[k]]) on++;
+        row.appendChild(b); row.appendChild(document.createTextNode(' · ' + on + ' widgets · ' + (THEMES.hasOwnProperty(final[i].data.theme.name) ? THEMES[final[i].data.theme.name].label : THEMES.neon.label)));
+        boxList.appendChild(row);
+      }
+    }
+    if (apply) apply.disabled = false;
+  }
+  function readProfileFile(file) {
+    if (!file) return;
+    var field = el('stProfileFile'); if (field) field.value = '';
+    if (file.size > 262144) { importError('arquivo maior que 256 KB'); return; }
+    var reader = new FileReader();
+    reader.onload = function () {
+      try { showImportPreview(parseProfileBundle(String(reader.result || ''))); }
+      catch (e) { importError(e && e.message ? e.message : 'não foi possível ler o arquivo'); }
+    };
+    reader.onerror = function () { importError('não foi possível ler o arquivo'); };
+    reader.readAsText(file, 'utf-8');
+  }
+  function closeImport() {
+    pendingImport = null;
+    var box = el('stImportBox'); if (box) box.classList.add('hidden');
+    var f = el('stProfileFile'); if (f) f.value = '';
+  }
+  function applyImport() {
+    if (!pendingImport || !pendingImport.length) return;
+    if (profileNames().length + pendingImport.length > 12) { importError('limite de 12 perfis — importação cancelada'); return; }
+    saveCurrentProfile();
+    var count = pendingImport.length;
+    for (var i = 0; i < pendingImport.length; i++) cfg.profiles.items[pendingImport[i].name] = pendingImport[i].data;
+    pendingImport = null;
+    var box = el('stImportBox'); if (box) box.classList.add('hidden');
+    var f = el('stProfileFile'); if (f) f.value = '';
+    syncStudio(); markDirty(count + (count === 1 ? ' perfil importado' : ' perfis importados') + ' — salve para manter');
   }
   // ---------------- grade: colisão e encaixe ----------------
   function overlaps(a, b) {
@@ -3219,7 +3635,7 @@
       cfg.profiles.items['Padrão'] = snapState();
       names = ['Padrão'];
     }
-    if (!cfg.profiles.items[activeProfile()]) cfg.profiles.active = names.indexOf('Padrão') >= 0 ? 'Padrão' : names[0];
+    if (!own(cfg.profiles.items, activeProfile())) cfg.profiles.active = names.indexOf('Padrão') >= 0 ? 'Padrão' : names[0];
     var ss = el('stProfile');
     if (ss) {
       ss.innerHTML = '';
@@ -3231,8 +3647,18 @@
       }
     }
     var pc = el('stProfileCount'); if (pc) pc.textContent = names.length;
+    var pad = activeProfile() === 'Padrão';
     var del = el('stProfileDel');
-    if (del) del.disabled = activeProfile() === 'Padrão' || names.length <= 1;
+    if (del) del.disabled = pad || names.length <= 1;
+    var ren = el('stProfileRename'), renBtn = el('stProfileRenameBtn');
+    if (ren) {
+      ren.disabled = pad;
+      ren.placeholder = pad ? 'Padrão protegido' : 'novo nome do perfil';
+      ren.value = pad ? '' : (ren.value || '');
+    }
+    if (renBtn) renBtn.disabled = pad;
+    var rf = el('stRefresh'); if (rf) rf.value = String(cfg.refresh);
+    var cl = el('stChartLen'); if (cl) cl.value = String(cfg.chartLen);
   }
   function renderIndicators() {
     var box = el('stInds'); if (!box) return;
@@ -3309,6 +3735,7 @@
   }
   async function saveCfg() {
     saveCurrentProfile();
+    cfg.profiles.seeded = 1;
     markDirty('gravando…');
     try {
       var r = await fetch('/api/config', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cfg) });
@@ -3321,7 +3748,7 @@
   function readTheme(j) {
     var t = defaultTheme(), src = j && j.theme;
     if (src && typeof src === 'object') {
-      if (THEMES[src.name]) t.name = src.name;
+      if (THEMES.hasOwnProperty(src.name)) t.name = src.name;
       if (src.mode === 'light' || src.mode === 'dark') t.mode = src.mode;
       if (['aurora', 'mesh', 'grid', 'solid'].indexOf(src.wallpaper) >= 0) t.wallpaper = src.wallpaper;
       if (isHex(src.primary)) t.primary = src.primary;
@@ -3334,12 +3761,40 @@
     }
     if (j && j.pal) {
       if (PAL[j.pal]) {
-        if (!src || !THEMES[src.name]) t.name = LEGACY_THEME[j.pal] || 'neon';
+        if (!src || !THEMES.hasOwnProperty(src.name)) t.name = LEGACY_THEME[j.pal] || 'neon';
       } else if (LEGACY_PAL[j.pal]) {
         t.name = LEGACY_THEME[j.pal] || 'neon';
       }
     }
     return t;
+  }
+  function storedProfile(st) {
+    var out = snapState();
+    if (!st || typeof st !== 'object') return out;
+    if (st.cols === 2 || st.cols === 3) out.cols = st.cols;
+    if (st.layout) for (var i = 0; i < KINDS.length; i++) {
+      var k = KINDS[i], a = st.layout[k];
+      if (layoutOk(a)) out.layout[k] = [+a[0], +a[1], +a[2], +a[3]];
+    }
+    if (st.cards) for (var c = 0; c < KINDS.length; c++) {
+      var ck = KINDS[c];
+      if (st.cards[ck] !== undefined) out.cards[ck] = st.cards[ck] ? 1 : 0;
+    }
+    if (st.grid) {
+      out.grid.gap = clamp(numOr(st.grid.gap, out.grid.gap), 0, 16);
+      out.grid.snap = +st.grid.snap === 2 ? 2 : 1;
+      out.grid.show = st.grid.show === undefined ? out.grid.show : (st.grid.show ? 1 : 0);
+    }
+    if (st.theme && typeof st.theme === 'object') out.theme = readTheme({ theme: st.theme });
+    if (st.ind && typeof st.ind === 'object') out.ind = cloneInd(st.ind);
+    if (st.diskSel !== undefined) out.diskSel = safeDiskSel(st.diskSel);
+    if (st.sparks !== undefined) out.sparks = st.sparks ? 1 : 0;
+    if (st.temps !== undefined) out.temps = st.temps ? 1 : 0;
+    if (st.clock !== undefined) out.clock = st.clock ? 1 : 0;
+    if (chartLenOk(+st.chartLen)) out.chartLen = +st.chartLen;
+    if (refreshOk(+st.refresh)) out.refresh = +st.refresh;
+    out.v = 2;
+    return out;
   }
   async function loadCfg() {
     var j = null;
@@ -3356,7 +3811,7 @@
       if (j.sparks !== undefined) cfg.sparks = j.sparks ? 1 : 0;
       if (j.temps !== undefined) cfg.temps = j.temps ? 1 : 0;
       if (j.clock !== undefined) cfg.clock = j.clock ? 1 : 0;
-      if (j.diskSel !== undefined) cfg.diskSel = String(j.diskSel || '');
+      if (j.diskSel !== undefined) cfg.diskSel = safeDiskSel(j.diskSel);
       if (j.cards) for (var k in cfg.cards) if (j.cards[k] !== undefined) cfg.cards[k] = j.cards[k] ? 1 : 0;
       if (j.layout) for (var li = 0; li < KINDS.length; li++) {
         var lk = KINDS[li], a = j.layout[lk];
@@ -3375,32 +3830,30 @@
         var defs = INDICATORS[key];
         for (var di = 0; di < defs.length; di++) if (src[defs[di].k] !== undefined) cfg.ind[key][defs[di].k] = src[defs[di].k] ? 1 : 0;
       }
-      var profs = { active: 'Padrão', items: {} };
+      if (chartLenOk(+j.chartLen)) cfg.chartLen = +j.chartLen;
+      if (refreshOk(+j.refresh)) cfg.refresh = +j.refresh;
+      var profs = { active: 'Padrão', seeded: !!(j.profiles && j.profiles.seeded), items: {} };
       if (j.profiles && j.profiles.items && typeof j.profiles.items === 'object') {
         var count = 0;
         for (var pn in j.profiles.items) {
-          if (!j.profiles.items.hasOwnProperty(pn) || count >= 12) continue;
+          if (!Object.prototype.hasOwnProperty.call(j.profiles.items, pn) || count >= 12) continue;
           var st = j.profiles.items[pn];
           if (!st || typeof st !== 'object') continue;
-          var norm = { cols: st.cols, layout: {}, cards: {}, grid: {} };
-          if (st.layout) for (var pi = 0; pi < KINDS.length; pi++) {
-            var pk = KINDS[pi];
-            if (layoutOk(st.layout[pk])) norm.layout[pk] = [+st.layout[pk][0], +st.layout[pk][1], +st.layout[pk][2], +st.layout[pk][3]];
-          }
-          if (st.cards) for (var ci = 0; ci < KINDS.length; ci++) {
-            var ck = KINDS[ci];
-            if (st.cards[ck] !== undefined) norm.cards[ck] = st.cards[ck] ? 1 : 0;
-          }
-          if (st.grid) norm.grid = { gap: st.grid.gap, snap: st.grid.snap, show: st.grid.show };
-          profs.items[String(pn).slice(0, 28)] = norm;
+          var pnm = cleanName(pn).slice(0, 28);
+          if (nameError(pnm) || profs.items[pnm]) continue;
+          profs.items[pnm] = storedProfile(st);
           count++;
         }
-        if (j.profiles.active && profs.items[j.profiles.active]) profs.active = j.profiles.active;
+        if (j.profiles.active && own(profs.items, j.profiles.active)) profs.active = j.profiles.active;
       }
       if (!profs.items['Padrão']) profs.items['Padrão'] = snapState();
       cfg.profiles = profs;
-      if (!cfg.profiles.items[cfg.profiles.active]) cfg.profiles.active = 'Padrão';
-      if (cfg.profiles.items[cfg.profiles.active]) applyState(cfg.profiles.items[cfg.profiles.active]);
+      seedStage9();
+      if (!own(cfg.profiles.items, cfg.profiles.active)) cfg.profiles.active = 'Padrão';
+      if (own(cfg.profiles.items, cfg.profiles.active)) applyState(cfg.profiles.items[cfg.profiles.active]);
+    } else {
+      cfg.profiles = { active: 'Padrão', seeded: 0, items: { 'Padrão': snapState() } };
+      seedStage9();
     }
     buildCanvas(); applyCfg(); syncStudio();
     if (j) markSaved('configuração carregada');
@@ -3658,6 +4111,28 @@
     if (pname) pname.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); newProfile(pname.value); } });
     var pdup = el('stProfileDup'); if (pdup) pdup.addEventListener('click', duplicateProfile);
     var pdel = el('stProfileDel'); if (pdel) pdel.addEventListener('click', deleteProfile);
+    var pren = el('stProfileRename');
+    if (pren) pren.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); renameProfile(pren.value); } });
+    var prenBtn = el('stProfileRenameBtn'); if (prenBtn) prenBtn.addEventListener('click', function () { renameProfile(pren ? pren.value : ''); });
+    var pex = el('stProfileExport'); if (pex) pex.addEventListener('click', function () { downloadProfiles(true); });
+    var pexa = el('stProfileExportAll'); if (pexa) pexa.addEventListener('click', function () { downloadProfiles(false); });
+    var pimp = el('stProfileImport');
+    var pfile = el('stProfileFile');
+    if (pimp && pfile) pimp.addEventListener('click', function () { pfile.click(); });
+    if (pfile) pfile.addEventListener('change', function () {
+      readProfileFile(pfile.files && pfile.files[0] ? pfile.files[0] : null);
+    });
+    var pican = el('stImportCancel'); if (pican) pican.addEventListener('click', closeImport);
+    var piapp = el('stImportApply'); if (piapp) piapp.addEventListener('click', applyImport);
+    var prf = el('stRefresh'); if (prf) prf.addEventListener('change', function () {
+      cfg.refresh = refreshOk(+prf.value) ? +prf.value : 1000;
+      scheduleTick(); syncStudio(); markDirty('atualização em ' + (cfg.refresh / 1000) + ' s — não salvo');
+    });
+    var pcl = el('stChartLen'); if (pcl) pcl.addEventListener('change', function () {
+      cfg.chartLen = chartLenOk(+pcl.value) ? +pcl.value : 90;
+      if (last) paintWidgets(last);
+      syncStudio(); markDirty('gráficos com ' + cfg.chartLen + ' pontos — não salvo');
+    });
     var tabs = document.querySelectorAll('.s8tabs button');
     for (var tb = 0; tb < tabs.length; tb++) tabs[tb].addEventListener('click', function () {
       var name = this.getAttribute('data-sttab');
@@ -3847,7 +4322,13 @@
   if (location.hash === '#controles') { var kb = el('views').children[4]; kb.click(); }
   buildCanvas(); initInfoCards(); loadCfg();
 
-  tick(); setInterval(tick, 1000);
+  var tickTimer = null;
+  function scheduleTick() {
+    if (tickTimer) clearInterval(tickTimer);
+    var ms = refreshOk(+cfg.refresh) ? +cfg.refresh : 1000;
+    tickTimer = setInterval(tick, ms);
+  }
+  tick(); scheduleTick();
 })();
 </script>
 <script>

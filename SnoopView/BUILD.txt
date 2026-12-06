@@ -66,7 +66,7 @@ CENTRAL DE DIAGNOSTICO (ETAPA 07)
 - marcar analisado fica no localStorage sv.diag.v1, separado por periodo e por id
 - a central nao executa reparo, limpeza, overclock, troca de ventoinha ou encerramento
   de processo; a analise e apenas informativa e a lista de processos e somente leitura
-- AppStage em App.cs deve ser "08" para a versao aparecer no /api/system
+- AppStage em App.cs deve ser "09" para a versao aparecer no /api/system
 
 ESTUDIO VISUAL (ETAPA 08)
 - dez widgets: os seis cartoes originais + relogio, temperaturas, graficos e alertas;
@@ -78,8 +78,7 @@ ESTUDIO VISUAL (ETAPA 08)
 - seis temas (Neon, Ice Blue, Purple Night, Inferno, Stealth e Personalizado), modo
   escuro/claro, papeis de parede, cores primaria/secundaria/grafico, brilho, transparencia,
   desfoque e raio; neon/fogo/gelo/roxo antigos sao mapeados sem migracao
-- indicadores por widget; perfis independentes de layout (ate 12, Padrao nao pode ser
-  excluido) guardam cols/layout/cards/grid, enquanto tema e indicadores sao globais
+- indicadores por widget; a etapa 09 transforma os perfis em perfis completos (ver abaixo)
 - previa clona o DOM e redesenha os canvas; restaurar padrao preserva tema e outros perfis
 - config.json e aditivo (theme, grid, ind, profiles); chaves antigas continuam validas,
   nada e gravado sem o botao salvar e o arquivo de quem ja usa o app nao e migrado
@@ -87,6 +86,26 @@ ESTUDIO VISUAL (ETAPA 08)
   limite de 64 KB no POST /api/config e nao executa reparo, otimizacao ou encerramento
 - CSS/JS sem flex gap novo, sem aspect-ratio/inset e sem biblioteca externa; a previa
   e local e nao faz chamada de rede
+
+PERFIS PERSONALIZADOS (ETAPA 09)
+- seis perfis prontos na primeira execucao: Padrao, Completo, Gaming, Minimalista,
+  Monitoramento termico e Diagnostico; Padrao nunca pode ser renomeado nem excluido
+- cada perfil guarda layout, widgets, sensores (indicadores e discos), tema, cores,
+  preferencias visuais, pontos dos graficos e intervalo de atualizacao
+- criar, renomear, duplicar, excluir, ativar, exportar (atual ou todos) e importar;
+  limite de 12 perfis; duplicar usa sempre o perfil ativo
+- os perfis prontos entram uma unica vez (marcador profiles.seeded); se voce apagar um,
+  ele nao volta, e a tela abre no ultimo perfil ativo salvo
+- perfis antigos (so layout/cartoes/grade) sao completados com o tema e os indicadores
+  atuais, sem migracao do arquivo e sem perder nada
+- exportar gera um JSON "snoopview-profiles" version 1; importar valida tudo no navegador
+  e so aplica depois de confirmar. Nenhum codigo do arquivo e executado: o JSON e
+  reconstruido campo por campo, o nome e normalizado, textos vao por textContent e o
+  arquivo e limitado a 256 KB
+- importar nunca substitui um perfil: o nome recebe " (2)", " (3)" etc. e o perfil
+  importado nao passa a ser o ativo
+- /api/live e /api/history continuam iguais; config.json segue aditivo (chartLen,
+  refresh e profiles.items completos)
 
 VERSAO PORTATIL
 A pasta SnoopView-Portatil\ (e o zip) e a mesma coisa com o arquivo portatil.flag

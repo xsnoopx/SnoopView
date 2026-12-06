@@ -1,7 +1,7 @@
 # Snoop View 2.0 — Etapas 01 a 08
 
 Redesenho completo da interface (glassmorphism premium / HUD) mantendo o contrato de dados e as seis telas.
-A Etapa 01 foi 100% `www\index.html` (CSS + módulo `SV2`). A Etapa 02 estendeu o `App.cs` com sensores novos e ligou cada cartão a uma ficha de detalhes ao vivo. A Etapa 03 transformou a aba Detalhes em uma central técnica com histórico real, estatísticas por intervalo e seleção de séries. A Etapa 04 transformou a aba Sistema em uma central de inventário do computador e de processos, somente leitura. A Etapa 05 acrescentou uma central de alertas configurável, com limites por sensor, histerese, silenciamento e histórico local. A Etapa 06 acrescentou o histórico persistente em arquivos locais, com retenção configurável, comparação de períodos, picos, médias, temperaturas máximas e ocorrências de alertas. A Etapa 07 acrescentou a **Central de Diagnóstico**, que cruza o histórico local com a leitura atual usando regras determinísticas e permite marcar achados como analisados. A Etapa 08 transformou o **Estúdio** em um editor visual completo: dez widgets, grade configurável, encaixe, redimensionamento, temas, cores personalizadas, perfis independentes, prévia e restauração do padrão.
+A Etapa 01 foi 100% `www\index.html` (CSS + módulo `SV2`). A Etapa 02 estendeu o `App.cs` com sensores novos e ligou cada cartão a uma ficha de detalhes ao vivo. A Etapa 03 transformou a aba Detalhes em uma central técnica com histórico real, estatísticas por intervalo e seleção de séries. A Etapa 04 transformou a aba Sistema em uma central de inventário do computador e de processos, somente leitura. A Etapa 05 acrescentou uma central de alertas configurável, com limites por sensor, histerese, silenciamento e histórico local. A Etapa 06 acrescentou o histórico persistente em arquivos locais, com retenção configurável, comparação de períodos, picos, médias, temperaturas máximas e ocorrências de alertas. A Etapa 07 acrescentou a **Central de Diagnóstico**, que cruza o histórico local com a leitura atual usando regras determinísticas e permite marcar achados como analisados. A Etapa 08 transformou o **Estúdio** em um editor visual completo: dez widgets, grade configurável, encaixe, redimensionamento, temas, cores personalizadas, perfis independentes, prévia e restauração do padrão. A Etapa 09 transformou esses perfis em **perfis completos**: cada um guarda layout, widgets, sensores, tema, cores, preferências, pontos dos gráficos e intervalo de atualização, com cinco perfis prontos (Completo, Gaming, Minimalista, Monitoramento térmico e Diagnóstico) e operações de criar, renomear, duplicar, excluir, ativar, exportar e importar.
 
 ## Identidade
 
@@ -67,6 +67,7 @@ Todos vivem no `<style id="glass2">`, organizados por componente, e são usados 
 | ProcessFilter | `.syssearch`, `.sysfilters`, `data-pf` | busca por nome/PID e filtros de sessão |
 | ReadOnlyBadge | `.sysprocfoot` | confirma que nenhum processo é encerrado |
 | StudioCanvas | `#stCanvas`, `.cblk`, `.cblk.sel` | grade 12×6 do Estúdio, com arraste, encaixe e seleção (Etapa 08) |
+| ProfilePane | `#stpProfiles`, `#stProfile`, `#stImportBox` | aba Perfis do Estúdio: perfis completos, exportar e importar (Etapa 09) |
 | WidgetPalette | `#stCards`, `.s8chip` | liga/desliga os dez widgets do painel |
 | StudioTheme | `#stThemes`, `#stColor1`, `#stColor2`, `#stGraphColor` | seis temas e cores personalizadas |
 | StudioControls | `#stGap`, `#stSnap`, `#stCols`, `#stInds` | espaçamento, encaixe, colunas e indicadores |
@@ -401,11 +402,78 @@ Os widgets novos usam somente dados que o app já coleta: `/api/live`, o histór
 - Perfis independentes: Padrão em 3 colunas com armazenamento ligado; perfil de teste em 2 colunas e armazenamento desligado; voltar ao Padrão restaurou o primeiro estado.
 - Salvar e recarregar preservou tema, cores, espaçamento, encaixe, indicadores e perfis. O `config.json` de teste foi restaurado depois; o arquivo real não foi alterado.
 
+## Etapa 09 — perfis personalizados
+
+Na Etapa 08 o perfil guardava só o layout. Agora um perfil guarda **a montagem inteira**: quais widgets estão ligados, onde cada um fica, os sensores (indicadores), o tema e as cores, as preferências visuais, os pontos dos gráficos e o intervalo de atualização. Trocar de perfil muda o painel de ponta a ponta.
+
+### O que mudou
+
+- **Perfis completos**: `layout`, `cards`, `grid`, `theme`, `ind`, `diskSel`, `sparks`, `temps`, `clock`, `chartLen` e `refresh` viajam juntos. O esquema é versionado (`v: 2`), então a origem do arquivo é sempre reconhecível.
+- **Cinco perfis prontos** na primeira execução, ao lado do **Padrão**: **Completo** (os dez widgets, tema Neon), **Gaming** (CPU, GPU, memória e temperaturas em primeiro plano, histórico de 120 pontos, atualização de 1 s), **Minimalista** (processador, memória, rede e relógio, tema Stealth sem brilho nem desfoque, atualização de 5 s), **Monitoramento térmico** (temperaturas, gráficos e discos em tema Ice Blue) e **Diagnóstico** (processos, alertas, gráficos e rede em Purple Night).
+- **Uma única semeadura**: os prontos entram apenas quando `profiles.seeded` está ausente, e o marcador é gravado no primeiro **salvar**. Um perfil pronto apagado **não volta** a aparecer.
+- **Operações**: criar (até 12 perfis), renomear, duplicar (nome automático `X 2`, `X 3`…), excluir, ativar, **exportar atual**, **exportar todos** e **importar**. O **Padrão** é protegido: não pode ser renomeado nem excluído, e é para ele que a tela volta quando o perfil ativo desaparece.
+- **Troca imediata**: o seletor aplica o perfil na hora, chamando antes o mesmo retrato usado ao salvar, para não perder ajuste feito à mão. Nada é gravado antes de tocar em **salvar no PC**.
+- **Ativação explícita**: um perfil importado **não** se torna ativo; ele entra na lista para você escolher.
+- **Novas chaves ajustáveis por perfil**: **pontos dos gráficos** (30, 60, 90, 120 ou 180 pontos) e **atualização do painel** (1, 2, 5 ou 10 s). As duas opções também valem para a central técnica e o histórico, então a atualização lenta reduz o tráfego do tablet na mesma medida.
+
+| Perfil | widgets | tema | histórico | atualização |
+|---|---|---|---|---|
+| Padrão | os que já estavam na tela | o que já estava | 90 | 1 s |
+| Completo | todos os dez | Neon | 90 | 1 s |
+| Gaming | processador, GPU, memória, temperaturas, gráficos, rede | Inferno | 120 | 1 s |
+| Minimalista | processador, memória, rede, relógio | Stealth | 60 | 5 s |
+| Monitoramento térmico | temperaturas, gráficos, processador, GPU, armazenamento | Ice Blue | 180 | 2 s |
+| Diagnóstico | processos, alertas, gráficos, rede, processador, memória | Purple Night | 90 | 2 s |
+
+### Exportar e importar
+
+| Passo | O que acontece |
+|---|---|
+| **exportar atual** / **exportar todos** | a tela monta o pacote e baixa um único arquivo `.json` pelo Chrome. Nada é enviado para fora do PC. |
+| **importar** | abre o seletor de arquivos do próprio Chrome (limite de **256 KB**). |
+| leitura | o JSON é lido como texto, o BOM é ignorado e o `JSON.parse` acontece dentro de `try`. |
+| validação | formato e versão do pacote, quantidade de perfis, nome, layout, colisão de widgets, tema, cores, preferências, pontos dos gráficos e atualização. Cada erro aparece escrito na tela, com o nome do perfil. |
+| prévia | a caixa mostra quantos perfis passaram na validação e quais nomes serão usados. Só então o botão **importar** é habilitado. |
+| aplicação | o perfil é **remontado campo por campo** em um objeto novo. Nada do arquivo é reaproveitado por referência. |
+
+O caminho de importação **não executa código**: não há `eval`, `new Function`, `innerHTML` com dado importado nem chamada de rede. Nomes com `__proto__`, `constructor` ou qualquer campo de `Object.prototype` são recusados, os textos entram por `textContent`, e o total de perfis depois da importação não passa de 12. Perfis do formato antigo (Etapa 08) são aceitos e recebem o tema e os indicadores atuais; o arquivo exportado da Etapa 08 também continua importável.
+
+```json
+{ "format": "snoopview-profiles", "version": 1, "app": "Snoop View", "exportedAt": "2026-12-06T16:10:00.000Z", "active": "Padrão",
+  "profiles": [ { "name": "Gaming", "data": { "v": 2, "cols": 3, "layout": {}, "cards": {}, "grid": {}, "theme": {}, "ind": {}, "diskSel": "*", "sparks": 1, "temps": 1, "clock": 1, "chartLen": 120, "refresh": 1000 } } ] }
+```
+
+### Persistência e compatibilidade
+
+- O `config.json` continua aditivo. A Etapa 09 acrescenta `chartLen`, `refresh` e `profiles = { active, seeded, items }`, com os itens no formato novo. Nenhuma chave antiga foi removida.
+- Um `config.json` da Etapa 08 (perfis só de layout) é lido sem migração: cada retrato antigo é completado com o tema, os indicadores e os discos atuais. O arquivo original permaneceu **byte a byte igual** (240 bytes, SHA-256 `8CF2747F…F91D247`) durante toda a implementação.
+- Perfis são atualizados ao salvar; trocar de perfil não grava nada. O backend segue com o limite de 64 KB no `POST /api/config`; mesmo com 12 perfis completos o corpo fica bem abaixo disso.
+- `/api/live`, `/api/history`, `/api/system`, `/api/processes` e as rotas locais mantêm o mesmo contrato. **Nenhuma rota nova.**
+- O tema e os indicadores continuam existindo no topo do config para compatibilidade; a fonte da verdade passou a ser o perfil ativo.
+
+### Limites e transparência
+
+- O app não instala nada, não baixa nada e não executa comandos vindos de arquivo. Importar só muda a montagem da tela.
+- Nenhuma configuração de hardware é alterada; a central de diagnóstico continua apenas informativa.
+- Um perfil importado não substitui outro: nomes repetidos ganham ` (2)`, ` (3)` e assim por diante.
+- O tablet precisa recarregar a página depois de salvar; o app em si não precisa ser reiniciado.
+
+### Verificação
+
+- Config antigo da Etapa 08: carregou com seis perfis (Padrão + os cinco prontos), Padrão mantendo o recorte e o tema atuais; perfis com só layout foram completados com tema e indicadores.
+- Os cinco prontos foram ativados e fotografados em 1024 × 600: cada um liga os widgets certos, com o tema, os gráficos e a atualização prometidos.
+- Criar, renomear, duplicar e excluir conferidos; **Padrão** com os botões desligados; excluir o perfil ativo voltou para o Padrão.
+- Exportar atual (1 perfil, 3 KB) e exportar todos (6 perfis, 17 KB) com os dados completos.
+- Importar: arquivo válido mostrou **1 perfil validado** e aplicou como `Importado 09` sem roubar o perfil ativo; arquivo malicioso, nome gigante e widgets sobrepostos foram recusados com mensagem clara; nenhum script executado.
+- Salvar e recarregar preservou perfil ativo, widgets, tema, pontos dos gráficos e atualização; um perfil pronto apagado não voltou e um perfil importado continuou lá.
+- Prévia, modo claro e a caixa de importação conferidos em 1024 × 600 sem erro de console e sem rolagem da página; o arquivo real do app não foi alterado.
+
 ## Compatibilidade
 
 - Alvo real: Chrome 81 no Android 4.4.2 (SM-T211). Sem `flex gap`, `inset`, `aspect-ratio`; desfoque limitado a 6 px (mesmo custo da v1); nenhuma fonte ou imagem externa.
 - Backend em .NET Framework 4.8.1; o JSON de `/api/live` só ganhou o campo aditivo `ts`, nenhum nome antigo foi removido. `/api/history` é uma rota nova, somente leitura, com séries filtradas por `series`; `/api/system` e `/api/processes` também são novas e somente leitura. A Etapa 06 acrescenta `/api/local/status`, `/api/local/history`, `/api/local/retention` e `/api/local/alert`, todas locais e aditivas.
 - A Etapa 07 não acrescenta rota: usa `/api/local/history`, `/api/local/status`, `/api/processes` e `/api/live`. A central técnica usa apenas CSS/JS já suportados pelo Chrome 81 (grid/flex sem `gap`, canvas 2D, `fetch`), sem biblioteca de gráficos. A aba Sistema usa o mesmo conjunto: grid sem `gap` em flex, `fetch`, `Intl.NumberFormat`, sem biblioteca ou fonte externa. O histórico local usa o mesmo CSS/JS, XHR/fetch e canvas 2D; não adiciona dependência, fonte ou chamada externa. A Etapa 08 também não acrescenta rota: o Estúdio usa CSS grid, eventos de ponteiro, canvas 2D e `confirm` nativo; a prévia clona o DOM e redesenha os canvas. O layout novo não depende de `gap` em contêiner flex, `aspect-ratio`, `inset` nem de biblioteca externa.
+- A Etapa 09 também não acrescenta rota: exportar usa `Blob` + `URL.createObjectURL` e importar usa `FileReader` (ou `File.text`) do próprio navegador, com validação em JavaScript puro. Continua sem `eval`, sem biblioteca, sem chamada externa.
 - `config.json` não é tocado: colunas, paleta, `proc` desligado e o layout largo atual continuam valendo. O painel lê `diskSel` antigo sem migração. A retenção fica em `history\settings.txt`, não no `config.json`.
 
 ## Desempenho
