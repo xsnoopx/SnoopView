@@ -286,29 +286,344 @@
     background:rgba(8,7,15,.93); color:#f87171; font-size:15px; letter-spacing:.3px; }
   .offline.on { display:grid; }
 </style>
+<style id="glass2">
+  /* =========================================================================
+     SNOOP VIEW 2.0 — SISTEMA VISUAL "GLASS HUD"
+     Componentes (classes reutilizáveis, todas as abas):
+       .glass        GlassCard        superfície de vidro (usada em .card)
+       .sensor       SensorCard       cartão de sensor com ponto de estado .st
+       .ring/.gauge  CircularGauge    anel de progresso (trilho + arco)
+       .bar/.prog    ProgressIndicator
+       canvas.spark  LiveChart        série temporal em canvas
+       .temp         TemperatureIndicator
+       .badge        StatusBadge      pílula com ponto colorido
+       header        HardwareHeader   identidade + host + estado + navegação
+       .metric       MetricDisplay    número grande + unidade/legenda
+       .views/.nav   NavigationBar
+       .empty        EmptyState
+       .loading      LoadingState
+       .alert        AlertNotification
+     Regras: nada de gap em flex (Chrome 81), nada de inset/aspect-ratio.
+     ========================================================================= */
+  :root {
+    --bg:#04070f; --bg2:#070e1c;
+    --ink:#eef4ff; --ink2:#c8d6f2; --muted:#8a9ac0; --dim:#66759a;
+    --cyan:#22d3ee; --blue:#4f8bff; --green:#2ee6a8; --yellow:#fbbf24; --red:#ff6b6b; --purple:#a78bfa;
+    --glass-brd:rgba(138,182,255,.14);
+    --glass-hi:rgba(255,255,255,.085);
+    --r:18px;
+    --accent:#22d3ee;
+  }
+
+  body {
+    background:
+      radial-gradient(900px 620px at 8% -12%, rgba(34,211,238,.10), transparent 62%),
+      radial-gradient(760px 520px at 96% 4%, rgba(167,139,250,.09), transparent 60%),
+      radial-gradient(900px 700px at 50% 118%, rgba(79,139,255,.10), transparent 64%),
+      linear-gradient(180deg, #050a14 0%, #04070f 45%, #03060c 100%);
+    color:var(--ink);
+    font-family:'Segoe UI Variable Display','Segoe UI',Inter,Roboto,system-ui,sans-serif;
+  }
+  body::before {
+    content:''; position:fixed; top:0; left:0; right:0; bottom:0; z-index:0; pointer-events:none;
+    background-image:linear-gradient(rgba(120,170,255,.028) 1px, transparent 1px),
+                     linear-gradient(90deg, rgba(120,170,255,.028) 1px, transparent 1px);
+    background-size:32px 32px;
+    -webkit-mask-image:radial-gradient(120% 90% at 50% 0%, #000 0%, rgba(0,0,0,.35) 70%, transparent 100%);
+            mask-image:radial-gradient(120% 90% at 50% 0%, #000 0%, rgba(0,0,0,.35) 70%, transparent 100%);
+  }
+  body::after {
+    content:''; position:fixed; top:0; left:0; right:0; bottom:0; z-index:0; pointer-events:none;
+    background:radial-gradient(120% 100% at 50% 40%, transparent 55%, rgba(0,0,0,.55) 100%);
+  }
+  .aurora { opacity:1; filter:saturate(125%);
+    background:
+      radial-gradient(680px 470px at 8% -2%, rgba(34,150,255,.30), transparent 66%),
+      radial-gradient(560px 420px at 90% 2%, rgba(167,139,250,.16), transparent 65%),
+      radial-gradient(820px 600px at 52% 120%, rgba(34,224,255,.18), transparent 66%); }
+  #board { will-change:transform; }
+  .app { padding:12px 14px 13px; }
+  .app > * + * { margin-top:10px; }
+
+  /* ---------------- HardwareHeader / navegação ---------------- */
+  header { height:44px; }
+  .brand > * + * { margin-left:11px; }
+  .mark { width:32px; height:32px; border-radius:10px;
+    box-shadow:0 0 0 1px rgba(34,211,238,.35), 0 0 22px rgba(34,211,238,.18), 0 8px 20px rgba(0,0,0,.5); }
+  .title b { font-size:16.5px; letter-spacing:.5px; font-style:normal; font-weight:700;
+    background:linear-gradient(92deg,#ffffff 0%,#d8f7ff 46%,#7fe6ff 100%);
+    -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .title .sub { display:flex; align-items:center; margin-top:3px; font-size:9px; color:var(--dim); letter-spacing:.9px; }
+  .title .sub i { font-style:normal; margin:0 6px; color:rgba(138,154,192,.5); }
+  .title .sub span { white-space:nowrap; }
+  #host { color:#a9c3ee; letter-spacing:.6px; text-transform:uppercase; font-size:8.5px; }
+  #uptime { color:var(--muted); }
+
+  .status { align-items:center; }
+  .views { padding:3px; border-radius:999px; background:rgba(12,20,36,.55);
+    border:1px solid rgba(138,182,255,.12); box-shadow:inset 0 1px 0 rgba(255,255,255,.05); }
+  .views button { font:600 10.5px/1 'Segoe UI',Roboto,sans-serif; letter-spacing:.35px; padding:7px 12px;
+    color:#93a3c6; border-radius:999px; transition:color .18s, background .22s, box-shadow .22s; }
+  .views button.on { color:#03121b; background:linear-gradient(115deg,#22d3ee 0%,#4f8bff 100%);
+    box-shadow:0 4px 14px rgba(34,211,238,.28), inset 0 1px 0 rgba(255,255,255,.35); }
+
+  .live { font-size:9.5px; letter-spacing:1.5px; color:#9ff3d9; }
+  .live .dot { width:6px; height:6px; background:var(--green); animation:pulse2 2.4s infinite; }
+  @keyframes pulse2 { 0%{box-shadow:0 0 0 0 rgba(46,230,168,.55);} 60%{box-shadow:0 0 0 8px rgba(46,230,168,0);} 100%{box-shadow:0 0 0 0 rgba(46,230,168,0);} }
+  .chip { background:rgba(140,180,255,.06); border:1px solid rgba(138,182,255,.12); color:#a9b8d8;
+    font-size:9.5px; letter-spacing:.4px; }
+  .clock { font-size:18px; font-weight:600; letter-spacing:.2px; color:#f4f8ff; font-variant-numeric:tabular-nums; text-shadow:0 0 26px rgba(34,211,238,.28); }
+
+  .hbtn { width:29px; height:29px; flex:0 0 auto; display:flex; align-items:center; justify-content:center;
+    border-radius:9px; border:1px solid rgba(138,182,255,.14); background:rgba(140,180,255,.05);
+    color:#a9b8d8; cursor:pointer; padding:0; transition:background .18s, color .18s, border-color .18s; }
+  .hbtn svg { width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+  .hbtn:active { background:rgba(34,211,238,.16); color:#c9f6ff; }
+  .status > * + * { margin-left:8px; }
+
+  /* ---------------- GlassCard ---------------- */
+  .card {
+    border-radius:var(--r);
+    background:linear-gradient(158deg, rgba(40,61,96,.58) 0%, rgba(14,25,45,.5) 55%, rgba(8,15,27,.42) 100%);
+    border:1px solid rgba(150,195,255,.17);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.11), inset 0 0 46px rgba(70,130,255,.05),
+               0 26px 54px -28px rgba(0,0,0,.95), 0 2px 6px rgba(0,0,0,.28);
+    -webkit-backdrop-filter:blur(6px) saturate(115%);
+            backdrop-filter:blur(6px) saturate(115%);
+    transition:border-color .25s, box-shadow .25s, background .25s;
+  }
+  .card::before { content:''; position:absolute; left:9%; right:9%; top:0; height:1px; border-radius:2px;
+    background:linear-gradient(90deg, transparent, rgba(255,255,255,.38), transparent); opacity:.55; pointer-events:none; }
+  .card::after { left:16px; right:16px; height:1.5px; opacity:.75;
+    background:linear-gradient(90deg, transparent, var(--accent) 45%, rgba(255,255,255,.55) 50%, var(--accent) 55%, transparent); }
+  .card.warn { border-color:rgba(251,191,36,.32); box-shadow:inset 0 1px 0 var(--glass-hi), 0 20px 44px -22px rgba(0,0,0,.9); }
+  .card.crit { border-color:rgba(255,107,107,.42); box-shadow:inset 0 1px 0 rgba(255,255,255,.08), 0 0 0 1px rgba(255,107,107,.12), 0 20px 44px -20px rgba(0,0,0,.9); }
+
+  .head { align-items:center; }
+  .label { font-size:9.5px; letter-spacing:2.15px; color:#9fb2d8; font-weight:800; }
+  .tag { margin-left:auto; font-size:9px; letter-spacing:.3px; color:#a7b8dc; background:rgba(140,180,255,.06);
+    border:1px solid rgba(138,182,255,.1); padding:3px 8px; border-radius:7px; }
+  .st { width:6px; height:6px; border-radius:50%; display:inline-block; flex:0 0 auto; margin-left:7px;
+    background:var(--green); box-shadow:0 0 0 3px rgba(46,230,168,.12); transition:background .3s, box-shadow .3s; }
+  .st[data-l="warn"] { background:var(--yellow); box-shadow:0 0 0 3px rgba(251,191,36,.14); }
+  .st[data-l="crit"] { background:var(--red); box-shadow:0 0 0 3px rgba(255,107,107,.16); }
+  .st[data-l="none"] { background:#5b6885; box-shadow:0 0 0 3px rgba(91,104,133,.14); }
+
+  /* ---------------- CircularGauge ---------------- */
+  .ring { width:96px; height:96px; }
+  .ring svg { width:96px; height:96px; }
+  .ring .track { stroke:rgba(160,196,255,.075); stroke-width:8; }
+  .ring .arc { stroke-width:8; stroke-linecap:round; }
+  .ring .val b { font-size:30px; font-weight:700; letter-spacing:-1.1px; color:#f2f7ff; font-variant-numeric:tabular-nums; }
+  .ring .val i { font-size:8.5px; letter-spacing:1.1px; color:var(--dim); margin-top:2px; }
+  .card.tight .ring, .card.tight .ring svg { width:66px; height:66px; }
+  .card.tight .val b { font-size:19px; }
+
+  /* ---------------- MetricDisplay / temperatura / barra ---------------- */
+  .rate .v { font-size:25px; letter-spacing:-.9px; }
+  .rate .u { font-size:10px; letter-spacing:.4px; color:var(--dim); }
+  .kv { font-size:10.5px; color:var(--muted); }
+  .kv b { color:#e6eeff; }
+  .temp { padding:2px 7px 2px 5px; border-radius:8px; background:rgba(34,211,238,.05);
+    border:1px solid rgba(34,211,238,.10); width:max-content; }
+  .temp .ticon { color:#7fd8ea; font-weight:700; }
+  .temp b { font-size:15px; color:#8ff6e4; }
+  .temp.hot b { color:#ffbf90; } .temp.warm b { color:#ffd166; } .temp.crit b { color:#ff8080; }
+  .temp.hot { border-color:rgba(255,150,80,.22); background:rgba(255,150,80,.06); }
+  .temp.warm { border-color:rgba(251,191,36,.24); background:rgba(251,191,36,.06); }
+  .temp.crit { border-color:rgba(255,107,107,.3); background:rgba(255,107,107,.08); }
+  .temp .tpw { color:var(--dim); margin-left:6px; padding-left:6px; border-left:1px solid rgba(255,255,255,.14); font-size:9px; }
+  .temp { white-space:nowrap; }
+
+  .bar { height:6px; background:rgba(160,196,255,.075); }
+  .bar i { box-shadow:0 0 10px rgba(34,211,238,.35); }
+  .drow .dbar { background:rgba(160,196,255,.075); }
+  .drow b { font-size:10.5px; letter-spacing:.4px; }
+  .drow .dp { color:#e8f0ff; }
+  .drow .dt { color:var(--dim); }
+
+  .cores i { border-radius:2px; }
+  .proc .nm { color:#cfdcf5; }
+  .proc .track, .prow .track { background:rgba(160,196,255,.07); }
+
+  /* ---------------- LiveChart ---------------- */
+  canvas.spark { border-radius:9px; }
+
+  /* ---------------- Detalhes / Sistema ---------------- */
+  .cc { border-radius:12px; padding:5px 9px;
+    background:linear-gradient(160deg, rgba(140,180,255,.07), rgba(140,180,255,.02));
+    border:1px solid rgba(138,182,255,.08); }
+  .cc .idx b { font-size:18px; }
+  .cc .tr { height:4px; }
+  .coresGrid { height:100%; grid-auto-rows:1fr; gap:8px; }
+  .phead { color:#7787ac; border-bottom-color:rgba(160,196,255,.08); }
+  .infocol .big { font-size:18px; color:#eef5ff; text-shadow:none; }
+  .infocol .kv { font-size:10.5px; }
+  .infocol .kv b { color:#dbe7ff; }
+
+  /* ---------------- NavigationBar já estilizada acima; dica de toque ---------------- */
+  .views button:active { transform:translateY(1px); }
+
+  /* ---------------- Deck ---------------- */
+  .dtile { border-radius:18px; border:1px solid rgba(138,182,255,.11);
+    background:linear-gradient(180deg, rgba(28,44,72,.5), rgba(9,16,29,.35));
+    box-shadow:inset 0 1px 0 var(--glass-hi);
+    -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); }
+  .dtile svg { width:44px; height:44px; stroke-width:1.5; }
+  .dtile span { letter-spacing:2.4px; font-size:10.5px; color:#a9b9da; margin-top:14px; }
+  .dtile::before { content:''; position:absolute; left:0; right:0; top:0; height:60%; border-radius:18px 18px 0 0;
+    background:linear-gradient(180deg, var(--c), transparent); opacity:.05; pointer-events:none; }
+  .dtile::after { left:50%; right:auto; top:auto; bottom:0; width:46px; margin-left:-23px; height:2px; opacity:.75;
+    border-radius:2px 2px 0 0; background:linear-gradient(90deg, transparent, var(--c), transparent); }
+  .dtile:active { transform:scale(.985); background:rgba(34,211,238,.1); }
+  .dtile.ok { border-color:rgba(46,230,168,.7); background:rgba(46,230,168,.1); }
+  .dtile.no { border-color:rgba(255,107,107,.75); background:rgba(255,107,107,.1); }
+
+  /* ---------------- Studio ---------------- */
+  .cv { border-radius:14px; background-color:rgba(8,15,27,.55); border:1px solid rgba(138,182,255,.12);
+    background-image:linear-gradient(rgba(138,182,255,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(138,182,255,.07) 1px, transparent 1px); }
+  .cblk { border-radius:12px; border:1px solid rgba(138,182,255,.22); background:rgba(140,180,255,.06); }
+  .cblk.sel { border-color:rgba(34,211,238,.6); background:rgba(34,211,238,.1);
+    box-shadow:0 0 0 1px var(--c,#22d3ee), 0 8px 24px -10px rgba(34,211,238,.45); }
+  .stchip { border-radius:10px; background:rgba(140,180,255,.05); border-color:rgba(138,182,255,.1); }
+  .stchip.on { background:rgba(34,211,238,.1); border-color:rgba(34,211,238,.32); }
+  .seg { background:rgba(10,18,33,.5); border-color:rgba(138,182,255,.1); }
+  .seg button.on { background:linear-gradient(115deg,#22d3ee,#4f8bff); }
+  .btn { border-radius:12px; background:linear-gradient(115deg,rgba(34,211,238,.95),rgba(79,139,255,.95));
+    color:#03121b; border-color:rgba(255,255,255,.14); box-shadow:0 8px 20px -10px rgba(34,211,238,.6); }
+  .btn.ghost { background:rgba(140,180,255,.05); color:#c6d3f2; }
+  .strow2 { border-radius:12px; background:rgba(140,180,255,.05); border-color:rgba(138,182,255,.1); }
+  .strow2.on { background:rgba(34,211,238,.08); border-color:rgba(34,211,238,.28); }
+
+  /* ---------------- StatusBadge ---------------- */
+  .badge { display:inline-flex; align-items:center; padding:4px 9px; border-radius:999px; font-size:9.5px;
+    letter-spacing:.6px; text-transform:uppercase; color:#b9e9d8; background:rgba(46,230,168,.08);
+    border:1px solid rgba(46,230,168,.2); }
+  .badge::before { content:''; width:5px; height:5px; border-radius:50%; background:var(--green); margin-right:6px; }
+  .badge.warn { color:#ffe1a1; background:rgba(251,191,36,.08); border-color:rgba(251,191,36,.22); }
+  .badge.warn::before { background:var(--yellow); }
+  .badge.crit { color:#ffc2c2; background:rgba(255,107,107,.09); border-color:rgba(255,107,107,.24); }
+  .badge.crit::before { background:var(--red); }
+
+  /* ---------------- AlertNotification ---------------- */
+  #alerts { position:absolute; top:56px; right:16px; width:302px; z-index:55; display:flex; flex-direction:column;
+    align-items:stretch; pointer-events:none; }
+  .alert { pointer-events:auto; position:relative; display:flex; padding:10px 12px 10px 14px; margin-bottom:8px;
+    border-radius:14px; background:linear-gradient(150deg, rgba(22,35,58,.95), rgba(9,16,29,.92));
+    border:1px solid rgba(138,182,255,.16); box-shadow:0 20px 44px -18px rgba(0,0,0,.9);
+    animation:alertIn .3s cubic-bezier(.2,.8,.2,1) both; }
+  .alert.out { animation:alertOut .22s ease both; }
+  .alert::before { content:''; position:absolute; left:0; top:12px; bottom:12px; width:3px; border-radius:0 3px 3px 0; background:var(--yellow); }
+  .alert.crit::before { background:var(--red); }
+  .alert.ok::before { background:var(--green); }
+  .alert .aic { width:26px; height:26px; flex:0 0 auto; border-radius:8px; display:flex; align-items:center; justify-content:center;
+    background:rgba(251,191,36,.1); color:var(--yellow); margin-right:9px; font-size:13px; font-weight:700; }
+  .alert.crit .aic { background:rgba(255,107,107,.1); color:var(--red); }
+  .alert.ok .aic { background:rgba(46,230,168,.1); color:var(--green); }
+  .alert b { display:block; font-size:11.5px; letter-spacing:.2px; color:#f0f5ff; font-weight:600; }
+  .alert p { font-size:10px; color:var(--muted); margin-top:3px; line-height:1.35; overflow-wrap:break-word; }
+  @keyframes alertIn { from { opacity:0; transform:translateX(14px) scale(.98); } to { opacity:1; transform:none; } }
+  @keyframes alertOut { to { opacity:0; transform:translateX(14px); } }
+
+  /* ---------------- EmptyState / LoadingState ---------------- */
+  .empty { display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
+    width:100%; height:100%; padding:8px; color:var(--dim); font-size:10.5px; line-height:1.4; }
+  .empty .eic { width:34px; height:34px; border-radius:11px; border:1px dashed rgba(138,182,255,.28);
+    display:flex; align-items:center; justify-content:center; margin-bottom:8px; color:#7f90b8; font-size:15px; }
+  .loading { display:flex; align-items:center; justify-content:center; width:100%; height:100%; }
+  .spin { width:16px; height:16px; border-radius:50%; border:2px solid rgba(138,182,255,.2);
+    border-top-color:var(--cyan); animation:spin .8s linear infinite; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+
+  /* ---------------- Modo descanso ---------------- */
+  #rest { position:absolute; top:0; left:0; right:0; bottom:0; z-index:60; display:none;
+    background-color:#04070f;
+    background-image:radial-gradient(90% 70% at 50% -10%, #0b1a31 0%, #050b16 55%, #03060c 100%); }
+  #rest.on { display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  #rest .rclock { font-size:84px; font-weight:200; letter-spacing:-3px; font-variant-numeric:tabular-nums;
+    color:#f2f9ff; text-shadow:0 0 50px rgba(34,211,238,.2); }
+  #rest .rdate { font-size:11px; letter-spacing:2.6px; text-transform:uppercase; color:var(--muted); margin-top:4px; }
+  #rest .rmetrics { display:flex; align-items:center; margin-top:34px; }
+  #rest .rm { display:flex; flex-direction:column; align-items:center; padding:0 30px; }
+  #rest .rm + .rm { border-left:1px solid rgba(138,182,255,.14); }
+  #rest .rm b { font-size:22px; font-weight:600; color:#eaf4ff; font-variant-numeric:tabular-nums; }
+  #rest .rm span { font-size:9px; letter-spacing:1.8px; text-transform:uppercase; color:var(--dim); margin-top:5px; }
+  #rest .rhint { position:absolute; bottom:26px; font-size:10px; letter-spacing:1.1px; color:#5f6f94; }
+  #rest .rbrand { position:absolute; top:30px; display:flex; align-items:center; opacity:.55; }
+  #rest .rbrand img { width:18px; height:18px; border-radius:6px; margin-right:8px; }
+  #rest .rbrand span { font-size:9.5px; letter-spacing:3px; text-transform:uppercase; color:#9fb2d8; }
+
+  /* ---------------- Splash / offline ---------------- */
+  #splash { background:radial-gradient(120% 90% at 50% 30%, #071021 0%, #04070f 70%); }
+  #splash img { width:min(40vh, 240px); border-radius:20px; filter:drop-shadow(0 24px 60px rgba(34,211,238,.25)); }
+  #splash .nm { font-size:20px; letter-spacing:.6px; font-weight:600;
+    background:linear-gradient(92deg,#ffffff,#a9f4ff); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  #splash .sb { font-size:9px; letter-spacing:3px; text-transform:uppercase; color:var(--dim); margin-top:-6px; }
+  #splash .bar { width:190px; background:rgba(160,196,255,.1); }
+  #splash .bar i { background:linear-gradient(90deg,#22d3ee,#4f8bff); }
+  #splash .lst { font-size:9.5px; letter-spacing:1.2px; color:#66759a; text-transform:uppercase; }
+
+  .offline { background-color:#04070f; color:#dbe6ff;
+    background-image:radial-gradient(90% 70% at 50% -10%, #0b1a31 0%, #050b16 55%, #03060c 100%); }
+  .offline .obox { display:flex; flex-direction:column; align-items:center; }
+  .offline .oic { width:52px; height:52px; border-radius:16px; border:1px solid rgba(255,107,107,.35);
+    display:flex; align-items:center; justify-content:center; color:#ff8f8f; font-size:24px; margin-bottom:16px;
+    background:rgba(255,107,107,.08); }
+  .offline b { font-size:18px; font-weight:600; letter-spacing:.2px; }
+  .offline p { font-size:11px; color:var(--muted); margin-top:8px; text-align:center; max-width:420px; }
+  .offline .spin { margin-top:18px; width:18px; height:18px; }
+
+  /* ---------------- movimento ---------------- */
+  @keyframes cardIn { from { opacity:0; transform:translateY(10px) scale(.996); } to { opacity:1; transform:none; } }
+  @keyframes viewIn { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:none; } }
+  main > .card { animation:cardIn .55s cubic-bezier(.2,.8,.2,1) both; }
+  main > .card:nth-child(1) { animation-delay:.02s; }
+  main > .card:nth-child(2) { animation-delay:.06s; }
+  main > .card:nth-child(3) { animation-delay:.1s; }
+  main > .card:nth-child(4) { animation-delay:.14s; }
+  main > .card:nth-child(5) { animation-delay:.18s; }
+  main > .card:nth-child(6) { animation-delay:.22s; }
+  main.v-in { animation:viewIn .26s cubic-bezier(.2,.8,.2,1) both; }
+
+  /* modo leve: sem blur nos cartões (tablet com pouca GPU) */
+  body.lite .card, body.lite .dtile, body.lite .alert { -webkit-backdrop-filter:none; backdrop-filter:none; }
+  body.lite .card { background:linear-gradient(158deg, rgba(24,38,63,.94), rgba(10,18,33,.9)); }
+  body.lite .aurora { animation:none; }
+
+  @media (hover:hover) {
+    .card:hover { border-color:rgba(138,182,255,.22); }
+    .hbtn:hover { background:rgba(34,211,238,.12); color:#d7f8ff; border-color:rgba(34,211,238,.3); }
+    .views button:hover:not(.on) { color:#c9d8f5; }
+  }
+</style>
 </head>
 <body>
-<div id="splash"><div class="box"><img src="logo.jpg" alt="Snoop View"><div class="bar"><i></i></div></div></div>
+<div id="splash"><div class="box"><img src="logo.jpg" alt="Snoop View"><div class="nm">Snoop View</div><div class="sb">painel de performance</div><div class="bar"><i></i></div><div class="lst" id="splashMsg">conectando ao PC…</div></div></div>
 <div class="aurora"></div>
 <div id="board">
 <div class="app">
   <header>
     <div class="brand">
       <img class="mark" src="logo-mark.png" alt="Snoop View">
-      <div class="title"><b>Snoop View</b><span>painel de performance</span></div>
+      <div class="title">
+        <b>Snoop View</b>
+        <div class="sub"><span>painel de performance</span><i>·</i><span id="host">—</span><i>·</i><span id="uptime">—</span></div>
+      </div>
     </div>
     <div class="status">
       <div class="views" id="views"><button data-v="0" class="on">painel</button><button data-v="1">detalhes</button><button data-v="2">sistema</button><button data-v="3">studio</button><button data-v="4">controles</button></div>
       <span class="live"><span class="dot"></span>ao vivo</span>
-      <span class="chip" id="host">—</span>
-      <span class="chip" id="uptime">—</span>
       <span class="clock" id="clock">--:--</span>
+      <button class="hbtn" id="btnFull" title="tela cheia" aria-label="tela cheia"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      <button class="hbtn" id="btnRest" title="modo descanso" aria-label="modo descanso"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
     </div>
   </header>
 
+  <div id="alerts"></div>
+
   <main id="v1">
     <section class="card" id="c-cpu" style="--accent:#22d3ee">
-      <div class="head"><span class="label">Processador</span><span class="tag" id="cpu-tag">—</span></div>
+      <div class="head"><span class="label">Processador</span><em class="st" data-st="cpu"></em><span class="tag" id="cpu-tag">—</span></div>
       <div class="body">
         <div class="ring">
           <svg viewBox="0 0 92 92"><circle class="track" cx="46" cy="46" r="38" fill="none" stroke-width="7.5"></circle>
@@ -324,7 +639,7 @@
     </section>
 
     <section class="card" id="c-mem" style="--accent:#2ee6c5">
-      <div class="head"><span class="label">Memória</span><span class="tag" id="mem-tag">—</span></div>
+      <div class="head"><span class="label">Memória</span><em class="st" data-st="mem"></em><span class="tag" id="mem-tag">—</span></div>
       <div class="body">
         <div class="ring">
           <svg viewBox="0 0 92 92"><circle class="track" cx="46" cy="46" r="38" fill="none" stroke-width="7.5"></circle>
@@ -343,7 +658,7 @@
     </section>
 
     <section class="card" id="c-gpu" style="--accent:#ff9640">
-      <div class="head"><span class="label">Placa de vídeo</span><span class="tag" id="gpu-tag">—</span></div>
+      <div class="head"><span class="label">Placa de vídeo</span><em class="st" data-st="gpu"></em><span class="tag" id="gpu-tag">—</span></div>
       <div class="body">
         <div class="ring">
           <svg viewBox="0 0 92 92"><circle class="track" cx="46" cy="46" r="38" fill="none" stroke-width="7.5"></circle>
@@ -372,7 +687,7 @@
     </section>
 
     <section class="card" id="c-disk" style="--accent:#ffb545">
-      <div class="head"><span class="label">Armazenamento</span><span class="tag" id="disk-tag">—</span></div>
+      <div class="head"><span class="label">Armazenamento</span><em class="st" data-st="disk"></em><span class="tag" id="disk-tag">—</span></div>
       <div class="body" style="flex-direction:column; align-items:stretch">
         <div id="disk-one" style="display:flex; flex-direction:column; flex:1 1 auto; min-height:0">
         <div class="dmain">
@@ -448,6 +763,7 @@
           <div class="kv"><span>ligada há</span><b id="s-uptime">—</b></div>
           <div class="kv"><span>núcleos</span><b id="s-cores">—</b></div>
           <div class="kv"><span>relógio</span><b id="s-clock">—</b></div>
+          <div class="kv"><span>app</span><b>bandeja · porta 8090</b></div>
         </div>
       </div>
     </section>
@@ -579,9 +895,21 @@
     <button class="dtile" data-act="shot" style="--c:#a5b4fc"><svg viewBox="0 0 24 24"><path d="M3.5 7.5h4l1.6-2.2h5.8l1.6 2.2h4a1.6 1.6 0 0 1 1.6 1.6v9.2a1.6 1.6 0 0 1-1.6 1.6H3.5a1.6 1.6 0 0 1-1.6-1.6V9.1a1.6 1.6 0 0 1 1.6-1.6z"/><circle cx="12" cy="13.5" r="3.6"/></svg><span>captura</span></button>
   </main>
 
+  <div id="rest">
+    <div class="rclock" id="r-clock">--:--</div>
+    <div class="rdate" id="r-date">—</div>
+    <div class="rmetrics">
+      <div class="rm"><b id="r-cpu">—</b><span>cpu</span></div>
+      <div class="rm"><b id="r-gpu">—</b><span>gpu</span></div>
+      <div class="rm"><b id="r-mem">—</b><span>ram</span></div>
+    </div>
+    <div class="rbrand"><img src="logo-mark.png" alt=""><span>Snoop View</span></div>
+    <div class="rhint">toque para voltar · o app continua na bandeja do PC</div>
+  </div>
+
 </div>
 </div>
-<div class="offline" id="offline">sem conexão com o PC…</div>
+<div class="offline" id="offline"><div class="obox"><div class="oic">!</div><b>sem conexão com o PC</b><p id="offMsg">verifique se o app está aberto na bandeja e se o tablet está na mesma rede</p><div class="spin"></div></div></div>
 
 <script>
 (function () {
@@ -701,8 +1029,9 @@
     var ctx = canvas.getContext('2d');
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
-    ctx.strokeStyle = 'rgba(255,255,255,.05)';
+    ctx.strokeStyle = 'rgba(160,200,255,.06)'; ctx.setLineDash([2, 5]);
     for (var g = 1; g <= 2; g++) { var y = h * g / 3; ctx.beginPath(); ctx.moveTo(0, y + .5); ctx.lineTo(w, y + .5); ctx.stroke(); }
+    ctx.setLineDash([]);
     if (!data || data.length < 2) return;
     var lo = 0, hi;
     if (fixedMax) { hi = fixedMax; }
@@ -770,6 +1099,10 @@
     list = mergeProcs(list).filter(function (p) { return p.cpu > 0.05; }).slice(0, 5);
     var top = Math.max(15, Math.max.apply(null, list.map(function (p) { return p.cpu; })));
     host.innerHTML = '';
+    if (!list.length) {
+      host.innerHTML = '<div class="empty"><div class="eic">≡</div>sem processos ativos agora</div>';
+      return;
+    }
     list.forEach(function (p) {
       var row = document.createElement('div'); row.className = 'proc';
       var nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = p.name;
@@ -1251,6 +1584,7 @@
       var d = await res.json();
       offline.classList.remove('on');
       last = d;
+      if (window.SV2) SV2.onData(d);
 
       el('host').textContent = d.host;
       el('uptime').textContent = 'ligado ' + upTime(d.uptime);
@@ -1312,8 +1646,12 @@
       drawSpark(el('d-spark'), h.net, pal().net, 0);
       drawTemp(dt, h.tcp || [], h.tgp || [], tp);
     } catch (e) {
-      if (e && e.conn) offline.classList.add('on');
-      else el('offline').textContent = 'erro: ' + (e && e.message ? e.message : e);
+      offline.classList.add('on');
+      var om = el('offMsg');
+      if (om) om.textContent = (e && e.conn)
+        ? 'verifique se o app está aberto na bandeja e se o tablet está na mesma rede'
+        : 'erro: ' + (e && e.message ? e.message : e);
+      if (window.SV2) SV2.offline(true);
     }
   }
 
@@ -1325,14 +1663,7 @@
     drawSpark(el('net-spark'), last.history.net, pal().net, 0);
     drawSpark(el('d-spark'), last.history.net, pal().net, 0);
   });
-  document.addEventListener('click', function (ev) {
-    var t = ev.target;
-    while (t && t !== document.body) { if (t.id === 'views') return; t = t.parentNode; }
-    if (!document.fullscreenElement) {
-      var doc = document.documentElement, req = doc.requestFullscreen || doc.webkitRequestFullscreen;
-      if (req) req.call(doc);
-    }
-  });
+
   var view = 0;
   el('views').addEventListener('click', function (ev) {
     var b = ev.target;
@@ -1342,6 +1673,7 @@
     var kids = el('views').children;
     for (var i = 0; i < kids.length; i++) kids[i].className = (i === view ? 'on' : '');
     for (var i = 0; i < 5; i++) el('v' + (i + 1)).classList.toggle('hidden', view !== i);
+    if (window.SV2) SV2.onView(view);
     if (last) {
       drawSpark(el('d-spark'), last.history.net, pal().net, 0);
       drawSpark(el('mem-spark'), last.history.mem, pal().mem, 100);
@@ -1418,6 +1750,178 @@
     el('s-up').textContent = sr(d.net.up);
   }
   tick(); setInterval(tick, 1000);
+})();
+</script>
+<script>
+/* Snoop View 2.0 — camada de interface: estado, alertas, tela cheia e descanso */
+(function () {
+  var el = function (id) { return document.getElementById(id); };
+  var NF = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
+  var alerts = el('alerts'), rest = el('rest');
+  var last = null, level = {}, okRun = {}, restOn = false, seenSplash = false;
+  var LIM = { cputemp: [78, 88], gputemp: [80, 90], mem: [85, 93], diskfill: [90, 96], disktemp: [50, 60] };
+  var T = {
+    cputemp: ['CPU aquecendo', 'CPU superaquecido', 'CPU normalizou'],
+    gputemp: ['GPU aquecendo', 'GPU superaquecida', 'GPU normalizou'],
+    mem: ['memória em atenção', 'memória no limite', 'memória normalizou'],
+    diskfill: ['disco quase cheio', 'disco sem espaço', 'disco normalizou'],
+    disktemp: ['disco aquecendo', 'disco superaquecido', 'disco normalizou']
+  };
+
+  function lvl(v, w, c) { if (!(v > 0)) return 'none'; if (v >= c) return 'crit'; if (v >= w) return 'warn'; return 'ok'; }
+  function dot(name, l) { var e = document.querySelector('.st[data-st="' + name + '"]'); if (e) e.setAttribute('data-l', l); }
+
+  function toast(kind, title, text) {
+    var d = document.createElement('div');
+    d.className = 'alert ' + (kind || 'warn');
+    d.innerHTML = '<div class="aic">' + (kind === 'ok' ? '✓' : '!') + '</div><div><b>' + title + '</b><p>' + text + '</p></div>';
+    alerts.appendChild(d);
+    while (alerts.children.length > 2) alerts.removeChild(alerts.firstChild);
+    setTimeout(function () {
+      d.className += ' out';
+      setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 260);
+    }, 7000);
+  }
+
+  function check(name, value, w, c, unit) {
+    var l = lvl(value, w, c), prev = level[name];
+    if (l !== prev) {
+      dot(name, l);
+      if (l === 'crit') {
+        toast('crit', T[name][1], NF.format(value) + unit + ' · limite ' + c + unit);
+      } else if (l === 'warn') {
+        toast('warn', T[name][0], NF.format(value) + unit + ' · limite ' + c + unit);
+      } else if (l === 'ok' && (prev === 'warn' || prev === 'crit')) {
+        okRun[name] = (okRun[name] || 0) + 1;
+        if (okRun[name] >= 8) { toast('ok', T[name][2], NF.format(value) + unit + ' · dentro do esperado'); okRun[name] = 0; }
+      }
+      if (l !== 'ok') okRun[name] = 0;
+      level[name] = l;
+    }
+  }
+
+  function onData(d) {
+    last = d;
+    if (!seenSplash) { seenSplash = true; var s = el('splash'); if (s) s.className = 'gone'; }
+    offline(false);
+    var t = d.temp || {};
+    check('cputemp', t.cpu, LIM.cputemp[0], LIM.cputemp[1], ' °C');
+    check('gputemp', t.gpu, LIM.gputemp[0], LIM.gputemp[1], ' °C');
+    check('mem', d.mem.percent, LIM.mem[0], LIM.mem[1], '%');
+    var worstT = 0, fill = 0, ds = d.disks || [];
+    for (var i = 0; i < ds.length; i++) {
+      if (ds[i].temp > worstT) worstT = ds[i].temp;
+      if (ds[i].total > 0) {
+        var f = (1 - ds[i].free / ds[i].total) * 100;
+        if (f > fill) fill = f;
+      }
+    }
+    check('disktemp', worstT, LIM.disktemp[0], LIM.disktemp[1], ' °C');
+    check('diskfill', fill, LIM.diskfill[0], LIM.diskfill[1], '%');
+    if (t.cpu <= 0) dot('cpu', 'none');
+    if (t.gpu <= 0) dot('gpu', 'none');
+    if (restOn) paintRest();
+  }
+
+  function offline(on) {
+    var o = el('offline');
+    if (on) { o.classList.add('on'); var s = el('splash'); if (s) s.className = 'gone'; }
+    else o.classList.remove('on');
+  }
+
+  function onView(v) {
+    var m = el('v' + (v + 1));
+    if (!m) return;
+    m.classList.remove('v-in');
+    void m.offsetWidth;
+    m.classList.add('v-in');
+    setTimeout(function () { m.classList.remove('v-in'); }, 340);
+  }
+
+  /* ---------- modo descanso ---------- */
+  function paintRest() {
+    if (!last) return;
+    var d = last, now = new Date();
+    el('r-clock').textContent = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    var dt = now.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' });
+    el('r-date').textContent = dt;
+    el('r-cpu').textContent = NF.format(d.cpu.total) + '%';
+    el('r-gpu').textContent = d.temp.gpu > 0 ? NF.format(d.temp.gpu) + '°' : '—';
+    el('r-mem').textContent = NF.format(d.mem.percent) + '%';
+  }
+  function setRest(on) {
+    restOn = on;
+    rest.classList.toggle('on', on);
+    if (on) paintRest();
+    lastAct = Date.now();
+  }
+  el('btnRest').addEventListener('click', function () { setRest(true); });
+  rest.addEventListener('pointerdown', function (ev) { ev.preventDefault(); setRest(false); });
+  rest.addEventListener('click', function () { setRest(false); });
+
+  /* ---------- tela cheia ---------- */
+  var fs = el('btnFull');
+  var canFs = !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+  if (!canFs) fs.style.display = 'none';
+  fs.addEventListener('click', function () {
+    var d = document, e = d.documentElement;
+    if (!d.fullscreenElement && !d.webkitFullscreenElement) {
+      var req = e.requestFullscreen || e.webkitRequestFullscreen;
+      if (req) { var p = req.call(e); if (p && p.catch) p.catch(function () { }); }
+    } else {
+      var ex = d.exitFullscreen || d.webkitExitFullscreen;
+      if (ex) ex.call(d);
+    }
+  });
+  function fsChanged() {
+    var on = !!(document.fullscreenElement || document.webkitFullscreenElement);
+    fs.classList.toggle('on', on);
+    fs.title = on ? 'sair da tela cheia' : 'tela cheia';
+    fs.innerHTML = on
+      ? '<svg viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>'
+      : '<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+  }
+  document.addEventListener('fullscreenchange', fsChanged);
+  document.addEventListener('webkitfullscreenchange', fsChanged);
+
+  /* ---------- atividade / descanso automático ---------- */
+  var lastAct = Date.now(), idleLimit = 15 * 60 * 1000;
+  var evs = ['pointerdown', 'keydown', 'touchstart', 'wheel'];
+  for (var i = 0; i < evs.length; i++) document.addEventListener(evs[i], function () { lastAct = Date.now(); }, true);
+  setInterval(function () {
+    if (restOn || !el('v1') || el('v1').classList.contains('hidden')) return;
+    if (Date.now() - lastAct > idleLimit) setRest(true);
+  }, 20000);
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'f' || e.key === 'F') { fs.click(); }
+    if (e.key === 'Escape' && restOn) setRest(false);
+  });
+
+  /* ---------- modo leve automático (tablet com pouca GPU) ---------- */
+  var frames = 0, t0 = performance.now(), low = 0, lite = false, boot = t0;
+  function loop() {
+    frames++;
+    var t = performance.now();
+    if (t - t0 > 2500) {
+      var fps = frames * 1000 / (t - t0);
+      frames = 0; t0 = t;
+      if (t - boot > 9000) {
+        if (fps < 28) {
+          if (++low >= 4 && !lite) { lite = true; document.body.classList.add('lite'); }
+        } else if (fps > 46) { low = 0; }
+      }
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  setTimeout(function () {
+    var m = el('splashMsg');
+    if (m && !seenSplash) m.textContent = 'ainda tentando conectar…';
+  }, 5000);
+
+  window.SV2 = { onData: onData, offline: offline, onView: onView, rest: setRest, isRest: function () { return restOn; } };
 })();
 </script>
 </body>
