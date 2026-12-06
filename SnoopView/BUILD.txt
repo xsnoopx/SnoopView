@@ -58,6 +58,16 @@ HISTORICO LOCAL (ETAPA 06)
   nao carrega o historico inteiro na memoria
 - www\config.json nao e migrado nem alterado pela retencao
 
+CENTRAL DE DIAGNOSTICO (ETAPA 07)
+- a sexta aba cruza o historico local com a leitura atual e /api/processes
+- regras deterministicas no navegador; nao usa IA, nuvem ou chamada externa
+- nenhuma rota nova; /api/live, /api/history e config.json continuam iguais
+- cada achado mostra sensor, valor, condicao, explicacao, verificacao e severidade
+- marcar analisado fica no localStorage sv.diag.v1, separado por periodo e por id
+- a central nao executa reparo, limpeza, overclock, troca de ventoinha ou encerramento
+  de processo; a analise e apenas informativa e a lista de processos e somente leitura
+- AppStage em App.cs deve ser "07" para a versao aparecer no /api/system
+
 VERSAO PORTATIL
 A pasta SnoopView-Portatil\ (e o zip) e a mesma coisa com o arquivo portatil.flag
 ao lado do exe: desliga o inicio automatico com o Windows e deixa claro que pode

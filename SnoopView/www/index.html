@@ -359,10 +359,10 @@
   #host { color:#a9c3ee; letter-spacing:.6px; text-transform:uppercase; font-size:8.5px; }
   #uptime { color:var(--muted); }
 
-  .status { align-items:center; }
+  .status { align-items:center; gap:6px; }
   .views { padding:3px; border-radius:999px; background:rgba(12,20,36,.55);
     border:1px solid rgba(138,182,255,.12); box-shadow:inset 0 1px 0 rgba(255,255,255,.05); }
-  .views button { font:600 10.5px/1 'Segoe UI',Roboto,sans-serif; letter-spacing:.35px; padding:7px 12px;
+  .views button { font:600 10px/1 'Segoe UI',Roboto,sans-serif; letter-spacing:.2px; padding:7px 6px;
     color:#93a3c6; border-radius:999px; transition:color .18s, background .22s, box-shadow .22s; }
   .views button.on { color:#03121b; background:linear-gradient(115deg,#22d3ee 0%,#4f8bff 100%);
     box-shadow:0 4px 14px rgba(34,211,238,.28), inset 0 1px 0 rgba(255,255,255,.35); }
@@ -1132,6 +1132,120 @@
   .lhempty { display:grid; place-items:center; min-height:150px; padding:18px; text-align:center; color:#7d91b4; font-size:8.5px; line-height:1.5; }
   .lhempty b { display:block; color:#bfe9f7; font-size:12px; margin-bottom:5px; }
   .lhloading { opacity:.55; }
+  /* =========================================================================
+     ETAPA 07 — CENTRAL DE DIAGNÓSTICO
+     Regras determinísticas locais; nenhum reparo é executado.
+     ========================================================================= */
+  #v6.diag { display:flex; flex-direction:column; min-height:0; overflow:hidden; }
+  .diaghero { position:relative; flex:0 0 auto; display:flex; align-items:center; min-height:68px; padding:10px 13px;
+    border-radius:15px; overflow:hidden; border:1px solid rgba(138,182,255,.14);
+    background:linear-gradient(112deg,rgba(20,35,58,.88),rgba(8,16,29,.84) 62%,rgba(7,13,25,.78));
+    box-shadow:0 12px 30px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.06); }
+  .diaghero::before { content:''; position:absolute; left:0; top:0; bottom:0; width:3px;
+    background:linear-gradient(180deg,#22d3ee,#6f8cff); box-shadow:0 0 18px rgba(34,211,238,.5); }
+  .diaghero::after { content:''; position:absolute; right:-60px; top:-90px; width:330px; height:220px; pointer-events:none;
+    background:radial-gradient(closest-side,rgba(34,211,238,.13),transparent); }
+  .diagicon { position:relative; z-index:1; width:38px; height:38px; flex:0 0 auto; display:grid; place-items:center;
+    border-radius:12px; border:1px solid rgba(34,211,238,.27); background:rgba(34,211,238,.075);
+    box-shadow:0 0 20px rgba(34,211,238,.12), inset 0 1px 0 rgba(255,255,255,.07); }
+  .diagicon svg { width:21px; height:21px; fill:none; stroke:#7fe6ff; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+  .diagcopy { position:relative; z-index:1; min-width:0; margin-left:11px; }
+  .diagcopy .dl { color:#74dff2; font-size:7.3px; font-weight:700; letter-spacing:1.7px; text-transform:uppercase; }
+  .diagcopy h2 { margin:3px 0 0; color:#f0f8ff; font-size:16.5px; line-height:1.1; font-weight:650; letter-spacing:.25px; }
+  .diagcopy p { margin:4px 0 0; color:#8fa3c3; font-size:7.7px; line-height:1.3; letter-spacing:.12px; }
+  .diagcopy p b { color:#b9ddf0; font-weight:600; }
+  .diagstats { position:relative; z-index:1; display:flex; align-items:center; margin-left:auto; padding-left:12px; }
+  .dgstat { min-width:50px; margin-left:5px; padding:5px 7px 4px; text-align:right; border-radius:8px;
+    border:1px solid rgba(138,182,255,.075); background:rgba(140,180,255,.03); }
+  .dgstat span { display:block; color:#758bac; font-size:6.2px; font-weight:600; letter-spacing:.8px; text-transform:uppercase; }
+  .dgstat b { display:block; margin-top:2px; color:#dcecff; font-size:14px; line-height:1; font-variant-numeric:tabular-nums; }
+  .dgstat.warn b { color:#ffd18a; }
+  .dgstat.crit b { color:#ff9b9b; }
+  .dgstat.done b { color:#83d9bd; }
+  .dgreset { margin-left:7px; min-width:78px; padding:7px 9px; border-radius:8px; cursor:pointer;
+    border:1px solid rgba(34,211,238,.24); background:rgba(34,211,238,.075); color:#a9f3ff;
+    font:600 7.6px/1 'Segoe UI',Roboto,sans-serif; letter-spacing:.65px; text-transform:uppercase; }
+  .dgreset:hover { background:rgba(34,211,238,.14); border-color:rgba(34,211,238,.42); }
+  .dgreset:disabled { opacity:.5; cursor:default; }
+  .diagbar { flex:0 0 auto; display:flex; align-items:center; min-height:31px; margin-top:7px; }
+  .dgfilters { display:flex; align-items:center; min-width:0; }
+  .dgfilter { margin-right:4px; padding:5px 8px; border-radius:999px; cursor:pointer;
+    border:1px solid rgba(138,182,255,.09); background:rgba(140,180,255,.025); color:#8498ba;
+    font:600 7.2px/1 'Segoe UI',Roboto,sans-serif; letter-spacing:.4px; white-space:nowrap; }
+  .dgfilter b { margin-left:4px; font-size:7.5px; color:#b7c9e6; font-weight:700; }
+  .dgfilter.on { color:#07141d; border-color:transparent; background:linear-gradient(115deg,#22d3ee,#4f8bff); }
+  .dgfilter.on b { color:#06121a; }
+  .dgfilter:hover:not(.on) { color:#d0e9f7; border-color:rgba(34,211,238,.22); }
+  .dgperiods { display:flex; align-items:center; margin-left:auto; margin-right:8px; padding:2px; border-radius:999px;
+    border:1px solid rgba(138,182,255,.09); background:rgba(140,180,255,.025); }
+  .dgperiod { min-width:33px; padding:4px 7px; border:0; border-radius:999px; cursor:pointer; background:transparent;
+    color:#7f93b5; font:600 7.2px/1 'Segoe UI',Roboto,sans-serif; letter-spacing:.3px; }
+  .dgperiod.on { color:#06121a; background:linear-gradient(115deg,#22d3ee,#4f8bff); }
+  .dgperiod.off { opacity:.3; cursor:default; }
+  .dgupdated { min-width:86px; text-align:right; color:#667b9f; font-size:6.8px; line-height:1.25; font-variant-numeric:tabular-nums; }
+  .diaglist { flex:1 1 auto; min-height:0; overflow-y:auto; overflow-x:hidden; display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-rows:max-content; gap:8px; align-content:start; padding:7px 1px 3px 0;
+    -webkit-overflow-scrolling:touch; }
+  .diaglist::-webkit-scrollbar { width:5px; }
+  .diaglist::-webkit-scrollbar-thumb { background:rgba(100,150,210,.28); border-radius:5px; }
+  .dgcard { position:relative; min-width:0; overflow:hidden; border-radius:12px; padding:8px 10px 8px;
+    border:1px solid rgba(150,190,255,.095); border-left:3px solid var(--dgc,#7dd3fc);
+    background:linear-gradient(145deg,rgba(24,39,63,.72),rgba(9,18,32,.76));
+    box-shadow:0 8px 20px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.045); }
+  .dgcard.crit { --dgc:#ff6b6b; background:linear-gradient(145deg,rgba(62,27,38,.62),rgba(17,15,27,.8)); }
+  .dgcard.warn { --dgc:#fbbf24; background:linear-gradient(145deg,rgba(56,44,28,.48),rgba(13,18,30,.8)); }
+  .dgcard.info { --dgc:#7dd3fc; }
+  .dgcard.done { opacity:.72; }
+  .dghead { display:flex; align-items:flex-start; min-width:0; }
+  .dgsev { flex:0 0 auto; margin-top:1px; padding:3px 5px; border-radius:4px; color:#bfeaff; font-size:6.1px;
+    font-weight:700; letter-spacing:.8px; text-transform:uppercase; background:rgba(125,211,252,.1);
+    border:1px solid rgba(125,211,252,.2); }
+  .dgcard.crit .dgsev { color:#ffc2c2; background:rgba(255,107,107,.12); border-color:rgba(255,107,107,.26); }
+  .dgcard.warn .dgsev { color:#ffe0a0; background:rgba(251,191,36,.11); border-color:rgba(251,191,36,.24); }
+  .dghead h3 { flex:1 1 auto; min-width:0; margin:0 7px; color:#eaf5ff; font-size:11.2px; line-height:1.18;
+    font-weight:650; letter-spacing:.1px; }
+  .dgmark { flex:0 0 auto; padding:4px 6px; border-radius:5px; cursor:pointer;
+    border:1px solid rgba(138,182,255,.14); background:rgba(140,180,255,.04); color:#91a6c7;
+    font:600 6.4px/1.1 'Segoe UI',Roboto,sans-serif; letter-spacing:.25px; white-space:nowrap; }
+  .dgmark:hover { color:#d9fbff; border-color:rgba(34,211,238,.3); }
+  .dgmark.on { color:#9ff3d9; border-color:rgba(46,230,168,.26); background:rgba(46,230,168,.07); }
+  .dgmeta { display:grid; grid-template-columns:1fr 1fr; gap:5px 8px; margin-top:7px; }
+  .dgkv { min-width:0; }
+  .dgkv.wide { grid-column:1 / -1; }
+  .dgkv span { display:block; color:#6f86aa; font-size:6.1px; font-weight:600; letter-spacing:.7px; text-transform:uppercase; }
+  .dgkv b { display:block; margin-top:1px; color:#cfe6f7; font-size:8.3px; line-height:1.3; font-weight:550;
+    overflow-wrap:break-word; word-break:break-word; }
+  .dgkv.value b { color:#f0fbff; font-size:9px; font-variant-numeric:tabular-nums; }
+  .dgtexts { display:grid; grid-template-columns:1fr 1fr; gap:7px; margin-top:6px; padding-top:6px;
+    border-top:1px solid rgba(140,180,255,.075); }
+  .dgtexts span { display:block; color:#6f86aa; font-size:6.1px; font-weight:600; letter-spacing:.7px; text-transform:uppercase; }
+  .dgtexts p { margin:2px 0 0; color:#95aac6; font-size:7.45px; line-height:1.35; }
+  .dgtexts .check p { color:#a8c8d8; }
+  .dgaction { display:flex; align-items:center; justify-content:space-between; margin-top:5px; padding-top:5px;
+    border-top:1px solid rgba(140,180,255,.065); color:#627897; font-size:5.9px; }
+  .dgaction b { color:#83d9bd; font-size:6.1px; font-weight:600; letter-spacing:.3px; }
+  .dgsafe { flex:0 0 auto; display:flex; align-items:center; justify-content:space-between; padding:2px 2px 0;
+    color:#5e7394; font-size:6.6px; line-height:1.3; }
+  .dgsafe b { color:#8ca4c0; font-weight:600; }
+  .dgempty { grid-column:1 / -1; min-height:210px; display:flex; flex-direction:column; align-items:center;
+    justify-content:center; text-align:center; padding:22px; border-radius:13px;
+    border:1px dashed rgba(138,182,255,.12); background:rgba(140,180,255,.018); color:#7d91b2; }
+  .dgempty .dgemptyic { width:44px; height:44px; display:grid; place-items:center; border-radius:50%;
+    border:1px solid rgba(46,230,168,.22); background:rgba(46,230,168,.06); color:#83d9bd; font-size:19px; }
+  .dgempty b { display:block; margin-top:10px; color:#d4efff; font-size:12px; font-weight:600; }
+  .dgempty span { display:block; max-width:430px; margin-top:5px; font-size:8px; line-height:1.5; }
+  .dgempty .err { color:#ffaaaa; }
+  .dgloading { min-height:210px; grid-column:1 / -1; display:flex; align-items:center; justify-content:center; color:#8aa6c2; font-size:8px; }
+  .dgloading i { width:14px; height:14px; margin-right:8px; border-radius:50%; border:2px solid rgba(34,211,238,.2);
+    border-top-color:#22d3ee; animation:spin .8s linear infinite; }
+  body.lite .diaghero, body.lite .dgcard { box-shadow:none; }
+  .diagfoot { flex:0 0 auto; display:flex; align-items:center; justify-content:space-between; padding:2px 2px 0;
+    color:#5e7394; font-size:6.6px; line-height:1.3; }
+  .diagfoot b { color:#8ca4c0; font-weight:600; }
+  @media (max-width:900px) {
+    .diaglist { grid-template-columns:minmax(0,1fr); }
+    .dgstat { min-width:45px; }
+  }
   body.lhmode #alerts { display:none; }
   body.lite #localHistory { -webkit-backdrop-filter:none; backdrop-filter:none; background:rgba(2,7,12,.94); }
   body.lite .lhbox { background:#06131c; }
@@ -1151,7 +1265,7 @@
       </div>
     </div>
     <div class="status">
-      <div class="views" id="views"><button data-v="0" class="on">painel</button><button data-v="1">detalhes</button><button data-v="2">sistema</button><button data-v="3">studio</button><button data-v="4">controles</button></div>
+      <div class="views" id="views"><button data-v="0" class="on">painel</button><button data-v="1">detalhes</button><button data-v="2">sistema</button><button data-v="3">studio</button><button data-v="4">controles</button><button data-v="5">diagnóstico</button></div>
       <button class="live" id="alertOpen" type="button" title="central de alertas" aria-label="abrir central de alertas"><span class="dot"></span><span>ao vivo</span><b class="abadge" id="alertBadge">0</b></button>
       <span class="clock" id="clock">--:--</span>
       <button class="hbtn" id="btnFull" title="tela cheia" aria-label="tela cheia"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
@@ -1455,6 +1569,43 @@
     <button class="dtile" data-act="lock" style="--c:#b388ff"><svg viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="9.5" rx="2.2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg><span>bloquear pc</span></button>
     <button class="dtile" data-act="monitoroff" style="--c:#ff5f6d"><svg viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="12" rx="2"/><path d="M9 20h6M12 16.5V20"/></svg><span>tela apagada</span></button>
     <button class="dtile" data-act="shot" style="--c:#a5b4fc"><svg viewBox="0 0 24 24"><path d="M3.5 7.5h4l1.6-2.2h5.8l1.6 2.2h4a1.6 1.6 0 0 1 1.6 1.6v9.2a1.6 1.6 0 0 1-1.6 1.6H3.5a1.6 1.6 0 0 1-1.6-1.6V9.1a1.6 1.6 0 0 1 1.6-1.6z"/><circle cx="12" cy="13.5" r="3.6"/></svg><span>captura</span></button>
+  </main>
+
+  <main id="v6" class="diag hidden">
+    <section class="diaghero">
+      <span class="diagicon"><svg viewBox="0 0 24 24"><path d="M3 12h4l2.4-6 4.1 12 2.5-6H21"/><path d="M5.5 4.8A8.8 8.8 0 0 1 12 3a9 9 0 1 1-6.5 15.2"/></svg></span>
+      <div class="diagcopy">
+        <span class="dl">análise local · regras determinísticas</span>
+        <h2>Central de diagnóstico</h2>
+        <p>Possíveis anomalias no histórico local e na leitura atual. <b>Não é um diagnóstico de defeito físico.</b></p>
+      </div>
+      <div class="diagstats">
+        <div class="dgstat"><span>achados</span><b id="dgTotal">—</b></div>
+        <div class="dgstat warn"><span>atenção</span><b id="dgWarn">—</b></div>
+        <div class="dgstat crit"><span>crítico</span><b id="dgCrit">—</b></div>
+        <div class="dgstat done"><span>analisados</span><b id="dgDone">—</b></div>
+        <button class="dgreset" id="dgRefresh" type="button">analisar agora</button>
+      </div>
+    </section>
+    <section class="diagbar">
+      <div class="dgfilters" id="dgFilters">
+        <button type="button" class="dgfilter on" data-dgf="all">todos <b id="dgCAll">0</b></button>
+        <button type="button" class="dgfilter" data-dgf="crit">crítico <b id="dgCCrit">0</b></button>
+        <button type="button" class="dgfilter" data-dgf="warn">atenção <b id="dgCWarn">0</b></button>
+        <button type="button" class="dgfilter" data-dgf="info">informativo <b id="dgCInfo">0</b></button>
+        <button type="button" class="dgfilter" data-dgf="done">analisados <b id="dgCDone">0</b></button>
+      </div>
+      <div class="dgperiods" id="dgPeriods">
+        <button type="button" class="dgperiod on" data-dgd="1">24 h</button>
+        <button type="button" class="dgperiod" data-dgd="7">7 dias</button>
+        <button type="button" class="dgperiod" data-dgd="30">30 dias</button>
+      </div>
+      <span class="dgupdated" id="dgUpdated">—</span>
+    </section>
+    <div class="diaglist" id="dgList" aria-live="polite">
+      <div class="dgloading"><i></i>carregando diagnóstico…</div>
+    </div>
+    <div class="diagfoot"><span>limites de referência locais · nenhuma otimização, reparo ou alteração é executada</span><span>base: <b>histórico local + leitura atual</b></span></div>
   </main>
 
   <div id="rest">
@@ -2654,10 +2805,11 @@
     closeDetail(); closeAllMore();
     var kids = el('views').children;
     for (var i = 0; i < kids.length; i++) kids[i].className = (i === view ? 'on' : '');
-    for (var i = 0; i < 5; i++) el('v' + (i + 1)).classList.toggle('hidden', view !== i);
+    for (var i = 0; i < kids.length; i++) el('v' + (i + 1)).classList.toggle('hidden', view !== i);
     if (window.SV2) SV2.onView(view);
     if (window.STEC) STEC.onView(view);
     if (window.SYS) SYS.onView(view);
+    if (window.DIAG) DIAG.onView(view);
     if (last) {
       drawSpark(el('mem-spark'), last.history.mem, pal().mem, 100);
       drawSpark(el('gpu-spark'), last.history.gpu, pal().gpu, 100);
@@ -4974,6 +5126,451 @@
     window.addEventListener('resize', function () { if (LH.open && LH.tab === 'series') setTimeout(drawChart, 60); });
   }
   window.LH = { open: openLocal, close: closeLocal };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind); else bind();
+})();
+</script>
+<script>
+/* ETAPA 07 — CENTRAL DE DIAGNÓSTICO
+   Regras locais e determinísticas. Nada é reparado, encerrado ou alterado. */
+(function () {
+  var q = function (id) { return document.getElementById(id); };
+  var nf = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 });
+  var ni = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
+  var DG = { active: false, days: 1, retention: 7, filter: 'all', findings: [], marks: {}, updated: 0, samples: 0, loading: false, loaded: false, error: '', req: 0 };
+  var LS = 'sv.diag.v1';
+  var TH = { cpu: 70, cpuCrit: 85, cpuTemp: 80, cpuTempCrit: 90, gpu: 80, gpuCrit: 90,
+    gpuTemp: 85, gpuTempCrit: 95, hot: 100, hotCrit: 110, vram: 100, vramCrit: 110,
+    ram: 80, ramCrit: 90, diskFree: 10, diskFreeCrit: 5, diskTemp: 50, diskTempCrit: 60,
+    procCpu: 60, procCpuCrit: 85, procMem: 10, procMemCrit: 15, loss: 5, lossCrit: 20 };
+  var SEV = { crit: 'crítico', warn: 'atenção', info: 'informativo' };
+
+  function n1(v) { return (typeof v === 'number' && isFinite(v)) ? nf.format(v) : '—'; }
+  function pct(v) { return n1(v) + '%'; }
+  function temp(v) { return (typeof v === 'number' && isFinite(v)) ? n1(v).replace(',0', '') + ' °C' : '—'; }
+  function gb(v) {
+    if (typeof v !== 'number' || !isFinite(v)) return '—';
+    var g = v / 1073741824;
+    return (g >= 100 ? ni.format(g) : nf.format(g)) + ' GB';
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function plabel(d) { d = d || DG.days; return d === 1 ? '24 h' : d + ' dias'; }
+  function hhmm(t) {
+    if (!t) return '—';
+    var d = new Date(t);
+    return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+  }
+  function when(t) {
+    if (!t) return '—';
+    var d = new Date(t);
+    return ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + ' ' + hhmm(t);
+  }
+  function safeKey(s) { return String(s == null ? 'x' : s).replace(/[^a-z0-9]+/gi, '-').replace(/^-+|-+$/g, '').toLowerCase() || 'x'; }
+
+  function loadMarks() {
+    try {
+      var raw = localStorage.getItem(LS);
+      var obj = raw ? JSON.parse(raw) : null;
+      return (obj && typeof obj === 'object' && !(obj instanceof Array)) ? obj : {};
+    } catch (e) { return {}; }
+  }
+  function saveMarks() {
+    try {
+      var keys = Object.keys(DG.marks);
+      if (keys.length > 300) {
+        keys.sort(function (a, b) { return (DG.marks[a] || 0) - (DG.marks[b] || 0); });
+        while (keys.length > 300) { delete DG.marks[keys.shift()]; }
+      }
+      localStorage.setItem(LS, JSON.stringify(DG.marks));
+    } catch (e) { }
+  }
+  function markKey(id) { return DG.days + ':' + id; }
+  function isDone(id) { return !!DG.marks[markKey(id)]; }
+  function markDone(id, on) {
+    if (on) DG.marks[markKey(id)] = Date.now(); else delete DG.marks[markKey(id)];
+    saveMarks(); render();
+  }
+
+  function getJSON(url) {
+    return fetch(url, { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error('http');
+      return r.json();
+    });
+  }
+  function safeJSON(url) { return getJSON(url).catch(function () { return null; }); }
+
+  function summary() {
+    var o = { total: DG.findings.length, crit: 0, warn: 0, info: 0, done: 0 };
+    for (var i = 0; i < DG.findings.length; i++) {
+      var f = DG.findings[i];
+      if (o[f.sev] != null) o[f.sev]++;
+      if (isDone(f.id)) o.done++;
+    }
+    return o;
+  }
+
+  function setText(id, v) { var n = q(id); if (n) n.textContent = v; }
+
+  function renderPeriods() {
+    var box = q('dgPeriods'); if (!box) return;
+    var kids = box.children;
+    for (var i = 0; i < kids.length; i++) {
+      var b = kids[i], d = Number(b.getAttribute('data-dgd'));
+      var off = d > DG.retention;
+      b.className = 'dgperiod' + (off ? ' off' : (d === DG.days ? ' on' : ''));
+      b.disabled = off;
+      b.title = off ? 'requer retenção de pelo menos ' + d + ' dias' : 'analisar ' + plabel(d);
+    }
+  }
+
+  function emptyHTML(message, detail, err) {
+    return '<div class="dgempty"><span class="dgemptyic">' + (err ? '!' : '✓') + '</span><b>' + esc(message) + '</b><span' + (err ? ' class="err"' : '') + '>' + esc(detail) + '</span></div>';
+  }
+
+  function kv(label, value, cls) {
+    return '<div class="dgkv' + (cls ? ' ' + cls : '') + '"><span>' + label + '</span><b>' + esc(value) + '</b></div>';
+  }
+
+  function cardHTML(f) {
+    var done = isDone(f.id);
+    var at = DG.marks[markKey(f.id)];
+    var sev = SEV[f.sev] || 'informativo';
+    return '<article class="dgcard ' + f.sev + (done ? ' done' : '') + '">' +
+      '<div class="dghead"><span class="dgsev">' + sev + '</span><h3>' + esc(f.title) + '</h3>' +
+      '<button type="button" class="dgmark' + (done ? ' on' : '') + '" data-dg-mark="' + esc(f.id) + '">' + (done ? 'reabrir' : 'marcar analisado') + '</button></div>' +
+      '<div class="dgmeta">' + kv('sensor / informação', f.sensor) + kv('valor encontrado', f.value, 'value') +
+      '<div class="dgkv wide"><span>condição que acionou</span><b>' + esc(f.condition) + '</b></div></div>' +
+      '<div class="dgtexts"><div><span>explicação possível</span><p>' + esc(f.why) + '</p></div>' +
+      '<div class="check"><span>verificação sugerida</span><p>' + esc(f.check) + '</p></div></div>' +
+      '<div class="dgaction"><span>severidade: ' + sev + ' · regra local</span>' +
+      (done ? '<b>analisado em ' + esc(when(at)) + '</b>' : '<span>nada é alterado no PC</span>') + '</div></article>';
+  }
+
+  function render() {
+    var s = summary();
+    setText('dgTotal', s.total); setText('dgWarn', s.warn); setText('dgCrit', s.crit); setText('dgDone', s.done);
+    setText('dgCAll', s.total); setText('dgCCrit', s.crit); setText('dgCWarn', s.warn);
+    setText('dgCInfo', s.info); setText('dgCDone', s.done);
+    var fb = q('dgFilters') ? q('dgFilters').children : [];
+    for (var i = 0; i < fb.length; i++) fb[i].className = 'dgfilter' + (fb[i].getAttribute('data-dgf') === DG.filter ? ' on' : '');
+    renderPeriods();
+    var box = q('dgList'); if (!box) return;
+    if (DG.loading) {
+      box.innerHTML = '<div class="dgloading"><i></i>analisando histórico local e leitura atual…</div>';
+      box.setAttribute('aria-busy', 'true');
+      return;
+    }
+    box.removeAttribute('aria-busy');
+    if (DG.error) {
+      box.innerHTML = emptyHTML('Não foi possível analisar agora', DG.error + ' Use “analisar agora” para tentar de novo.', true);
+      return;
+    }
+    if (!DG.updated) {
+      box.innerHTML = '<div class="dgempty"><span class="dgemptyic">·</span><b>Aguardando análise</b><span>Abra esta central para cruzar o histórico local com a leitura atual.</span></div>';
+      return;
+    }
+    var list = [];
+    for (var j = 0; j < DG.findings.length; j++) {
+      var f = DG.findings[j];
+      if (DG.filter === 'done') { if (!isDone(f.id)) continue; }
+      else if (DG.filter !== 'all' && f.sev !== DG.filter) continue;
+      list.push(f);
+    }
+    if (!DG.findings.length) {
+      if (!DG.samples) {
+        box.innerHTML = emptyHTML('Ainda não há amostras neste período', 'O histórico local é gravado a cada 30 s. Deixe o Snoop View aberto por alguns minutos e toque em “analisar agora”.', false);
+        return;
+      }
+      box.innerHTML = emptyHTML('Nenhuma anomalia pelos limites atuais', 'Isso não prova que o hardware está saudável; significa apenas que nenhuma regra ultrapassou os limites de referência. ' + (DG.samples || 0) + ' amostras analisadas em ' + plabel() + '.');
+      return;
+    }
+    if (!list.length) {
+      box.innerHTML = emptyHTML('Nenhum diagnóstico neste filtro', 'Troque o filtro ou aguarde uma nova análise.');
+      return;
+    }
+    var out = '';
+    for (var k = 0; k < list.length; k++) out += cardHTML(list[k]);
+    box.innerHTML = out;
+  }
+
+  function addF(out, id, sev, title, sensor, value, condition, why, check) {
+    out.push({ id: id, sev: sev, title: title, sensor: sensor, value: value, condition: condition, why: why, check: check });
+  }
+
+  function analyze(hist, procData, live) {
+    var out = [];
+    var S = hist && hist.series ? hist.series : {};
+    var pl = plabel();
+    var samples = hist && typeof hist.samples === 'number' ? hist.samples : 0;
+    var cpu = S['cpu.total'], mem = S['mem.pct'];
+    var ct = S['cpu.temp'], gu = S['gpu.use'], gt = S['gpu.temp'], gh = S['gpu.hot'], gv = S['gpu.memtemp'];
+    var loss = S['net.loss'];
+
+    if (samples > 0 && samples < 6) {
+      addF(out, 'history-short', 'info', 'Histórico recente ainda curto', 'Histórico local',
+        samples + ' amostra' + (samples === 1 ? '' : 's') + ' em ' + pl,
+        'menos de 6 amostras no período',
+        'O aplicativo pode ter sido aberto há pouco tempo. As regras continuam válidas, mas a confiança é menor.',
+        'Deixe o Snoop View em execução por alguns minutos e analise novamente.');
+    }
+
+    if (cpu && cpu.count >= 3) {
+      var cpuSev = cpu.avg >= TH.cpuCrit ? 'crit' : (cpu.avg >= TH.cpu ? 'warn' : '');
+      if (cpuSev) {
+        var cpuThr = cpuSev === 'crit' ? TH.cpuCrit : TH.cpu;
+        addF(out, 'cpu-sustained', cpuSev, 'Uso elevado e sustentado de CPU', 'CPU · uso total',
+          'média ' + pct(cpu.avg) + ' · pico ' + pct(cpu.max),
+          'média ≥ ' + cpuThr + '% em ' + pl,
+          'Carga sustentada pode vir de jogos, renderização, varreduras, atualizações ou processos em segundo plano. O número isolado não indica defeito no processador.',
+          'Abra Sistema → Processos e compare os maiores consumidores com as tarefas que você reconhece. Verifique também a temperatura e a ventilação.');
+      }
+    }
+
+    if (ct && ct.count >= 3 && ct.max >= TH.cpuTemp) {
+      addF(out, 'cpu-temp', ct.max >= TH.cpuTempCrit ? 'crit' : 'warn', 'Temperatura elevada na CPU', 'CPU · temperatura do pacote',
+        'máxima ' + temp(ct.max) + ' · média ' + temp(ct.avg),
+        'máxima ≥ ' + (ct.max >= TH.cpuTempCrit ? TH.cpuTempCrit : TH.cpuTemp) + ' °C em ' + pl,
+        'Este é um limite de referência, não um veredito de defeito. A temperatura depende do modelo, cooler, pasta térmica, carga e ambiente.',
+        'Confira se as entradas e saídas de ar estão livres e se a ventoinha responde sob carga. Compare com o comportamento em repouso; se persistir, peça uma avaliação técnica.');
+    }
+
+    if (gu && gu.count >= 3) {
+      var guSev = gu.avg >= TH.gpuCrit ? 'crit' : (gu.avg >= TH.gpu ? 'warn' : '');
+      if (guSev) {
+        var guThr = guSev === 'crit' ? TH.gpuCrit : TH.gpu;
+        addF(out, 'gpu-sustained', guSev, 'Uso elevado e sustentado de GPU', 'GPU · uso',
+          'média ' + pct(gu.avg) + ' · pico ' + pct(gu.max),
+          'média ≥ ' + guThr + '% em ' + pl,
+          'Pode ser carga gráfica legítima de jogos, vídeo, renderização ou aceleração por GPU. Sem contexto de desempenho, não equivale a defeito.',
+          'Associe o período a um jogo ou aplicativo pesado. Se a lentidão ocorrer fora dessas tarefas, compare com a aba Sistema e as temperaturas.');
+      }
+    }
+
+    function gpuTempFinding(id, title, sensor, s, warm, crit) {
+      if (s && s.count >= 3 && s.max >= warm) {
+        addF(out, id, s.max >= crit ? 'crit' : 'warn', title, sensor,
+          'máxima ' + temp(s.max) + ' · média ' + temp(s.avg),
+          'máxima ≥ ' + (s.max >= crit ? crit : warm) + ' °C em ' + pl,
+          'Temperaturas variam por modelo, cooler e ambiente. O valor é um sinal para verificação, não uma confirmação de falha física.',
+          'Verifique a ventilação do gabinete e o comportamento da ventoinha sob carga. Se o valor subir rápido ou vier acompanhado de artefatos, procure avaliação técnica.');
+      }
+    }
+    gpuTempFinding('gpu-temp', 'Temperatura elevada na GPU', 'GPU · temperatura do núcleo', gt, TH.gpuTemp, TH.gpuTempCrit);
+    gpuTempFinding('gpu-hot', 'Hotspot da GPU elevado', 'GPU · hotspot', gh, TH.hot, TH.hotCrit);
+    gpuTempFinding('gpu-vram-temp', 'Temperatura da VRAM elevada', 'GPU · memória', gv, TH.vram, TH.vramCrit);
+
+    if (mem && mem.count >= 3) {
+      var mSev = mem.avg >= TH.ramCrit ? 'crit' : (mem.avg >= TH.ram ? 'warn' : '');
+      if (mSev) {
+        var mThr = mSev === 'crit' ? TH.ramCrit : TH.ram;
+        addF(out, 'ram-high', mSev, 'Uso elevado de RAM', 'RAM · uso',
+          'média ' + pct(mem.avg) + ' · pico ' + pct(mem.max),
+          'média ≥ ' + mThr + '% em ' + pl,
+          'Muitos aplicativos, abas de navegador ou cache podem elevar o uso. RAM alta por si só não indica módulo defeituoso.',
+          'Abra Sistema → Processos e ordene por memória. Feche apenas o que você reconhece e não está em uso; o Snoop View não encerra nada.');
+      }
+    }
+
+    var disks = live && live.disks ? live.disks : [];
+    var hadDisk = false;
+    for (var di = 0; di < disks.length; di++) {
+      var d = disks[di], total = Number(d.total), free = Number(d.free);
+      if (!total || !isFinite(total) || !isFinite(free) || total <= 0) continue;
+      var fp = free / total * 100;
+      if (fp <= TH.diskFree) {
+        hadDisk = true;
+        addF(out, 'disk-free-' + safeKey(d.id), fp <= TH.diskFreeCrit ? 'crit' : 'warn',
+          'Pouco espaço livre no disco', 'Disco ' + (d.id || '?') + ' · espaço livre',
+          pct(fp) + ' livre · ' + gb(free) + ' de ' + gb(total),
+          'espaço livre ≤ ' + (fp <= TH.diskFreeCrit ? TH.diskFreeCrit : TH.diskFree) + '% em ' + (d.id || 'disco'),
+          'Volume cheio pode dificultar atualizações, arquivos temporários e gravações. Não indica necessariamente falha do disco.',
+          'Verifique a lixeira, downloads, backups e arquivos temporários. Mova ou remova apenas dados que você reconhece; o aplicativo não apaga nada.');
+      }
+      var dt = Number(d.temp);
+      if (dt > 0 && dt >= TH.diskTemp) {
+        addF(out, 'disk-temp-' + safeKey(d.id), dt >= TH.diskTempCrit ? 'crit' : 'warn',
+          'Temperatura elevada no disco', 'Disco ' + (d.id || '?') + ' · temperatura',
+          temp(dt), 'temperatura ≥ ' + (dt >= TH.diskTempCrit ? TH.diskTempCrit : TH.diskTemp) + ' °C',
+          'Discos podem aquecer sob atividade prolongada. O limite depende do modelo e da ventilação do gabinete.',
+          'Verifique a ventilação ao redor do disco e se a temperatura cai em repouso. Não abra o equipamento sem conhecimento técnico.');
+      }
+    }
+    if (!disks.length) {
+      var fill = S['disk.fill'];
+      if (fill && fill.count >= 3 && fill.max >= 90) {
+        addF(out, 'disk-fill-history', fill.max >= 95 ? 'crit' : 'warn', 'Ocupação elevada nos discos', 'Discos · ocupação máxima',
+          'máxima ' + pct(fill.max) + ' · média ' + pct(fill.avg),
+          'ocupação máxima ≥ ' + (fill.max >= 95 ? 95 : 90) + '% em ' + pl,
+          'A leitura atual dos volumes não está disponível; este é um indício do histórico. Ocupação alta não confirma falha de hardware.',
+          'Confira o espaço livre na aba Sistema ou no Explorador de Arquivos antes de qualquer limpeza.');
+      }
+      var dtAgg = S['disk.temp'];
+      if (dtAgg && dtAgg.count >= 3 && dtAgg.max >= TH.diskTemp) {
+        addF(out, 'disk-temp-history', dtAgg.max >= TH.diskTempCrit ? 'crit' : 'warn', 'Temperatura elevada nos discos', 'Discos · temperatura máxima',
+          'máxima ' + temp(dtAgg.max) + ' · média ' + temp(dtAgg.avg),
+          'máxima ≥ ' + (dtAgg.max >= TH.diskTempCrit ? TH.diskTempCrit : TH.diskTemp) + ' °C em ' + pl,
+          'O histórico não identifica qual disco atingiu o pico. Calor pode ser normal sob carga, mas merece contexto.',
+          'Compare com a leitura atual por disco na aba Sistema e verifique a ventilação do gabinete.');
+      }
+    }
+
+    var items = procData && procData.items ? procData.items : [];
+    if (items.length) {
+      var byCpu = items.slice().sort(function (a, b) { return (Number(b.cpu) || 0) - (Number(a.cpu) || 0); });
+      var byMem = items.slice().sort(function (a, b) { return (Number(b.memPct) || 0) - (Number(a.memPct) || 0); });
+      var pc = byCpu[0], pm = byMem[0];
+      if (pc && Number(pc.cpu) >= TH.procCpu) {
+        addF(out, 'proc-cpu', Number(pc.cpu) >= TH.procCpuCrit ? 'crit' : 'warn', 'Processo com consumo elevado de CPU', 'Processos · leitura atual',
+          (pc.name || 'processo') + ' (PID ' + pc.pid + ') · ' + pct(pc.cpu) + ' de CPU',
+          'consumo ≥ ' + (Number(pc.cpu) >= TH.procCpuCrit ? TH.procCpuCrit : TH.procCpu) + '% na leitura atual',
+          'É uma fotografia instantânea; picos curtos são comuns em inicialização, compilação, jogos ou atualizações. Não confirma processo malicioso nem defeito.',
+          'Confira o nome e o PID na aba Sistema → Processos e relacione com uma tarefa conhecida. Não encerre processos do sistema às cegas.');
+      }
+      if (pm && Number(pm.memPct) >= TH.procMem) {
+        addF(out, 'proc-mem', Number(pm.memPct) >= TH.procMemCrit ? 'crit' : 'warn', 'Processo consumindo muita RAM', 'Processos · leitura atual',
+          (pm.name || 'processo') + ' (PID ' + pm.pid + ') · ' + pct(pm.memPct) + ' da RAM · ' + gb(pm.mem),
+          'consumo ≥ ' + (Number(pm.memPct) >= TH.procMemCrit ? TH.procMemCrit : TH.procMem) + '% da RAM na leitura atual',
+          'Navegadores e aplicativos grandes mantêm cache e vários processos. O valor isolado não indica vazamento ou defeito.',
+          'Ordene a aba Sistema por memória e verifique se o processo corresponde a algo que você está usando. Feche pelo próprio aplicativo, se necessário.');
+      }
+    }
+
+    if (loss && loss.count >= 3 && loss.avg >= TH.loss) {
+      addF(out, 'net-loss', loss.avg >= TH.lossCrit ? 'crit' : 'warn', 'Perda de pacotes na rede local', 'Rede · perda de pacotes',
+        'média ' + pct(loss.avg) + ' · pico ' + pct(loss.max),
+        'perda média ≥ ' + (loss.avg >= TH.lossCrit ? TH.lossCrit : TH.loss) + '% em ' + pl,
+        'Wi-Fi fraco, interferência, cabo ou congestionamento podem causar perda. Não é possível concluir que o adaptador esteja com defeito.',
+        'Aproxime o dispositivo do roteador, teste outro cabo ou compare com a rede cabeada. Verifique se o problema ocorre em outros aparelhos.');
+    }
+
+    if (cpu && cpu.count >= 6) {
+      var pts = cpu.points || [], vals = [], vi;
+      for (vi = 0; vi < pts.length; vi++) if (isFinite(pts[vi][1])) vals.push(Number(pts[vi][1]));
+      if (vals.length >= 6) {
+        var lo = vals[0], hi = vals[0], sum = 0, sw = 0;
+        for (vi = 0; vi < vals.length; vi++) { if (vals[vi] < lo) lo = vals[vi]; if (vals[vi] > hi) hi = vals[vi]; sum += vals[vi]; }
+        for (vi = 1; vi < vals.length; vi++) if (Math.abs(vals[vi] - vals[vi - 1]) >= 35) sw++;
+        var range = hi - lo;
+        if (range >= 50 && sw >= 3) {
+          addF(out, 'cpu-oscillation', (range >= 70 && sw >= 5) ? 'warn' : 'info', 'Oscilação acentuada de carga na CPU', 'CPU · médias por intervalo',
+            'faixa ' + pct(range) + ' · ' + sw + ' saltos',
+            'faixa ≥ 50 p.p. e ≥ 3 saltos ≥ 35 p.p. entre intervalos de ' + pl,
+            'Alternância entre ociosidade e picos pode ser normal em tarefas interativas, inicialização e segundo plano. Não é sinal de processador instável.',
+            'Relacione os horários dos saltos com aplicativos e tarefas. Se a lentidão persistir, observe a aba Sistema e os processos com maior consumo.');
+        }
+      }
+    }
+
+    if (cpu && mem && cpu.count >= 3 && mem.count >= 3 && cpu.avg >= 75 && mem.avg >= TH.ram) {
+      var perfSev = (cpu.avg >= 85 && mem.avg >= TH.ramCrit) ? 'crit' : 'warn';
+      addF(out, 'performance-combined', perfSev, 'Possível limitação de desempenho', 'CPU + RAM · uso simultâneo',
+        'CPU ' + pct(cpu.avg) + ' · RAM ' + pct(mem.avg),
+        'média de CPU ≥ 75% e de RAM ≥ ' + TH.ram + '% em ' + pl,
+        'Dois recursos pressionados ao mesmo tempo podem reduzir a resposta, mas o histórico não comprova qual tarefa causa o gargalo. RAM alta pode incluir cache reaproveitável.',
+        'Combine este período com os processos vistos na aba Sistema. Teste uma tarefa por vez e verifique se o comportamento melhora ao fechar aplicativos que você reconhece.');
+    }
+
+    if (samples > 0) {
+      var miss = [];
+      if (!ct || ct.count === 0) miss.push('CPU');
+      if (!gt || gt.count === 0) miss.push('GPU');
+      if (miss.length) {
+        addF(out, 'sensors-missing', 'info', 'Cobertura de temperatura incompleta', 'Sensores · ' + miss.join(' e '),
+          'sem amostras de ' + miss.join(' e ') + ' em ' + pl,
+          '0 amostras de temperatura para ' + miss.join(' e ') + ' no período',
+          'O sensor pode não existir no modelo, não estar exposto pelo driver ou estar temporariamente indisponível. Isso não indica defeito por si só.',
+          'Confira a aba Sistema para ver quais sensores aparecem. Se o hardware deveria expor a leitura, atualize o driver do fabricante e verifique as permissões do aplicativo.');
+      }
+    }
+
+    var sevOrder = { crit: 0, warn: 1, info: 2 };
+    out.sort(function (a, b) { return (sevOrder[a.sev] - sevOrder[b.sev]) || a.title.localeCompare(b.title); });
+    return out;
+  }
+
+  function load() {
+    var req = ++DG.req, days = DG.days;
+    DG.loading = true; DG.error = '';
+    var rb = q('dgRefresh'); if (rb) { rb.disabled = true; rb.textContent = 'analisando…'; }
+    render();
+    Promise.all([
+      safeJSON('/api/local/history?days=' + days + '&compare=0'),
+      safeJSON('/api/processes'),
+      safeJSON('/api/live'),
+      safeJSON('/api/local/status')
+    ]).then(function (res) {
+      if (req !== DG.req) return;
+      var hist = res[0], procs = res[1], live = res[2], status = res[3];
+      if (status && status.retentionDays) {
+        DG.retention = Number(status.retentionDays) || 7;
+        if (DG.days > DG.retention) DG.days = DG.retention >= 7 ? 7 : 1;
+      }
+      if (!hist || !hist.series) {
+        DG.loading = false; DG.loaded = false;
+        DG.error = 'O histórico local não respondeu.';
+        render(); restoreRefresh(); return;
+      }
+      var pl = plabel(DG.days);
+      DG.samples = hist.samples || 0;
+      DG.findings = analyze(hist, procs || {}, live || {});
+      DG.updated = Date.now();
+      DG.loading = false; DG.loaded = true; DG.error = '';
+      var up = q('dgUpdated');
+      if (up) {
+        up.innerHTML = 'atualizado ' + hhmm(DG.updated) + '<br>' +
+          (DG.samples ? DG.samples + ' amostra' + (DG.samples === 1 ? '' : 's') + ' · ' + pl : 'sem amostras · ' + pl);
+      }
+      render(); restoreRefresh();
+    }).catch(function () {
+      if (req !== DG.req) return;
+      DG.loading = false; DG.loaded = false;
+      DG.error = 'A análise não pôde ser concluída.';
+      render(); restoreRefresh();
+    });
+  }
+  function restoreRefresh() {
+    var rb = q('dgRefresh'); if (rb) { rb.disabled = false; rb.textContent = 'analisar agora'; }
+  }
+
+  function onView(v) {
+    DG.active = v === 5;
+    if (!DG.active) return;
+    if (!DG.loading && (!DG.updated || Date.now() - DG.updated > 120000)) load();
+    else render();
+  }
+
+  function bind() {
+    DG.marks = loadMarks();
+    if (q('dgRefresh')) q('dgRefresh').addEventListener('click', function () { load(); });
+    if (q('dgFilters')) q('dgFilters').addEventListener('click', function (e) {
+      var t = e.target;
+      while (t && t !== q('dgFilters') && !(t.getAttribute && t.getAttribute('data-dgf'))) t = t.parentNode;
+      if (!t || !t.getAttribute) return;
+      var f = t.getAttribute('data-dgf'); if (!f) return;
+      DG.filter = f; render();
+    });
+    if (q('dgPeriods')) q('dgPeriods').addEventListener('click', function (e) {
+      var t = e.target;
+      while (t && t !== q('dgPeriods') && !(t.getAttribute && t.getAttribute('data-dgd'))) t = t.parentNode;
+      if (!t || !t.getAttribute || t.disabled) return;
+      var d = Number(t.getAttribute('data-dgd'));
+      if (!d || d === DG.days) return;
+      if (d > DG.retention) return;
+      DG.days = d; DG.loaded = false; render(); load();
+    });
+    if (q('dgList')) q('dgList').addEventListener('click', function (e) {
+      var t = e.target;
+      while (t && t !== q('dgList') && !(t.getAttribute && t.getAttribute('data-dg-mark'))) t = t.parentNode;
+      if (!t || !t.getAttribute) return;
+      var id = t.getAttribute('data-dg-mark');
+      if (!id) return;
+      markDone(id, !isDone(id));
+    });
+    render();
+  }
+
+  window.DIAG = { onView: onView };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind); else bind();
 })();
 </script>

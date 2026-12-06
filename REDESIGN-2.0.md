@@ -1,7 +1,7 @@
-# Snoop View 2.0 — Etapas 01 a 06
+# Snoop View 2.0 — Etapas 01 a 07
 
-Redesenho completo da interface (glassmorphism premium / HUD) mantendo o contrato de dados e as cinco telas.
-A Etapa 01 foi 100% `www\index.html` (CSS + módulo `SV2`). A Etapa 02 estendeu o `App.cs` com sensores novos e ligou cada cartão a uma ficha de detalhes ao vivo. A Etapa 03 transformou a aba Detalhes em uma central técnica com histórico real, estatísticas por intervalo e seleção de séries. A Etapa 04 transformou a aba Sistema em uma central de inventário do computador e de processos, somente leitura. A Etapa 05 acrescentou uma central de alertas configurável, com limites por sensor, histerese, silenciamento e histórico local. A Etapa 06 acrescentou o histórico persistente em arquivos locais, com retenção configurável, comparação de períodos, picos, médias, temperaturas máximas e ocorrências de alertas.
+Redesenho completo da interface (glassmorphism premium / HUD) mantendo o contrato de dados e as seis telas.
+A Etapa 01 foi 100% `www\index.html` (CSS + módulo `SV2`). A Etapa 02 estendeu o `App.cs` com sensores novos e ligou cada cartão a uma ficha de detalhes ao vivo. A Etapa 03 transformou a aba Detalhes em uma central técnica com histórico real, estatísticas por intervalo e seleção de séries. A Etapa 04 transformou a aba Sistema em uma central de inventário do computador e de processos, somente leitura. A Etapa 05 acrescentou uma central de alertas configurável, com limites por sensor, histerese, silenciamento e histórico local. A Etapa 06 acrescentou o histórico persistente em arquivos locais, com retenção configurável, comparação de períodos, picos, médias, temperaturas máximas e ocorrências de alertas. A Etapa 07 acrescentou a **Central de Diagnóstico**, que cruza o histórico local com a leitura atual usando regras determinísticas e permite marcar achados como analisados.
 
 ## Identidade
 
@@ -20,7 +20,7 @@ A Etapa 01 foi 100% `www\index.html` (CSS + módulo `SV2`). A Etapa 02 estendeu 
 
 ## Componentes reutilizáveis
 
-Todos vivem no `<style id="glass2">`, organizados por componente, e são usados nas cinco telas.
+Todos vivem no `<style id="glass2">`, organizados por componente, e são usados nas seis telas.
 
 | componente | classe / elemento | onde |
 |---|---|---|
@@ -44,6 +44,9 @@ Todos vivem no `<style id="glass2">`, organizados por componente, e são usados 
 | LocalRetentionControl | `#lhRetention`, `#lhRetCustom` | retenção de 1 a 365 dias, aplicada no servidor |
 | LocalHistoryChart | `#lhChart`, `.lhstats`, `.lhtable` | série atual sólida, período anterior tracejado e picos reais na tabela |
 | LocalAlertHistory | `.lhalert`, `.lhast` | ocorrências persistidas, ativas ou resolvidas |
+| DiagnosticCenter | `#v6`, `.diaghero`, `.diagbar`, `.diaglist` | aba Diagnóstico (Etapa 07) |
+| DiagnosticCard | `.dgcard`, `.dgsev`, `.dgmeta`, `.dgtexts` | problema, sensor, valor, condição, explicação, verificação e severidade |
+| DiagnosticFilter | `.dgfilters`, `.dgperiods` | filtros por severidade/analisados e períodos de 24 h, 7 e 30 dias |
 | HardwareHeader | `header` (marca, host, uptime, status, relógio) | topo |
 | MetricDisplay | `.rate`, `.big`, `.kv` | rede, máquina, processos |
 | NavigationBar | `#views` (pílula com indicador ativo) | topo |
@@ -157,7 +160,7 @@ A aba Sistema deixou de ser um resumo de seis cartões e passou a ser uma centra
 
 ## Etapa 05 — central de alertas
 
-A Etapa 05 é uma camada de interface, sem endpoint novo e sem alteração no contrato de `/api/live`. O indicador **AO VIVO** no cabeçalho virou um botão com a contagem de alertas ativos; ele abre uma central modal com três abas: **Ativos**, **Regras** e **Histórico**. As cinco abas originais continuam iguais.
+A Etapa 05 é uma camada de interface, sem endpoint novo e sem alteração no contrato de `/api/live`. O indicador **AO VIVO** no cabeçalho virou um botão com a contagem de alertas ativos; ele abre uma central modal com três abas: **Ativos**, **Regras** e **Histórico**. As abas originais continuam iguais.
 
 ### Regras iniciais
 
@@ -256,21 +259,70 @@ Todas as respostas usam JSON, `Cache-Control: no-store` e o mesmo servidor local
 - A faixa segura de temperatura varia por modelo. Os limites são pontos de atenção definidos pelo usuário; a interface não declara dano, falha ou temperatura “perigosa”.
 - Nenhum alerta ou histórico altera clocks, tensões, potência, ventoinhas ou processos.
 
+## Etapa 07 — central de diagnóstico
+
+A sexta aba, **diagnóstico**, transforma os dados já coletados em achados compreensíveis sem chamar nenhum serviço externo. Ela cruza o histórico local persistente com a leitura atual, os discos e a lista de processos. As regras são determinísticas, ficam no navegador e nunca executam reparo, limpeza, encerramento de processo, overclock ou mudança de ventoinha.
+
+Cada cartão apresenta, na mesma ordem: **problema identificado**, **sensor ou informação relacionada**, **valor encontrado**, **condição que acionou**, **explicação possível**, **verificação sugerida** e **severidade**. O texto diferencia o que é média histórica do que é uma fotografia instantânea da leitura atual.
+
+### Regras e limites de referência
+
+| regra | atenção | crítico | base |
+|---|---:|---:|---|
+| uso sustentado de CPU | média ≥ 70 % | média ≥ 85 % | histórico |
+| temperatura da CPU | máxima ≥ 80 °C | máxima ≥ 90 °C | histórico |
+| uso sustentado de GPU | média ≥ 80 % | média ≥ 90 % | histórico |
+| temperatura do núcleo da GPU | máxima ≥ 85 °C | máxima ≥ 95 °C | histórico |
+| hotspot da GPU | máxima ≥ 100 °C | máxima ≥ 110 °C | histórico |
+| temperatura da VRAM | máxima ≥ 100 °C | máxima ≥ 110 °C | histórico |
+| uso de RAM | média ≥ 80 % | média ≥ 90 % | histórico |
+| espaço livre em volume | ≤ 10 % | ≤ 5 % | leitura atual |
+| temperatura de disco | ≥ 50 °C | ≥ 60 °C | atual ou histórico |
+| processo com mais CPU | ≥ 60 % | ≥ 85 % | leitura atual |
+| processo com mais RAM | ≥ 10 % da RAM | ≥ 15 % da RAM | leitura atual |
+| perda de pacotes | média ≥ 5 % | média ≥ 20 % | histórico |
+| oscilação de CPU | faixa ≥ 50 p.p. e 3 saltos ≥ 35 p.p. | — | intervalos do histórico |
+| possível limitação de desempenho | CPU ≥ 75 % e RAM ≥ 80 % | CPU ≥ 85 % e RAM ≥ 90 % | histórico combinado |
+
+- **Cobertura**: histórico com menos de 6 amostras ou sem série de temperatura de CPU/GPU gera um achado **informativo**, não um alerta de defeito.
+- **Oscilação**: usa as médias dos intervalos devolvidos pelo histórico. A regra procura faixa ampla e saltos repetidos; não confunde um pico isolado com instabilidade do processador.
+- **Processos**: a lista vem de /api/processes e é somente leitura. A porcentagem de RAM é relativa ao total instalado e a CPU é normalizada pelo backend. A regra de processo é uma fotografia, não uma média histórica.
+- **Discos**: usa a leitura atual de cada volume e a temperatura por disco. Sem a leitura atual, a central pode usar a ocupação e a temperatura máximas do histórico, identificando isso no cartão.
+- **Temperatura honesta**: os limites são pontos de referência locais. Os textos dizem “acima do limite de referência” e explicam que a faixa segura varia por modelo, cooler e ambiente; em nenhum lugar a tela afirma defeito físico, dano ou temperatura “perigosa”.
+
+### Análise, filtros e estado analisado
+
+- **Períodos**: 24 h, 7 dias e 30 dias. Botões acima da retenção configurada ficam desabilitados. O período seleciona a janela do histórico; a leitura atual e os processos continuam sendo a fotografia do momento.
+- **Filtros**: todos, crítico, atenção, informativo e analisados. As contagens são recalculadas a cada análise e cada mudança de estado.
+- **Marcar analisado**: cada cartão tem um botão que grava o horário e troca o texto para **reabrir**. O estado fica no localStorage, chave sv.diag.v1, com a chave composta pelo período e pelo id do achado (por exemplo, 1:cpu-temp). Assim, marcar um achado de 24 h não esconde o mesmo achado em 7 dias. Nenhum dado é enviado ao backend para essa marcação.
+- **Atualização**: a central carrega ao abrir a aba e reanalisa quando o botão **analisar agora** é tocado. Ao voltar para a aba depois de dois minutos, a análise é refeita; antes disso, o resultado em memória é reaproveitado.
+- **Estados vazios**: se todas as regras estiverem dentro dos limites, a tela diz que nenhuma regra ultrapassou os limites e lembra que isso não prova saúde do hardware. Se o histórico não responder, mostra erro e libera o botão para tentar de novo.
+
+### Contrato e limites
+
+- Nenhuma rota nova. A central usa GET /api/local/history, GET /api/local/status, GET /api/processes e GET /api/live, todos já existentes e somente leitura.
+- /api/live e /api/history mantêm o mesmo contrato. A Etapa 07 é aditiva e não altera o formato de config.json, o layout do painel, o histórico técnico em memória nem a retenção.
+- A análise é local e determinística. Não há IA online, conta, nuvem, telemetria ou chamada externa; o navegador não recebe nenhuma instrução para mudar o computador.
+- O estado analisado é por navegador e por perfil. Limpar os dados do site, trocar de tablet ou usar outro navegador perde as marcações; o diagnóstico é recalculado a partir dos mesmos arquivos locais.
+- A granularidade do histórico é de 30 s. Picos entre duas amostras podem não aparecer, e a lista de processos é uma leitura instantânea.
+- O rodapé da tela declara que nenhuma otimização, reparo ou alteração é executada.
+
 ## Compatibilidade
 
 - Alvo real: Chrome 81 no Android 4.4.2 (SM-T211). Sem `flex gap`, `inset`, `aspect-ratio`; desfoque limitado a 6 px (mesmo custo da v1); nenhuma fonte ou imagem externa.
 - Backend em .NET Framework 4.8.1; o JSON de `/api/live` só ganhou o campo aditivo `ts`, nenhum nome antigo foi removido. `/api/history` é uma rota nova, somente leitura, com séries filtradas por `series`; `/api/system` e `/api/processes` também são novas e somente leitura. A Etapa 06 acrescenta `/api/local/status`, `/api/local/history`, `/api/local/retention` e `/api/local/alert`, todas locais e aditivas.
-- A central técnica usa apenas CSS/JS já suportados pelo Chrome 81 (grid/flex sem `gap`, canvas 2D, `fetch`), sem biblioteca de gráficos. A aba Sistema usa o mesmo conjunto: grid sem `gap` em flex, `fetch`, `Intl.NumberFormat`, sem biblioteca ou fonte externa. O histórico local usa o mesmo CSS/JS, XHR/fetch e canvas 2D; não adiciona dependência, fonte ou chamada externa.
+- A Etapa 07 não acrescenta rota: usa `/api/local/history`, `/api/local/status`, `/api/processes` e `/api/live`. A central técnica usa apenas CSS/JS já suportados pelo Chrome 81 (grid/flex sem `gap`, canvas 2D, `fetch`), sem biblioteca de gráficos. A aba Sistema usa o mesmo conjunto: grid sem `gap` em flex, `fetch`, `Intl.NumberFormat`, sem biblioteca ou fonte externa. O histórico local usa o mesmo CSS/JS, XHR/fetch e canvas 2D; não adiciona dependência, fonte ou chamada externa.
 - `config.json` não é tocado: colunas, paleta, `proc` desligado e o layout largo atual continuam valendo. O painel lê `diskSel` antigo sem migração. A retenção fica em `history\settings.txt`, não no `config.json`.
 
 ## Desempenho
 
-- Captura e testes em Chrome headless (SwiftShader): 5 abas sem erros de console, sem overflow em 1024×600, 1024×505 e 1024×480; fichas e expansões testadas nas três alturas. A central técnica foi validada em 1024×600 nas seis categorias e na seleção de séries, sem erro de console; o endpoint foi testado nos cinco intervalos e o botão 24 h fica bloqueado enquanto a cobertura é insuficiente.
+- Captura e testes em Chrome headless (SwiftShader): painel e seis abas sem erros de console, sem overflow em 1024×600, 1024×505 e 1024×480; fichas e expansões testadas nas três alturas. A central técnica foi validada em 1024×600 nas seis categorias e na seleção de séries, sem erro de console; o endpoint foi testado nos cinco intervalos e o botão 24 h fica bloqueado enquanto a cobertura é insuficiente.
 - A aba Sistema foi validada em 1024×600 com 220 processos: 9 blocos de hardware, tabela completa, busca, filtros, ordenação, destaque dos maiores consumidores, rolagem preservada e atualização automática, sem erro de console e sem overflow de página. O inventário também foi conferido rolando até o fim da coluna.
 - `/api/history` devolve só as séries pedidas e reduz o payload (alvo de 300–1440 pontos por série). O painel continua consultando `/api/live` a cada 1 s; o histórico é atualizado a cada 5 s (10 s em 1 h, 30 s em 24 h).
 - Amostra do backend estável em ~39 ms (máx. 51 ms em 10 leituras), com WMI/SMART em cache e ping em thread própria. Nesta máquina, `/api/system` respondeu em ~0,5 s na primeira leitura (WMI) e `/api/processes` devolveu ~23 KB para 220 processos. O app ficou em ~73 MB de working set e ~3,6 % de um núcleo durante 10 s de medição; a tela reconsulta `/api/system` a cada 20 s e os processos a cada 2 s, enquanto o backend amostra processos a cada 1 s.
 - O desfoque é o custo dominante; por isso o raio ficou em 6 px e existe o modo leve automático. A central de alertas usa painel opaco (sem blur) e rolagem interna para não competir com o restante da interface. Medir no tablet após o deploy: se o modo leve entrar, o layout continua legível (sem blur).
 - A central de alertas foi validada em 1024×600 e 1024×505: 12 regras, três abas, rolagem, filtros por categoria, silenciamento global e por regra, disparo e resolução de temperatura, histerese, repetição e restauração dos padrões, sem erro de console. O painel principal e as cinco abas continuam funcionando com a central fechada; a página não apresentou overflow.
+- A central de diagnóstico foi validada em 1024×600 e 1024×505: 15 achados sintéticos cobrindo CPU, GPU, hotspot, VRAM, RAM, discos, processos, rede, oscilação e limitação combinada; cada cartão exibiu problema, sensor, valor, condição, explicação, verificação e severidade. Marcar/reabrir, filtro de analisados, troca de período, estado vazio e recuperação de erro foram testados sem erro de console. A página não apresentou overflow; a lista rola internamente.
 - O histórico local foi validado em 1024×600 e 1024×505: resumo, séries, alertas, período personalizado, comparação, retenção, rolagem e rodapé, sem erro de console e sem overflow de página. A persistência foi confirmada reiniciando o app (as amostras continuaram). A limpeza de retenção de 1 dia recortou uma amostra de 25 h e preservou a de 23 h; a configuração `config.json` permaneceu byte a byte igual. Os testes de consulta confirmaram médias, mínimos, máximos, picos e a série anterior. O teto de 256 MB é uma proteção de código; não foi preciso encher o disco para exercitá-lo.
 
 ## Rollback

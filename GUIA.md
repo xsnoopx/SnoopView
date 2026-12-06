@@ -16,14 +16,14 @@ além das **temperaturas e potências** da CPU e da GPU e da **temperatura de ca
 | Porta | 8090 (TCP, liberada no firewall do Windows) |
 | Inicia com o Windows | sim (chave HKCU\...\Run\SnoopView) |
 | Pasta | `Tab3-SM-T211\SnoopView` (exe + `www\index.html`); a versão portátil é `SnoopView-Portatil\` |
-| Aparência | marca Snoop View, tema azul/ciano/laranja, 5 telas |
+| Aparência | marca Snoop View, tema azul/ciano/laranja, 6 telas |
 | Temperaturas | **CPU, GPU e discos: o app lê sozinho** (CPU pelo driver PawnIO). Afterburner é opcional |
 
 ### Como usar no tablet
 1. Tablet na horizontal, Wi-Fi no mesmo roteador do PC.
 2. Abra o Chrome e digite `192.168.1.240:8090` (vale salvar como favorito).
 3. **Toque uma vez na tela** para entrar em tela cheia (some a barra do Chrome).
-4. Use as pílulas do topo: **painel**, **detalhes**, **sistema**, **studio** e **controles**.
+4. Use as pílulas do topo: **painel**, **detalhes**, **sistema**, **studio**, **controles** e **diagnóstico**.
 
 ### O que tem em cada tela
 - **painel** — 6 cartões: processador (anel + 16 núcleos + GHz + **°C e watts**), memória
@@ -45,6 +45,12 @@ além das **temperaturas e potências** da CPU e da GPU e da **temperatura de ca
   de cores, os extras (gráficos, temperaturas, relógio) e **quais discos aparecem**. Salva no PC.
 - **controles** — o tablet como teclado do PC: 9 botões grandes (volume, mudo, mídia,
   bloquear, apagar a tela e captura). Cada toque age no PC na hora.
+- **diagnóstico** — a central de diagnóstico local. Ela cruza o histórico de 24 h, 7 ou 30
+  dias com a leitura atual e mostra possíveis problemas de CPU, GPU, RAM, discos, rede e
+  processos. Cada cartão traz o sensor, o valor encontrado, a condição que acionou, uma
+  explicação possível, uma verificação sugerida e a severidade. Toque em **marcar analisado**
+  para guardar que você já leu; o estado fica no navegador. Nada é reparado, encerrado ou
+  alterado automaticamente — a central só informa.
 
 ### Temperaturas (CPU, GPU e discos)
 O Snoop View lê os sensores **sozinho** — não precisa do Afterburner nem de outro programa
