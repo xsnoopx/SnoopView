@@ -1249,6 +1249,253 @@
   body.lhmode #alerts { display:none; }
   body.lite #localHistory { -webkit-backdrop-filter:none; backdrop-filter:none; background:rgba(2,7,12,.94); }
   body.lite .lhbox { background:#06131c; }
+  /* ================= Etapa 08 - Studio visual ================= */
+  :root { --sv-radius:16px; --sv-blur:6px; --sv-glow:1; --sv-surface:rgba(10,18,33,.26); --sv-line:rgba(255,255,255,.09); }
+  body { background-color:var(--sv-bg,#05080f); }
+  .card { border-radius:var(--sv-radius); background:linear-gradient(160deg, rgba(255,255,255,.075), rgba(255,255,255,.02) 55%, rgba(255,255,255,.012)), var(--sv-surface); border-color:var(--sv-line); -webkit-backdrop-filter:blur(var(--sv-blur)); backdrop-filter:blur(var(--sv-blur)); }
+  .card::after { opacity:calc(.85 * var(--sv-glow)); }
+  .bar i, .proc .track i { box-shadow:0 0 calc(12px * var(--sv-glow)) var(--accent); }
+  body.theme-neon { --sv-bg:#05080f; }
+  body.theme-ice { --sv-bg:#020a13; --sv-surface:rgba(5,24,37,.32); }
+  body.theme-purple { --sv-bg:#0a0614; --sv-surface:rgba(24,13,42,.34); }
+  body.theme-inferno { --sv-bg:#100604; --sv-surface:rgba(35,13,8,.32); }
+  body.theme-stealth { --sv-bg:#070a08; --sv-surface:rgba(12,20,17,.38); }
+  body.theme-custom { --sv-bg:#06090f; --sv-surface:rgba(13,20,33,.30); }
+  body.theme-ice .aurora { background:radial-gradient(640px 430px at 8% 0%, rgba(80,210,255,.30), transparent 65%), radial-gradient(520px 420px at 92% 8%, rgba(90,120,255,.12), transparent 65%), radial-gradient(760px 560px at 50% 118%, rgba(40,240,220,.14), transparent 65%); }
+  body.theme-purple .aurora { background:radial-gradient(620px 430px at 12% 0%, rgba(160,90,255,.28), transparent 65%), radial-gradient(520px 420px at 88% 6%, rgba(255,100,200,.10), transparent 65%), radial-gradient(760px 560px at 50% 118%, rgba(100,70,255,.17), transparent 65%); }
+  body.theme-inferno .aurora { background:radial-gradient(620px 430px at 10% 0%, rgba(255,90,40,.24), transparent 65%), radial-gradient(520px 420px at 90% 7%, rgba(255,190,60,.11), transparent 65%), radial-gradient(760px 560px at 50% 118%, rgba(255,50,40,.12), transparent 65%); }
+  body.theme-stealth .aurora { background:radial-gradient(620px 430px at 12% 0%, rgba(100,140,120,.12), transparent 65%), radial-gradient(520px 420px at 88% 6%, rgba(40,100,80,.08), transparent 65%), radial-gradient(760px 560px at 50% 118%, rgba(20,80,60,.10), transparent 65%); }
+  body.theme-custom .aurora { background:radial-gradient(620px 430px at 10% 0%, var(--sv-c1,rgba(34,211,238,.24)), transparent 65%), radial-gradient(520px 420px at 88% 6%, var(--sv-c2,rgba(111,140,255,.12)), transparent 65%), radial-gradient(760px 560px at 50% 118%, rgba(34,224,255,.10), transparent 65%); }
+  body.wp-solid .aurora { display:none !important; }
+  body.wp-grid .aurora { background:linear-gradient(rgba(120,170,255,.055) 1px, transparent 1px), linear-gradient(90deg, rgba(120,170,255,.055) 1px, transparent 1px), radial-gradient(700px 500px at 50% 45%, var(--sv-c1,rgba(34,211,238,.08)), transparent 75%); background-size:32px 32px,32px 32px,auto; animation:none; }
+  body.wp-mesh .aurora { background:radial-gradient(460px 380px at 14% 20%, rgba(34,211,238,.15), transparent 70%), radial-gradient(520px 420px at 78% 8%, rgba(255,150,60,.10), transparent 70%), radial-gradient(600px 460px at 58% 100%, rgba(111,140,255,.16), transparent 70%), radial-gradient(380px 300px at 8% 86%, rgba(46,230,197,.08), transparent 70%); animation:drift 28s ease-in-out infinite alternate; }
+  body.light { --sv-bg:#eaf0f7; --sv-surface:rgba(255,255,255,.78); --sv-line:rgba(24,55,90,.12); background-color:#eaf0f7; color:#18314e; }
+  body.light .aurora { opacity:.55; filter:saturate(.72) brightness(1.4); }
+  body.light .card { box-shadow:0 12px 26px rgba(35,65,100,.12), inset 0 1px 0 rgba(255,255,255,.8); }
+  body.light .title b { background:linear-gradient(90deg,#0b2440,#0e7490 60%,#0f766e); -webkit-background-clip:text; background-clip:text; }
+  body.light .title span, body.light .sub, body.light .live, body.light .chip, body.light .clock { color:#4c6380; }
+  body.light .label, body.light .tag, body.light .kv, body.light .micro, body.light .unit, body.light .sthint, body.light .chiphint, body.light .stline>span, body.light .stnote, body.light .stchip, body.light .strow2, body.light .seg button, body.light .views button, body.light .temp .ticon, body.light .temp i, body.light .ring .val i, body.light .drow .dt { color:#5b718c; }
+  body.light .kv b, body.light .ring .val b, body.light .drow .dp, body.light .drow .dt, body.light .rate .v, body.light .proc .nm, body.light .proc .pc, body.light .infocol .big, body.light .tpw, body.light .micro b, body.light .tag b { color:#17314e; }
+  body.light .tag, body.light .views, body.light .seg, body.light .chip { background:rgba(20,50,80,.06); border-color:rgba(20,50,80,.10); }
+  body.light .views button.on, body.light .seg button.on { color:#fff; }
+  body.light .clock { text-shadow:none; }
+  body.light .temp b { color:#087c78; } body.light .temp.hot b { color:#b45309; } body.light .temp.warm b { color:#a16207; } body.light .temp.crit b { color:#b91c1c; }
+  body.light .bar, body.light .proc .track, body.light .drow .dbar { background:rgba(20,50,80,.11); }
+  body.light .ring .track { stroke:rgba(20,50,80,.14); }
+  body.light .dtile { background:linear-gradient(180deg,rgba(255,255,255,.82),rgba(255,255,255,.55)); border-color:rgba(20,50,80,.12); }
+  body.light .dtile span { color:#5b718c; }
+  body.light .hbtn { color:#5b718c; border-color:rgba(20,50,80,.14); background:rgba(255,255,255,.42); }
+  body.light .abadge { color:#065f46; }
+  .w-clock .wclock-time { font:700 38px/1 'Segoe UI',Roboto,sans-serif; letter-spacing:-1px; color:#f2f7ff; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .w-clock .wclock-time small { font-size:16px; color:#8ca0c6; margin-left:3px; letter-spacing:0; }
+  .w-clock .wclock-date { font-size:10px; letter-spacing:1.2px; text-transform:uppercase; color:#9cb0d4; margin-top:7px; }
+  .w-clock .wclock-zone { font-size:8.5px; color:#6f84a8; margin-top:3px; }
+  .w-clock .wclockbody { flex-direction:column; align-items:flex-start; justify-content:center; }
+  body.light .wclock-time { color:#17314e; } body.light .wclock-time small, body.light .wclock-date, body.light .wclock-zone { color:#5b718c; }
+  .wtemps { display:flex; flex-direction:column; justify-content:center; width:100%; height:100%; }
+  .wt { display:flex; align-items:center; justify-content:space-between; padding:5px 0; border-bottom:1px solid rgba(140,180,255,.09); }
+  .wt:last-of-type { border-bottom:0; }
+  .wt span { font-size:9px; letter-spacing:1.2px; text-transform:uppercase; color:#8ca0c4; }
+  .wt b { font:700 17px/1 'Segoe UI',Roboto,sans-serif; color:#eaf5ff; font-variant-numeric:tabular-nums; }
+  .wt b i { font-style:normal; font-size:9px; color:#7c8fae; margin-left:2px; }
+  .wt.hot b { color:#ffb07a; } .wt.crit b { color:#ff7a7a; }
+  .wtn { font-size:7.5px; line-height:1.35; color:#687d9e; margin-top:3px; }
+  body.light .wt span, body.light .wt b i { color:#5b718c; } body.light .wt b { color:#17314e; }
+  .wcharts { display:flex; flex-direction:column; width:100%; height:100%; justify-content:center; }
+  .wch { flex:1 1 0; min-height:0; display:grid; grid-template-columns:34px minmax(0,1fr); align-items:center; column-gap:6px; padding:2px 0; }
+  .wch span { font-size:8px; letter-spacing:1px; text-transform:uppercase; color:#8ca0c4; }
+  .wch canvas { width:100%; height:100%; min-height:14px; display:block; }
+  body.light .wch span { color:#5b718c; }
+  .walertbody { flex-direction:column; align-items:stretch; justify-content:center; }
+  .walerttop { display:flex; align-items:baseline; }
+  .walerttop b { font:700 34px/1 'Segoe UI',Roboto,sans-serif; color:#ffcf7a; font-variant-numeric:tabular-nums; }
+  .walerttop span { margin-left:8px; font-size:9px; letter-spacing:1.5px; text-transform:uppercase; color:#8ca0c4; }
+  .walerttop em { margin-left:auto; font-style:normal; font-size:8.5px; color:#6f84a8; }
+  .walertlist { margin-top:6px; display:flex; flex-direction:column; }
+  .walertlist div { font-size:8.5px; line-height:1.35; color:#aab9d4; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding:2px 0; border-bottom:1px solid rgba(140,180,255,.07); }
+  .walertlist div:last-child { border-bottom:0; }
+  .walertlist i { display:inline-block; width:5px; height:5px; border-radius:50%; background:#ffcf7a; margin-right:6px; vertical-align:1px; }
+  .walertlist i.crit { background:#ff7a7a; }
+  .walertlist .none { color:#687d9e; font-size:8.5px; }
+  body.light .walerttop b { color:#a16207; } body.light .walertlist div { color:#425a78; }
+  .card.no-ring .ring { display:none !important; }
+  .card.no-graph .spark { display:none !important; }
+  .card.no-temp .temp, .card.no-temp .temprow, .card.no-temp .spark.thin, .card.no-temp .wtemps { display:none !important; }
+  .card.no-cores .cores { display:none !important; }
+  .card.no-detail .micro, .card.no-detail .wtn, .card.no-detail .wclock-zone, .card.no-detail .walertlist { display:none !important; }
+  .card.no-rates .rates { display:none !important; }
+  .card.no-io .diskio { display:none !important; }
+  .card.no-list .procs, .card.no-list .dlist { display:none !important; }
+  .card.no-date .wclock-date, .card.no-date .wclock-zone { display:none !important; }
+  .card.no-tcpu #wt-cpu-row, .card.no-tgpu #wt-gpu-row, .card.no-tdisk #wt-disk-row, .card.no-note #wt-note { display:none !important; }
+  .card.no-ccpu .wch.ccpu, .card.no-cgpu .wch.cgpu, .card.no-cmem .wch.cmem { display:none !important; }
+  .card.no-alist .walertlist, .card.no-afoot #wa-foot { display:none !important; }
+  .card.no-sec .wclock-time small { display:none !important; }
+  body.light .card.no-ring .ring { display:none; }
+  #v1 { transition:gap .16s ease; }
+
+  /* editor */
+  #v4.studio2 { display:grid; grid-template-columns:minmax(0,1.65fr) minmax(0,1fr); grid-template-rows:minmax(0,1fr); gap:9px; min-height:0; }
+  #v4 .s8left, #v4 .s8right { min-height:0; padding:10px 11px; }
+  .s8left { display:flex; flex-direction:column; }
+  .s8top { display:flex; align-items:center; justify-content:space-between; flex:0 0 auto; }
+  .s8title { display:flex; align-items:baseline; min-width:0; }
+  .s8title .k { font-size:7.5px; letter-spacing:2px; text-transform:uppercase; color:#7e94b8; margin-right:8px; }
+  .s8title b { font-size:14px; letter-spacing:.3px; color:#edf6ff; }
+  .s8count { margin-left:9px; font-size:8.5px; color:#82a2c0; border:1px solid rgba(140,180,255,.14); padding:2px 6px; border-radius:999px; white-space:nowrap; }
+  .s8tools { display:flex; align-items:center; }
+  .s8btn { -webkit-appearance:none; appearance:none; border:1px solid rgba(138,182,255,.16); background:rgba(140,180,255,.06); color:#c9dbf4; font:600 9px/1 'Segoe UI',Roboto,sans-serif; letter-spacing:.25px; border-radius:8px; padding:7px 9px; cursor:pointer; white-space:nowrap; }
+  .s8btn + .s8btn { margin-left:5px; }
+  .s8btn.primary { background:linear-gradient(120deg,rgba(34,211,238,.94),rgba(79,139,255,.94)); color:#04121c; border-color:rgba(255,255,255,.18); }
+  .s8btn.ghost { background:transparent; }
+  .s8btn.danger { color:#ffb4b4; border-color:rgba(255,110,110,.2); }
+  .s8btn:active { transform:scale(.98); }
+  .s8canvaswrap { position:relative; width:100%; padding-top:51%; flex:0 0 auto; margin-top:7px; }
+  .s8canvaswrap .cv { position:absolute; top:0; left:0; right:0; bottom:0; border-radius:10px; background-color:rgba(3,10,18,.44); background-image:linear-gradient(rgba(140,180,255,.075) 1px, transparent 1px), linear-gradient(90deg, rgba(140,180,255,.075) 1px, transparent 1px); background-size:calc(100% / 12) calc(100% / 6); touch-action:none; overflow:hidden; }
+  .s8canvaswrap .cv.nogrid { background-image:none; }
+  .s8canvaswrap .cblk { border-radius:8px; }
+  .s8canvaswrap .cblk span { font-size:8.5px; letter-spacing:.7px; line-height:1.15; }
+  .s8canvaswrap .cblk em { font-size:7.5px; margin-top:2px; }
+  .s8canvaswrap .cblk i { width:24px; height:24px; border-radius:6px 0 8px 0; }
+  .s8canvaswrap .cblk i::before { width:7px; height:7px; }
+  .s8canvaswrap .cblk .dotx { position:absolute; left:5px; top:5px; width:4px; height:4px; border-radius:50%; background:var(--c); box-shadow:0 0 6px var(--c); }
+  .s8palette { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:4px; margin-top:7px; flex:0 0 auto; }
+  .s8palette .stchip { margin:0; padding:6px 6px; min-height:28px; font-size:8.4px; justify-content:flex-start; overflow:hidden; white-space:nowrap; border-radius:7px; }
+  .s8palette .stchip b { width:5px; height:5px; margin-right:5px; flex:0 0 auto; }
+  .s8hint { margin-top:5px; flex:0 0 auto; text-align:left; font-size:8.4px; color:#6e84a7; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .s8right { display:flex; flex-direction:column; overflow:hidden; }
+  .s8tabs { display:flex; flex:0 0 auto; background:rgba(140,180,255,.04); border:1px solid rgba(138,182,255,.09); border-radius:8px; padding:2px; }
+  .s8tabs button { flex:1; border:0; background:transparent; color:#7f96b6; font:600 8.5px/1 'Segoe UI',Roboto,sans-serif; letter-spacing:.5px; text-transform:uppercase; padding:7px 2px; border-radius:6px; cursor:pointer; }
+  .s8tabs button.on { color:#07131f; background:linear-gradient(120deg,#67e8f9,#8db6ff); }
+  .s8panes { flex:1 1 auto; min-height:0; position:relative; }
+  .s8pane { position:absolute; top:0; left:0; right:0; bottom:0; overflow-y:auto; overflow-x:hidden; padding:7px 1px 4px 0; display:none; }
+  .s8pane.on { display:block; }
+  .s8pane::-webkit-scrollbar { width:4px; } .s8pane::-webkit-scrollbar-thumb { background:rgba(130,170,220,.25); border-radius:4px; }
+  .s8group { border-top:1px solid rgba(138,182,255,.08); padding-top:6px; margin-top:6px; }
+  .s8group:first-child { border-top:0; margin-top:0; padding-top:0; }
+  .s8row { display:flex; align-items:center; min-height:25px; }
+  .s8row > label, .s8row > span.lb { font-size:8.2px; letter-spacing:1.1px; text-transform:uppercase; color:#7f96b8; font-weight:600; flex:1 1 auto; }
+  .s8seg { display:flex; background:rgba(140,180,255,.05); border:1px solid rgba(138,182,255,.09); border-radius:7px; padding:2px; }
+  .s8seg button { border:0; background:transparent; color:#8096b7; font:600 8.5px/1 'Segoe UI',Roboto,sans-serif; padding:5px 7px; border-radius:5px; cursor:pointer; }
+  .s8seg button.on { background:linear-gradient(120deg,rgba(34,211,238,.9),rgba(111,140,255,.9)); color:#04111b; }
+  .s8sep { width:3px; }
+  .s8range { display:flex; align-items:center; flex:1 1 auto; margin-left:7px; }
+  .s8range input { width:100%; height:18px; -webkit-appearance:none; appearance:none; background:transparent; }
+  .s8range input::-webkit-slider-runnable-track { height:3px; border-radius:3px; background:rgba(140,180,255,.18); }
+  .s8range input::-webkit-slider-thumb { -webkit-appearance:none; width:12px; height:12px; border-radius:50%; background:#64e9ff; margin-top:-4.5px; box-shadow:0 0 8px rgba(34,211,238,.6); }
+  .s8val { width:34px; flex:0 0 auto; text-align:right; font:600 8.5px/1 'Segoe UI',Roboto,sans-serif; color:#cfe5fa; font-variant-numeric:tabular-nums; }
+  .s8toggle { display:flex; align-items:center; cursor:pointer; }
+  .s8toggle .sw { width:29px; height:16px; border-radius:999px; background:rgba(255,255,255,.1); position:relative; margin-left:7px; }
+  .s8toggle .sw::after { content:''; position:absolute; top:2px; left:2px; width:12px; height:12px; border-radius:50%; background:#7e92b2; transition:left .18s,background .18s; }
+  .s8toggle.on .sw { background:rgba(34,211,238,.35); } .s8toggle.on .sw::after { left:15px; background:#a8f4ff; }
+  .s8selbox { background:rgba(140,180,255,.04); border:1px solid rgba(138,182,255,.1); border-radius:8px; padding:6px 7px; margin-top:4px; }
+  .s8seltitle { display:flex; align-items:center; justify-content:space-between; }
+  .s8seltitle b { font-size:10px; color:#e3f0ff; }
+  .s8seltitle span { font-size:7.5px; color:#7e93b3; }
+  .s8dims { display:flex; align-items:center; margin-top:5px; }
+  .s8step { display:flex; align-items:center; margin-right:8px; }
+  .s8step span { font-size:7.5px; color:#7c92b4; margin-right:3px; text-transform:uppercase; }
+  .s8step button { width:20px; height:20px; border:1px solid rgba(138,182,255,.16); background:rgba(140,180,255,.06); color:#cce2f8; border-radius:5px; font:700 12px/1 'Segoe UI'; cursor:pointer; padding:0; }
+  .s8step b { width:18px; text-align:center; font-size:9px; color:#dff4ff; }
+  .s8inds { display:flex; flex-wrap:wrap; margin-top:3px; }
+  .s8ind { border:1px solid rgba(138,182,255,.1); background:rgba(140,180,255,.035); color:#6f85a5; border-radius:6px; padding:4px 5px; margin:3px 3px 0 0; font:600 7.8px/1 'Segoe UI',Roboto,sans-serif; cursor:pointer; }
+  .s8ind.on { color:#c9f5ff; border-color:rgba(34,211,238,.28); background:rgba(34,211,238,.08); }
+  .s8empty { font-size:8.2px; color:#7186a6; line-height:1.35; padding:4px 0; }
+  .s8themegrid { display:grid; grid-template-columns:repeat(3,1fr); gap:4px; }
+  .s8theme { border:1px solid rgba(138,182,255,.1); background:rgba(140,180,255,.035); border-radius:7px; padding:5px 4px; text-align:left; cursor:pointer; color:#9bb0cc; font:600 7.8px/1.2 'Segoe UI',Roboto,sans-serif; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .s8theme i { display:block; width:100%; height:4px; border-radius:2px; margin-bottom:4px; }
+  .s8theme.on { border-color:rgba(34,211,238,.4); color:#e3fbff; background:rgba(34,211,238,.08); }
+  .s8colors { display:flex; align-items:center; justify-content:space-between; margin-top:4px; }
+  .s8colors label { font-size:7.8px; color:#7f96b8; text-transform:uppercase; letter-spacing:.8px; flex:1; }
+  .s8colors input { width:35px; height:22px; border:1px solid rgba(138,182,255,.18); border-radius:6px; background:transparent; padding:1px; cursor:pointer; }
+  .s8select { height:23px; background:rgba(140,180,255,.05); border:1px solid rgba(138,182,255,.14); color:#dcecff; border-radius:6px; padding:0 5px; font:600 8.5px/1 'Segoe UI',Roboto,sans-serif; outline:none; max-width:132px; }
+  .s8select option { background:#0a1220; color:#dcecff; }
+  body.light .s8select { background:rgba(255,255,255,.55); border-color:rgba(20,50,80,.14); color:#34526e; }
+  body.light .s8select option { background:#fff; color:#34526e; }
+  .s8profiles { display:flex; flex-direction:column; }
+  .s8profiles select, .s8profiles input[type=text] { width:100%; height:27px; background:rgba(140,180,255,.05); border:1px solid rgba(138,182,255,.14); color:#dcecff; border-radius:6px; padding:0 7px; font:600 9px/1 'Segoe UI',Roboto,sans-serif; outline:none; }
+  .s8profiles select option { background:#0a1220; color:#dcecff; }
+  .s8profileadd { display:flex; margin-top:4px; }
+  .s8profileadd input { flex:1; margin-right:4px; }
+  .s8profileacts { display:flex; margin-top:4px; }
+  .s8profileacts .s8btn { flex:1; padding:6px 3px; }
+  .s8note { font-size:7.8px; color:#6d82a2; line-height:1.35; margin-top:5px; }
+  .s8foot { flex:0 0 auto; display:flex; align-items:center; justify-content:space-between; padding-top:6px; border-top:1px solid rgba(138,182,255,.08); }
+  .s8foot span { font-size:8.3px; color:#7d94b4; }
+  .s8foot .s8btn { padding:6px 8px; }
+  .s8left .sthint { text-align:left; }
+  .stpreview { position:absolute; top:0; left:0; right:0; bottom:0; z-index:80; background:rgba(3,7,14,.985); display:flex; flex-direction:column; padding:9px 12px; }
+  .stpreview.hidden { display:none !important; }
+  .spvtools { display:flex; align-items:center; justify-content:space-between; flex:0 0 auto; height:31px; }
+  .spvtools .lb { font-size:9px; letter-spacing:2px; text-transform:uppercase; color:#a9c7e4; }
+  .spvtools .lb b { color:#f1f9ff; letter-spacing:.3px; text-transform:none; margin-left:7px; font-size:11px; }
+  .spvstage { flex:1 1 auto; min-height:0; position:relative; margin-top:6px; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+  .spvboard { width:1024px; height:600px; flex:0 0 auto; transform-origin:top left; position:relative; }
+  .spvboard .views, .spvboard .hbtn, .spvboard .live { pointer-events:none; }
+  .spvboard #stPreview, .spvboard #splash { display:none !important; }
+  .spvboard .app > main:not(#v1) { display:none !important; }
+  .spvboard .app > #v1 { display:grid !important; }
+  body.light .s8left, body.light .s8right { box-shadow:0 12px 26px rgba(35,65,100,.12); }
+  body.light .s8title b, body.light .s8count, body.light .s8row > label, body.light .s8row > span.lb, body.light .s8seltitle b, body.light .s8step b, body.light .s8val, body.light .s8theme.on, body.light .s8foot span, body.light .s8profiles select, body.light .s8profiles input[type=text] { color:#28445f; }
+  body.light .s8left, body.light .s8right { background:linear-gradient(160deg,rgba(255,255,255,.9),rgba(255,255,255,.72)) !important; }
+  body.light .s8canvaswrap .cv { background-color:rgba(230,240,250,.7); }
+  body.light .s8btn { color:#33536f; border-color:rgba(20,50,80,.16); background:rgba(20,50,80,.05); }
+  body.light .s8btn.primary { color:#03202a; }
+  body.light .s8theme, body.light .s8ind, body.light .s8profileadd input, body.light .s8profiles select { background:rgba(255,255,255,.55); border-color:rgba(20,50,80,.14); color:#34526e; }
+  body.light .s8theme.on { background:rgba(34,211,238,.14); border-color:rgba(8,145,178,.45); color:#0e566f; }
+  body.light {
+    --ink:#102a44; --ink2:#284561; --muted:#3f5a75; --dim:#536b84;
+    --glass-brd:rgba(20,50,80,.12); --glass-hi:rgba(255,255,255,.6);
+    color:#16324d;
+  }
+  body.light { background:#eaf0f7 !important; background-image:none !important; }
+  body.light::before { opacity:.4; }
+  body.light::after { background:radial-gradient(120% 100% at 50% 40%, transparent 60%, rgba(30,60,95,.10) 100%); }
+  body.light .aurora { opacity:.24; filter:saturate(.5) brightness(1.18); }
+  body.light .title b { background:none; color:#0d2b45; -webkit-text-fill-color:#0d2b45; text-shadow:none; }
+  body.light .title .sub, body.light #host, body.light #uptime { color:#4d6782; }
+  body.light #cpu-freq { color:#17314e; }
+  body.light .title .sub i { color:rgba(20,50,80,.34); }
+  body.light .views { background:rgba(255,255,255,.62); border-color:rgba(20,50,80,.13); box-shadow:0 2px 10px rgba(35,65,100,.08); }
+  body.light .views button { color:#456079; }
+  body.light .views button.on { color:#03202a; background:linear-gradient(115deg,#22d3ee,#4f8bff); }
+  body.light .hbtn, body.light .winbtn { color:#33536f; background:rgba(255,255,255,.55); border-color:rgba(20,50,80,.15); }
+  body.light .clock { color:#183550; text-shadow:none; }
+  body.light .live { color:#3f5a74; background:rgba(255,255,255,.55); border-color:rgba(20,50,80,.12); }
+  body.light .card { background:linear-gradient(160deg,rgba(255,255,255,.97),rgba(255,255,255,.87)), var(--sv-surface); border-color:rgba(20,50,80,.13); box-shadow:0 10px 24px rgba(35,65,100,.12), inset 0 1px 0 #fff; }
+  body.light .card .head .label { color:#35516d; }
+  body.light .card .head .tag, body.light .tag { background:rgba(20,50,80,.06); border-color:rgba(20,50,80,.12); color:#48627d; }
+  body.light .stchip { background:rgba(255,255,255,.68); border-color:rgba(20,50,80,.15); color:#3f5a74; }
+  body.light .stchip.on { background:rgba(34,211,238,.16); color:#0b4c61; border-color:rgba(8,145,178,.46); }
+  body.light .stchip.off { background:rgba(255,255,255,.42); color:#6b8198; }
+  body.light .cblk { background:rgba(255,255,255,.36); border-color:rgba(20,50,80,.17); }
+  body.light .cblk span { color:#25415c; text-shadow:none; }
+  body.light .cblk em { color:#587089; }
+  body.light .cblk.sel { background:rgba(34,211,238,.13); border-color:#0891b2; box-shadow:0 0 0 1px #0891b2; }
+  body.light .cblk.bad { background:rgba(220,38,38,.1); border-color:#dc2626; box-shadow:0 0 0 1px #dc2626; }
+  body.light .s8tabs { background:rgba(20,50,80,.05); border-color:rgba(20,50,80,.1); }
+  body.light .s8tabs button { color:#5b718c; }
+  body.light .s8tabs button.on { color:#03202a; }
+  body.light .s8seg { background:rgba(20,50,80,.05); border-color:rgba(20,50,80,.1); }
+  body.light .s8seg button { color:#5b718c; }
+  body.light .s8seg button.on { color:#03202a; }
+  body.light .s8row > label, body.light .s8row > span.lb, body.light .s8sec h4, body.light .s8foot span { color:#4a637d; }
+  body.light .s8theme { background:rgba(255,255,255,.7); border-color:rgba(20,50,80,.14); color:#33536f; }
+  body.light .s8theme.on { background:rgba(34,211,238,.15); border-color:rgba(8,145,178,.46); color:#0b4a60; }
+  body.light .s8row > span.lb { font-size:8.8px; letter-spacing:.9px; color:#36536f; }
+  body.light .s8colors label { font-size:8.2px; font-weight:600; letter-spacing:.7px; color:#36536f; }
+  body.light .s8theme { font-size:8.2px; }
+  body.light .cblk span { color:#14314e; font-size:9.2px; }
+  body.light .cblk em { color:#3f5c77; font-size:8px; }
+  body.light .s8selbox, body.light .s8inds { background:rgba(20,50,80,.04); }
+  body.light .s8step button { background:rgba(255,255,255,.7); border-color:rgba(20,50,80,.15); color:#35536f; }
+  body.light .s8profileadd input, body.light .s8profiles select { background:rgba(255,255,255,.75) !important; color:#28445f !important; border-color:rgba(20,50,80,.16) !important; }
+  body.light .s8ind { color:#5b718c; }
+  body.light .s8ind.on { color:#0b4c61; background:rgba(34,211,238,.18); border-color:rgba(8,145,178,.5); box-shadow:inset 0 0 0 1px rgba(8,145,178,.18); }
+  body.light .s8ind:not(.on) { opacity:.62; }
+  body.light .s8foot { border-color:rgba(20,50,80,.1); }
+  body.light #st-msg { color:#4a637d; }
+
 </style>
 </head>
 <body>
@@ -1441,6 +1688,46 @@
         <div class="procs" id="procs"></div>
       </div>
     </section>
+    <section class="card w-clock" id="c-clock" style="--accent:#22d3ee; display:none">
+      <div class="head"><span class="label">Relógio</span><span class="tag">local</span></div>
+      <div class="body wclockbody">
+        <div class="wclock-time" id="wclock-time">--:--<small>--</small></div>
+        <div class="wclock-date" id="wclock-date">—</div>
+        <div class="wclock-zone" id="wclock-zone">horário local</div>
+      </div>
+    </section>
+
+    <section class="card" id="c-temps" style="--accent:#ffb545; display:none">
+      <div class="head"><span class="label">Temperaturas</span><span class="tag">sensores</span></div>
+      <div class="body" style="flex-direction:column; align-items:stretch">
+        <div class="wtemps">
+          <div class="wt" id="wt-cpu-row"><span>processador</span><b><span id="wt-cpu">—</span><i>°C</i></b></div>
+          <div class="wt" id="wt-gpu-row"><span>placa de vídeo</span><b><span id="wt-gpu">—</span><i>°C</i></b></div>
+          <div class="wt" id="wt-disk-row"><span>discos</span><b><span id="wt-disk">—</span><i>°C</i></b></div>
+        </div>
+        <div class="wtn" id="wt-note">—</div>
+      </div>
+    </section>
+
+    <section class="card" id="c-charts" style="--accent:#4f8bff; display:none">
+      <div class="head"><span class="label">Gráficos</span><span class="tag">histórico 1 s</span></div>
+      <div class="body">
+        <div class="wcharts">
+          <div class="wch ccpu"><span>CPU</span><canvas class="wspark" id="wc-cpu"></canvas></div>
+          <div class="wch cgpu"><span>GPU</span><canvas class="wspark" id="wc-gpu"></canvas></div>
+          <div class="wch cmem"><span>RAM</span><canvas class="wspark" id="wc-mem"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="c-alerts" style="--accent:#fbbf24; display:none">
+      <div class="head"><span class="label">Alertas</span><span class="tag">central local</span></div>
+      <div class="body walertbody">
+        <div class="walerttop"><b id="wa-count">0</b><span>ativos</span><em id="wa-state">tudo no limite</em></div>
+        <div class="walertlist" id="wa-list"><div class="none">nenhuma ocorrência ativa</div></div>
+        <div class="wtn" id="wa-foot">defina limites na central de alertas</div>
+      </div>
+    </section>
   </main>
 
   <main id="v2" class="tec hidden">
@@ -1511,53 +1798,113 @@
     </div>
   </main>
 
-  <main id="v4" class="studio hidden">
-    <section class="card" style="--accent:#22d3ee; grid-column:1 / span 2; grid-row:1 / span 2">
-      <div class="head"><span class="label">Layout do painel</span><span class="tag" id="st-count">—</span></div>
-      <div class="body" style="align-items:stretch; flex-direction:column; justify-content:center">
-        <div class="cvwrap"><div class="cv" id="stCanvas"></div></div>
-        <div class="stchips" id="stCards">
-          <button class="stchip on" data-k="cpu"><b style="--c:#22d3ee"></b>processador</button>
-          <button class="stchip on" data-k="mem"><b style="--c:#2ee6c5"></b>memória</button>
-          <button class="stchip on" data-k="gpu"><b style="--c:#ff9640"></b>placa de vídeo</button>
-          <button class="stchip on" data-k="net"><b style="--c:#4f8bff"></b>rede</button>
-          <button class="stchip on" data-k="disk"><b style="--c:#ffb545"></b>armazenamento</button>
-          <button class="stchip on" data-k="proc"><b style="--c:#6f8cff"></b>processos</button>
-        </div>
-        <div class="sthint" id="st-hint">arraste os blocos · puxe o canto para mudar o tamanho</div>
+  <main id="v4" class="studio2 hidden">
+    <section class="card s8left">
+      <div class="s8top">
+        <div class="s8title"><span class="k">editor visual</span><b>Studio</b><span class="s8count" id="st-count">—</span></div>
+        <div class="s8tools"><button type="button" class="s8btn ghost" id="stPreviewBtn">prévia</button><button type="button" class="s8btn ghost" id="stReset">padrão</button><button type="button" class="s8btn primary" id="stSave">salvar</button></div>
       </div>
+      <div class="s8canvaswrap"><div class="cv" id="stCanvas"></div></div>
+      <div class="s8palette" id="stCards">
+        <button type="button" class="stchip" data-k="cpu"><b style="--c:#22d3ee"></b>processador</button>
+        <button type="button" class="stchip" data-k="mem"><b style="--c:#2ee6c5"></b>memória</button>
+        <button type="button" class="stchip" data-k="gpu"><b style="--c:#ff9640"></b>placa de vídeo</button>
+        <button type="button" class="stchip" data-k="net"><b style="--c:#4f8bff"></b>rede</button>
+        <button type="button" class="stchip" data-k="disk"><b style="--c:#ffb545"></b>armazenamento</button>
+        <button type="button" class="stchip" data-k="temps"><b style="--c:#ff8a65"></b>temperaturas</button>
+        <button type="button" class="stchip" data-k="charts"><b style="--c:#7aa7ff"></b>gráficos</button>
+        <button type="button" class="stchip" data-k="alerts"><b style="--c:#fbbf24"></b>alertas</button>
+        <button type="button" class="stchip" data-k="clock"><b style="--c:#67e8f9"></b>relógio</button>
+        <button type="button" class="stchip" data-k="proc"><b style="--c:#6f8cff"></b>processos</button>
+      </div>
+      <div class="s8hint" id="st-hint">arraste os blocos · puxe o canto para redimensionar</div>
     </section>
 
-    <section class="card" style="--accent:#6f8cff; grid-column:3; grid-row:1">
-      <div class="head"><span class="label">Aparência</span><span class="tag">cor e grade</span></div>
-      <div class="body" style="align-items:stretch">
-        <div class="stcol">
-          <div class="stline"><span>colunas</span>
-            <div class="seg" id="stCols"><button data-c="3" class="on">3</button><button data-c="2">2</button></div>
+    <aside class="card s8right">
+      <div class="s8tabs"><button type="button" data-sttab="layout" class="on">layout</button><button type="button" data-sttab="theme">aparência</button><button type="button" data-sttab="profiles">perfis</button></div>
+      <div class="s8panes">
+        <div class="s8pane on" id="stpLayout">
+          <div class="s8group">
+            <div class="s8row"><span class="lb">colunas do painel</span><div class="s8seg" id="stCols"><button type="button" data-c="3" class="on">3</button><button type="button" data-c="2">2</button></div></div>
+            <div class="s8row"><span class="lb">espaçamento</span><div class="s8range"><input type="range" id="stGap" min="0" max="16" step="1" value="9"></div><span class="s8val" id="stGapVal">9px</span></div>
+            <div class="s8row"><span class="lb">encaixe</span><div class="s8seg" id="stSnap"><button type="button" data-s="1" class="on">1 célula</button><button type="button" data-s="2">2 células</button></div></div>
+            <div class="s8row"><span class="lb">mostrar grade</span><div class="s8toggle on" id="stGridShow" role="button" aria-pressed="true"><span class="sw"></span></div></div>
           </div>
-          <div class="stline"><span>paleta</span>
-            <div class="seg" id="stPal"><button data-p="neon" class="on">neon</button><button data-p="fogo">fogo</button><button data-p="gelo">gelo</button><button data-p="roxo">roxo</button></div>
+          <div class="s8group">
+            <div class="s8selbox">
+              <div class="s8seltitle"><b id="stSelName">nenhum widget</b><span id="stSelSize">selecione um bloco</span></div>
+              <div id="stSelTools" style="display:none">
+                <div class="s8dims">
+                  <div class="s8step"><span>larg</span><button type="button" data-dim="w" data-delta="-1">−</button><b id="stW">2</b><button type="button" data-dim="w" data-delta="1">+</button></div>
+                  <div class="s8step"><span>alt</span><button type="button" data-dim="h" data-delta="-1">−</button><b id="stH">2</b><button type="button" data-dim="h" data-delta="1">+</button></div>
+                </div>
+                <div class="s8inds" id="stInds"></div>
+              </div>
+            </div>
           </div>
-          <div class="chiphint">as cores valem para anéis, barras e brilho</div>
-          <div class="chiphint" id="stDisksCap" style="margin-top:12px">discos no painel · toque para combinar</div>
-          <div class="stchips" id="stDisks" style="margin-top:6px"></div>
-          <div class="chiphint" id="stSrc">sensores: —</div>
+          <div class="s8group">
+            <div class="s8row"><span class="lb">organização</span><button type="button" class="s8btn ghost" id="stAuto">encaixar tudo</button><button type="button" class="s8btn danger" id="stHide" disabled>ocultar</button></div>
+            <div class="s8note">a grade tem 12 colunas e 6 linhas. o encaixe usa a célula escolhida. widgets sem espaço podem ser ocultados aqui.</div>
+          </div>
+        </div>
+
+        <div class="s8pane" id="stpTheme">
+          <div class="s8group">
+            <div class="s8row"><span class="lb">tema</span><span class="s8val" id="stThemeName">Neon</span></div>
+            <div class="s8themegrid" id="stThemes">
+              <button type="button" class="s8theme on" data-t="neon"><i style="background:linear-gradient(90deg,#22d3ee,#2ee6c5)"></i>Neon</button>
+              <button type="button" class="s8theme" data-t="ice"><i style="background:linear-gradient(90deg,#7dd3fc,#4f8bff)"></i>Ice Blue</button>
+              <button type="button" class="s8theme" data-t="purple"><i style="background:linear-gradient(90deg,#b18cff,#ff7ad9)"></i>Purple Night</button>
+              <button type="button" class="s8theme" data-t="inferno"><i style="background:linear-gradient(90deg,#ff7a45,#ffb545)"></i>Inferno</button>
+              <button type="button" class="s8theme" data-t="stealth"><i style="background:linear-gradient(90deg,#6b8f7d,#b7c9b9)"></i>Stealth</button>
+              <button type="button" class="s8theme" data-t="custom"><i style="background:linear-gradient(90deg,#22d3ee,#b18cff,#ffb545)"></i>Personalizado</button>
+            </div>
+          </div>
+          <div class="s8group">
+            <div class="s8row"><span class="lb">modo</span><div class="s8seg" id="stMode"><button type="button" data-m="dark" class="on">escuro</button><button type="button" data-m="light">claro</button></div></div>
+            <div class="s8row"><span class="lb">papel de parede</span><select class="s8select" id="stWall"><option value="aurora">aurora</option><option value="mesh">nebulosa</option><option value="grid">grade</option><option value="solid">cor sólida</option></select></div>
+          </div>
+          <div class="s8group">
+            <div class="s8colors"><label for="stColor1">cor principal</label><input type="color" id="stColor1" value="#22d3ee"></div>
+            <div class="s8colors"><label for="stColor2">cor secundária</label><input type="color" id="stColor2" value="#6f8cff"></div>
+            <div class="s8colors"><label for="stGraphColor">cor dos gráficos</label><input type="color" id="stGraphColor" value="#4f8bff"></div>
+          </div>
+          <div class="s8group">
+            <div class="s8row"><span class="lb">brilho</span><div class="s8range"><input type="range" id="stGlow" min="0" max="160" step="5" value="100"></div><span class="s8val" id="stGlowVal">100%</span></div>
+            <div class="s8row"><span class="lb">transparência</span><div class="s8range"><input type="range" id="stTransp" min="0" max="85" step="1" value="18"></div><span class="s8val" id="stTranspVal">18%</span></div>
+            <div class="s8row"><span class="lb">desfoque</span><div class="s8range"><input type="range" id="stBlur" min="0" max="14" step="1" value="6"></div><span class="s8val" id="stBlurVal">6px</span></div>
+            <div class="s8row"><span class="lb">cantos</span><div class="s8range"><input type="range" id="stRadius" min="0" max="26" step="1" value="16"></div><span class="s8val" id="stRadiusVal">16px</span></div>
+          </div>
+          <div class="s8group">
+            <div class="s8row"><span class="lb">gráficos e barras</span><div class="s8toggle on" data-opt="sparks"><span class="sw"></span></div></div>
+            <div class="s8row"><span class="lb">temperaturas</span><div class="s8toggle on" data-opt="temps"><span class="sw"></span></div></div>
+            <div class="s8row"><span class="lb">relógio no topo</span><div class="s8toggle on" data-opt="clock"><span class="sw"></span></div></div>
+          </div>
+          <div class="s8group"><div class="s8row"><span class="lb">discos no painel</span><span class="s8val" id="stDisksCap">todos</span></div><div class="stchips" id="stDisks"></div><div class="chiphint" id="stSrc">sensores: —</div></div>
+        </div>
+
+        <div class="s8pane" id="stpProfiles">
+          <div class="s8group">
+            <div class="s8row"><span class="lb">perfil de layout</span><span class="s8val" id="stProfileCount">1</span></div>
+            <div class="s8profiles"><select id="stProfile" aria-label="perfil de layout"></select>
+              <div class="s8profileadd"><input type="text" id="stProfileName" maxlength="28" placeholder="nome do novo perfil"><button type="button" class="s8btn primary" id="stProfileAdd">criar</button></div>
+              <div class="s8profileacts"><button type="button" class="s8btn ghost" id="stProfileDup">duplicar atual</button><button type="button" class="s8btn danger" id="stProfileDel">excluir</button></div>
+            </div>
+            <div class="s8note">cada perfil guarda cartões, posições, tamanhos, colunas e espaçamento. a aparência é compartilhada. use salvar para gravar o perfil no PC.</div>
+          </div>
+          <div class="s8group">
+            <div class="s8row"><span class="lb">ações do editor</span><button type="button" class="s8btn ghost" id="stPreview2">abrir prévia</button><button type="button" class="s8btn ghost" id="stReset2">restaurar</button></div>
+            <div class="s8note">a prévia mostra o painel com os dados atuais. restaurar volta ao painel de fábrica e recria o perfil Padrão.</div>
+          </div>
         </div>
       </div>
-    </section>
+      <div class="s8foot"><span id="st-msg">pronto</span><span class="s8val" id="stUnsaved">salvo</span></div>
+    </aside>
 
-    <section class="card" id="stExtras" style="--accent:#2ee6c5; grid-column:3; grid-row:2">
-      <div class="head"><span class="label">Extras do painel</span><span class="tag" id="st-msg">pronto</span></div>
-      <div class="body" style="align-items:stretch; flex-direction:column; justify-content:center">
-        <div class="stbar">
-          <div class="strow2 on" data-opt="sparks"><span>gráficos e barras</span><span class="sw"></span></div>
-          <div class="strow2 on" data-opt="temps"><span>temperaturas</span><span class="sw"></span></div>
-          <div class="strow2 on" data-opt="clock"><span>relógio no topo</span><span class="sw"></span></div>
-        </div>
-        <div class="acts" style="margin-top:14px"><button class="btn" id="stSave">salvar no PC</button><button class="btn ghost" id="stReset">padrão</button></div>
-      </div>
-    </section>
-
+    <div id="stPreview" class="stpreview hidden" aria-hidden="true">
+      <div class="spvtools"><div class="lb">pré-visualização <b>painel completo</b><span id="stpvmeta" style="margin-left:8px;color:#7f96b8;font-size:8px"></span></div><button type="button" class="s8btn ghost" id="stpvClose">voltar ao editor</button></div>
+      <div class="spvstage"><div class="spvboard" id="stpvBoard"></div></div>
+    </div>
   </main>
   <main id="v5" class="deck hidden">
     <button class="dtile" data-act="voldown" style="--c:#22d3ee"><svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L13 5v14L7.5 14.5H4z"/><path d="M16.5 12h5"/></svg><span>volume −</span></button>
@@ -1633,9 +1980,9 @@
   var coreBars = [];
 
   function colorFor(p, base) {
-    if (p > 88) return '#f87171';
-    if (p > 70) return '#ffb545';
-    return base;
+    var c = p > 88 ? '#f87171' : (p > 70 ? '#ffb545' : base);
+    if (typeof themeNowLight === 'function' && themeNowLight()) c = mixHex(c, '#0b2a42', .58);
+    return c;
   }
   function meter(cardId, base, p, valId) {
     var card = el(cardId), c = colorFor(p, base);
@@ -2284,23 +2631,121 @@
     neon: { cpu: '#22d3ee', mem: '#2ee6c5', gpu: '#ff9640', net: '#4f8bff', disk: '#ffb545', proc: '#6f8cff' },
     fogo: { cpu: '#ff9640', mem: '#ffb545', gpu: '#ff5f6d', net: '#ffd166', disk: '#ff7a45', proc: '#ff9f43' },
     gelo: { cpu: '#8ff3ff', mem: '#5fd4ff', gpu: '#6f8cff', net: '#a5b4fc', disk: '#38bdf8', proc: '#7dd3fc' },
-    roxo: { cpu: '#b388ff', mem: '#8b5cf6', gpu: '#f472b6', net: '#6366f1', disk: '#c084fc', proc: '#a78bfa' }
+    roxo: { cpu: '#b388ff', mem: '#8b5cf6', gpu: '#f472b6', net: '#6366f1', disk: '#c084fc', proc: '#a78bfa' },
+    stealth: { cpu: '#9db8a8', mem: '#7fa18f', gpu: '#c2b280', net: '#8aa6b0', disk: '#b9a97f', proc: '#8f9f96' }
   };
-  var KINDS = ['cpu', 'mem', 'gpu', 'net', 'disk', 'proc'];
-  var LABEL = { cpu: 'processador', mem: 'memória', gpu: 'placa de vídeo', net: 'rede', disk: 'armazenamento', proc: 'processos' };
-  var DEF3 = { cpu: [1, 1, 4, 3], mem: [5, 1, 4, 3], gpu: [9, 1, 4, 3], net: [1, 4, 4, 3], disk: [5, 4, 4, 3], proc: [9, 4, 4, 3] };
-  var DEF2 = { cpu: [1, 1, 6, 2], mem: [7, 1, 6, 2], gpu: [1, 3, 6, 2], net: [7, 3, 6, 2], disk: [1, 5, 6, 2], proc: [7, 5, 6, 2] };
+  var THEMES = {
+    neon: { label: 'Neon', pal: 'neon' },
+    ice: { label: 'Ice Blue', pal: 'gelo' },
+    purple: { label: 'Purple Night', pal: 'roxo' },
+    inferno: { label: 'Inferno', pal: 'fogo' },
+    stealth: { label: 'Stealth', pal: 'stealth' },
+    custom: { label: 'Personalizado', pal: 'neon' }
+  };
+  var LEGACY_THEME = { neon: 'neon', fogo: 'inferno', gelo: 'ice', roxo: 'purple' };
+  var LEGACY_PAL = { ice: 'gelo', purple: 'roxo', inferno: 'fogo', stealth: 'neon', custom: 'neon' };
+  var KINDS = ['cpu', 'mem', 'gpu', 'net', 'disk', 'proc', 'clock', 'temps', 'charts', 'alerts'];
+  var LABEL = {
+    cpu: 'processador', mem: 'memória', gpu: 'placa de vídeo', net: 'rede', disk: 'armazenamento',
+    proc: 'processos', clock: 'relógio', temps: 'temperaturas', charts: 'gráficos', alerts: 'alertas'
+  };
+  var DEF3 = {
+    cpu: [1, 1, 4, 3], mem: [5, 1, 4, 3], gpu: [9, 1, 4, 3], net: [1, 4, 4, 3], disk: [5, 4, 4, 3], proc: [9, 4, 4, 3],
+    clock: [1, 1, 2, 2], temps: [3, 1, 2, 2], charts: [5, 1, 4, 2], alerts: [9, 1, 4, 2]
+  };
+  var DEF2 = {
+    cpu: [1, 1, 6, 2], mem: [7, 1, 6, 2], gpu: [1, 3, 6, 2], net: [7, 3, 6, 2], disk: [1, 5, 6, 2], proc: [7, 5, 6, 2],
+    clock: [1, 1, 3, 2], temps: [4, 1, 3, 2], charts: [1, 1, 6, 2], alerts: [7, 1, 6, 2]
+  };
+  var WMIN = { charts: [2, 2], clock: [2, 2], temps: [2, 2], alerts: [2, 2] };
+  var INDICATORS = {
+    cpu: [{ k: 'ring', t: 'anel' }, { k: 'cores', t: 'núcleos' }, { k: 'temp', t: 'temperatura' }, { k: 'detail', t: 'rodapé' }],
+    mem: [{ k: 'ring', t: 'anel' }, { k: 'graph', t: 'gráfico' }, { k: 'temp', t: 'temperatura' }, { k: 'detail', t: 'rodapé' }],
+    gpu: [{ k: 'ring', t: 'anel' }, { k: 'graph', t: 'gráfico' }, { k: 'temp', t: 'temperatura' }, { k: 'detail', t: 'rodapé' }],
+    net: [{ k: 'rates', t: 'taxas' }, { k: 'graph', t: 'gráfico' }, { k: 'detail', t: 'rodapé' }],
+    disk: [{ k: 'ring', t: 'anel' }, { k: 'io', t: 'E/S' }, { k: 'detail', t: 'rodapé' }],
+    proc: [{ k: 'list', t: 'lista' }],
+    clock: [{ k: 'sec', t: 'segundos' }, { k: 'date', t: 'data' }],
+    temps: [{ k: 'tcpu', t: 'CPU' }, { k: 'tgpu', t: 'GPU' }, { k: 'tdisk', t: 'discos' }, { k: 'note', t: 'rodapé' }],
+    charts: [{ k: 'ccpu', t: 'CPU' }, { k: 'cgpu', t: 'GPU' }, { k: 'cmem', t: 'RAM' }],
+    alerts: [{ k: 'alist', t: 'lista' }, { k: 'afoot', t: 'rodapé' }]
+  };
   function cloneLay(o) { var r = {}; for (var k in o) r[k] = o[k].slice(); return r; }
+  function cloneMap(o) { var r = {}; for (var k in o) r[k] = o[k]; return r; }
+  function baseCards() {
+    return { cpu: 1, mem: 1, gpu: 1, net: 1, disk: 1, proc: 1, clock: 0, temps: 0, charts: 0, alerts: 0 };
+  }
+  function baseInd() {
+    var r = {};
+    for (var i = 0; i < KINDS.length; i++) {
+      var d = {}, defs = INDICATORS[KINDS[i]];
+      for (var j = 0; j < defs.length; j++) d[defs[j].k] = 1;
+      r[KINDS[i]] = d;
+    }
+    return r;
+  }
+  function defaultTheme() {
+    return {
+      name: 'neon', mode: 'dark', wallpaper: 'aurora',
+      primary: '#22d3ee', secondary: '#6f8cff', graph: '#4f8bff',
+      glow: 100, transparency: 18, blur: 6, radius: 16
+    };
+  }
+  function isHex(v) { return /^#[0-9a-fA-F]{6}$/.test(String(v || '')); }
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+  function numOr(v, d) { var n = Number(v); return isFinite(n) ? n : d; }
+  function mixHex(a, b, t) {
+    if (!isHex(a)) a = '#22d3ee';
+    if (!isHex(b)) b = '#6f8cff';
+    var x = parseInt(a.slice(1), 16), y = parseInt(b.slice(1), 16);
+    var r = Math.round(((x >> 16) & 255) * (1 - t) + ((y >> 16) & 255) * t);
+    var g = Math.round(((x >> 8) & 255) * (1 - t) + ((y >> 8) & 255) * t);
+    var z = Math.round((x & 255) * (1 - t) + (y & 255) * t);
+    return '#' + ((1 << 24) + (r << 16) + (g << 8) + z).toString(16).slice(1);
+  }
+  function customPal() {
+    var t = cfg.theme, a = isHex(t.primary) ? t.primary : '#22d3ee';
+    var b = isHex(t.secondary) ? t.secondary : '#6f8cff', g = isHex(t.graph) ? t.graph : '#4f8bff';
+    return { cpu: a, mem: mixHex(a, b, .42), gpu: b, net: g, disk: mixHex(b, '#ffb545', .58), proc: mixHex(a, b, .74) };
+  }
   // instrumentação leve (útil para depurar pelo console)
   window.__sv = function () { return cfg; };
-  var cfg = { cols: 3, pal: 'neon', sparks: 1, temps: 1, clock: 1, diskSel: '',
-    cards: { cpu: 1, mem: 1, gpu: 1, net: 1, disk: 1, proc: 1 }, layout: cloneLay(DEF3) };
-  function pal() { return PAL[cfg.pal] || PAL.neon; }
+  var cfg = {
+    cols: 3, pal: 'neon', sparks: 1, temps: 1, clock: 1, diskSel: '',
+    cards: baseCards(), layout: cloneLay(DEF3),
+    theme: defaultTheme(), grid: { gap: 9, snap: 1, show: 1 }, ind: baseInd(),
+    profiles: { active: 'Padrão', items: {} }
+  };
+  var selK = null, dirty = false, profileDirty = false;
+  function pal() {
+    var t = cfg.theme || {};
+    if (t.name === 'custom') return customPal();
+    return PAL[cfg.pal] || PAL.neon;
+  }
+  function graphColor(k) {
+    var c = (cfg.theme && cfg.theme.name === 'custom' && isHex(cfg.theme.graph)) ? cfg.theme.graph : (pal()[k] || '#4f8bff');
+    if (cfg.theme && cfg.theme.mode === 'light') c = mixHex(c, '#0b2a42', .42);
+    return c;
+  }
   function hexA(hex, a) {
     var h = String(hex).replace('#', '');
     if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
     var n = parseInt(h, 16);
     return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+  }
+  function bodyFlag(name, on) {
+    var b = document.body;
+    if (b.classList) { if (on) b.classList.add(name); else b.classList.remove(name); return; }
+    var s = ' ' + b.className + ' ';
+    var has = s.indexOf(' ' + name + ' ') >= 0;
+    if (on && !has) b.className = (b.className ? b.className + ' ' : '') + name;
+    if (!on && has) b.className = s.replace(new RegExp('(^| )' + name + '(?= |$)', 'g'), ' ').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
+  }
+  function themeNowLight() { return !!(cfg.theme && cfg.theme.mode === 'light'); }
+  function applyIndicators(k) {
+    var card = el('c-' + k), defs = INDICATORS[k] || [], st = cfg.ind[k] || {};
+    if (!card) return;
+    for (var i = 0; i < defs.length; i++) card.classList.toggle('no-' + defs[i].k, !st[defs[i].k]);
   }
   function applyCfg() {
     var p = pal(), on = 0;
@@ -2311,17 +2756,47 @@
       card.style.display = vis ? '' : 'none';
       card.style.gridColumn = L[0] + ' / span ' + L[2];
       card.style.gridRow = L[1] + ' / span ' + L[3];
-      card.style.setProperty('--accent', p[k]);
+      var accent = p[k] || '#22d3ee';
+      if (themeNowLight()) accent = mixHex(accent, '#0b2a42', .55);
+      card.style.setProperty('--accent', accent);
       if (card.classList) card.classList.toggle('tight', L[3] <= 2);
+      applyIndicators(k);
       if (vis) on++;
     }
-    document.documentElement.style.setProperty('--p-cpu', p.cpu);
-    document.documentElement.style.setProperty('--p-proc', p.proc);
-    document.body.className = (cfg.sparks ? '' : 'nospark') + (cfg.temps ? '' : ' notemp') + (cfg.clock ? '' : ' noclock');
+    var theme = cfg.theme || defaultTheme();
+    for (var t in THEMES) bodyFlag('theme-' + t, t === theme.name);
+    bodyFlag('light', theme.mode === 'light');
+    bodyFlag('wp-aurora', theme.wallpaper === 'aurora');
+    bodyFlag('wp-mesh', theme.wallpaper === 'mesh');
+    bodyFlag('wp-grid', theme.wallpaper === 'grid');
+    bodyFlag('wp-solid', theme.wallpaper === 'solid');
+    bodyFlag('nospark', !cfg.sparks);
+    bodyFlag('notemp', !cfg.temps);
+    bodyFlag('noclock', !cfg.clock);
+    var root = document.documentElement;
+    root.style.setProperty('--sv-radius', numOr(theme.radius, 16) + 'px');
+    root.style.setProperty('--sv-blur', numOr(theme.blur, 6) + 'px');
+    root.style.setProperty('--sv-glow', String(numOr(theme.glow, 100) / 100));
+    root.style.setProperty('--sv-c1', hexA(isHex(theme.primary) ? theme.primary : '#22d3ee', .28));
+    root.style.setProperty('--sv-c2', hexA(isHex(theme.secondary) ? theme.secondary : '#6f8cff', .18));
+    var trans = clamp(numOr(theme.transparency, 18), 0, 85);
+    var surface;
+    if (theme.mode === 'light') surface = 'rgba(255,255,255,' + (0.93 - trans / 360).toFixed(3) + ')';
+    else {
+      var tints = { neon: '10,18,33', ice: '5,24,37', purple: '24,13,42', inferno: '35,13,8', stealth: '12,20,17', custom: '13,20,33' };
+      var tint = tints[theme.name] || tints.neon;
+      surface = 'rgba(' + tint + ',' + (0.47 - trans * 0.0042).toFixed(3) + ')';
+    }
+    root.style.setProperty('--sv-surface', surface);
+    root.style.setProperty('--p-cpu', p.cpu);
+    root.style.setProperty('--p-proc', p.proc);
+    var gap = clamp(numOr(cfg.grid.gap, 9), 0, 16);
+    var main = el('v1'); if (main) main.style.gap = gap + 'px';
+    var cv = el('stCanvas'); if (cv) cv.classList.toggle('nogrid', !cfg.grid.show);
     var c = el('st-count'); if (c) c.textContent = on + ' de ' + KINDS.length;
     var hint = el('st-hint');
     if (hint) hint.textContent = on === 0 ? 'nenhum cartão ligado — o painel fica vazio'
-      : 'arraste os blocos · puxe o canto para mudar o tamanho';
+      : 'arraste os blocos · puxe o canto para redimensionar · selecione para ajustar';
   }
   // ---------------- discos: um disco escolhido ou a lista de todos ----------------
   var diskRowRefs = {};
@@ -2432,266 +2907,800 @@
     var p = pal().disk, cur = selDisk();
     for (var j = 0; j < list.length; j++) {
       var x = list[j], b = document.createElement('button');
+      b.type = 'button';
       b.className = 'stchip sm' + (diskSelected(x.id) ? ' on' : '');
       b.setAttribute('data-d', x.id);
       b.innerHTML = '<b style="--c:' + p + '"></b>' + x.id + (x.temp > 0 ? ' · ' + Math.round(x.temp) + '°' : '');
       box.appendChild(b);
     }
     var a = document.createElement('button');
+    a.type = 'button';
     a.className = 'stchip sm' + (cfg.diskSel === '*' ? ' on' : '');
     a.setAttribute('data-d', '*');
     a.innerHTML = '<b style="--c:' + p + '"></b>todos';
     box.appendChild(a);
-
   }
-  function syncStudio() {
-    var p = pal();
-    var chips = el('stCards').children;
-    for (var i = 0; i < chips.length; i++) {
-      var k = chips[i].getAttribute('data-k');
-      chips[i].className = 'stchip' + (cfg.cards[k] ? ' on' : '');
-      var dot = chips[i].querySelector('b');
-      if (dot) dot.style.setProperty('--c', p[k]);
-      var bk = el('stCanvas') ? el('stCanvas').querySelector('[data-k="' + k + '"]') : null;
-      if (bk) {
-        bk.className = 'cblk' + (cfg.cards[k] ? '' : ' off') + (selK === k ? ' sel' : '');
-        bk.style.setProperty('--c', p[k]);
-        placeBlk(bk, k);
-      }
-    }
-    var cols = el('stCols').children;
-    for (var j = 0; j < cols.length; j++) cols[j].className = (+cols[j].getAttribute('data-c') === cfg.cols ? 'on' : '');
-    var pals = el('stPal').children;
-    for (var m = 0; m < pals.length; m++) pals[m].className = (pals[m].getAttribute('data-p') === cfg.pal ? 'on' : '');
-    var opts = document.querySelectorAll('#v4 .strow2');
-    for (var o = 0; o < opts.length; o++) {
-      var key = opts[o].getAttribute('data-opt');
-      var val = cfg[key] ? 1 : 0;
-      opts[o].className = 'strow2' + (val ? ' on' : '');
-    }
-    buildDiskChips();
-    var ch = el('stChips');
-    if (ch) {
-      ch.innerHTML = '';
-      for (var q = 0; q < KINDS.length; q++) {
-        var ci = document.createElement('i');
-        ci.style.background = p[KINDS[q]];
-        ch.appendChild(ci);
-      }
-    }
+  // ---------------- perfis ----------------
+  function snapState() {
+    return {
+      cols: cfg.cols, layout: cloneLay(cfg.layout), cards: cloneMap(cfg.cards),
+      grid: { gap: cfg.grid.gap, snap: cfg.grid.snap, show: cfg.grid.show }
+    };
   }
-  var selK = null;
-  function placeBlk(b, k) {
-    var L = cfg.layout[k] || DEF3[k];
-    b.style.left = ((L[0] - 1) / 12 * 100) + '%';
-    b.style.top = ((L[1] - 1) / 6 * 100) + '%';
-    b.style.width = (L[2] / 12 * 100) + '%';
-    b.style.height = (L[3] / 6 * 100) + '%';
-    var em = b.querySelector('em');
-    if (em) em.textContent = L[2] + '×' + L[3];
+  function layoutOk(v) {
+    return v && v.length >= 4 && isFinite(+v[0]) && isFinite(+v[1]) && isFinite(+v[2]) && isFinite(+v[3]) &&
+      +v[0] >= 1 && +v[1] >= 1 && +v[2] >= 2 && +v[3] >= 2 && +v[0] + +v[2] <= 13 && +v[1] + +v[3] <= 7;
   }
-  function hits(k, r) {
-    var a = [];
+  function applyState(s) {
+    if (!s) return false;
+    if (s.cols === 2 || s.cols === 3) cfg.cols = s.cols;
+    if (s.cards) for (var k in cfg.cards) if (s.cards[k] !== undefined) cfg.cards[k] = s.cards[k] ? 1 : 0;
+    if (s.layout) for (var i = 0; i < KINDS.length; i++) {
+      var key = KINDS[i], v = s.layout[key];
+      if (layoutOk(v)) cfg.layout[key] = [+v[0], +v[1], +v[2], +v[3]];
+    }
+    if (s.grid) {
+      cfg.grid.gap = clamp(numOr(s.grid.gap, cfg.grid.gap), 0, 16);
+      cfg.grid.snap = +s.grid.snap === 2 ? 2 : 1;
+      cfg.grid.show = s.grid.show === undefined ? cfg.grid.show : (s.grid.show ? 1 : 0);
+    }
+    return true;
+  }
+  function activeProfile() { return cfg.profiles && cfg.profiles.active || 'Padrão'; }
+  function saveCurrentProfile() {
+    if (!cfg.profiles) cfg.profiles = { active: 'Padrão', items: {} };
+    var n = activeProfile();
+    cfg.profiles.items[n] = snapState();
+  }
+  function profileNames() {
+    var out = [];
+    for (var k in cfg.profiles.items) if (cfg.profiles.items.hasOwnProperty(k)) out.push(k);
+    return out;
+  }
+  function switchProfile(name) {
+    if (!name || name === activeProfile() || !cfg.profiles.items[name]) return;
+    saveCurrentProfile();
+    var s = cfg.profiles.items[name];
+    applyState(s);
+    cfg.profiles.active = name;
+    selK = null;
+    buildCanvas(); applyCfg(); syncStudio(); markDirty('perfil ' + name + ' carregado — não salvo');
+  }
+  function newProfile(name) {
+    name = String(name || '').replace(/^\s+|\s+$/g, '').slice(0, 28);
+    if (!name) { msg('digite um nome para o perfil'); return; }
+    if (cfg.profiles.items[name]) { msg('já existe um perfil com esse nome'); return; }
+    if (profileNames().length >= 12) { msg('limite de 12 perfis — exclua um antes de criar outro'); return; }
+    saveCurrentProfile();
+    cfg.profiles.items[name] = snapState();
+    cfg.profiles.active = name;
+    if (el('stProfileName')) el('stProfileName').value = '';
+    syncStudio(); markDirty('perfil ' + name + ' criado — salve para manter');
+  }
+  function duplicateProfile() {
+    if (profileNames().length >= 12) { msg('limite de 12 perfis — exclua um antes de duplicar'); return; }
+    var base = activeProfile(), name = base + ' 2', n = 2;
+    while (cfg.profiles.items[name]) { n++; name = base + ' ' + n; }
+    saveCurrentProfile();
+    cfg.profiles.items[name] = snapState();
+    cfg.profiles.active = name;
+    syncStudio(); markDirty('perfil duplicado — salve para manter');
+  }
+  function deleteProfile() {
+    var name = activeProfile();
+    if (name === 'Padrão') { msg('o perfil Padrão não pode ser excluído'); return; }
+    if (profileNames().length <= 1) { msg('mantenha ao menos um perfil'); return; }
+    if (!window.confirm('Excluir o perfil "' + name + '"?')) return;
+    delete cfg.profiles.items[name];
+    cfg.profiles.active = 'Padrão';
+    applyState(cfg.profiles.items['Padrão']);
+    selK = null;
+    buildCanvas(); applyCfg(); syncStudio(); markDirty('perfil excluído — não salvo');
+  }
+  // ---------------- grade: colisão e encaixe ----------------
+  function overlaps(a, b) {
+    return a[0] < b[0] + b[2] && a[0] + a[2] > b[0] && a[1] < b[1] + b[3] && a[1] + a[3] > b[1];
+  }
+  function hits(k, L) {
+    var out = [];
     for (var i = 0; i < KINDS.length; i++) {
       var o = KINDS[i];
       if (o === k || !cfg.cards[o]) continue;
-      var t = cfg.layout[o] || DEF3[o];
-      if (r[0] < t[0] + t[2] && r[0] + r[2] > t[0] && r[1] < t[1] + t[3] && r[1] + r[3] > t[1]) a.push(o);
+      if (overlaps(L, cfg.layout[o] || DEF3[o])) out.push(o);
     }
-    return a;
+    return out;
   }
-  function free(k, r) { return hits(k, r).length === 0; }
-  function findFree(k, w, h, near) {
-    var best = null, bd = 1e9;
-    for (var y = 1; y <= 7 - h; y++) for (var x = 1; x <= 13 - w; x++) {
-      var r = [x, y, w, h];
-      if (!free(k, r)) continue;
-      var d = Math.abs(x - near[0]) + Math.abs(y - near[1]);
-      if (d < bd) { bd = d; best = r; }
+  function freeAt(L, skip) {
+    if (!layoutOk(L)) return false;
+    for (var i = 0; i < KINDS.length; i++) {
+      var o = KINDS[i];
+      if (o === skip || !cfg.cards[o]) continue;
+      if (overlaps(L, cfg.layout[o] || DEF3[o])) return false;
     }
-    return best;
+    return true;
+  }
+  function findFree(w, h, skip) {
+    var step = cfg.grid.snap === 2 ? 2 : 1;
+    for (var y = 1; y + h - 1 <= 6; y += step) {
+      for (var x = 1; x + w - 1 <= 12; x += step) {
+        var L = [x, y, w, h];
+        if (freeAt(L, skip)) return L;
+      }
+    }
+    return null;
+  }
+  function autoArrange() {
+    var list = [];
+    for (var i = 0; i < KINDS.length; i++) {
+      var k = KINDS[i];
+      if (cfg.cards[k]) list.push({ k: k, L: (cfg.layout[k] || DEF3[k]).slice() });
+    }
+    list.sort(function (a, b) { return (b.L[2] * b.L[3]) - (a.L[2] * a.L[3]); });
+    var trial = {}, step = cfg.grid.snap === 2 ? 2 : 1;
+    function trialHit(L) {
+      for (var q in trial) if (trial.hasOwnProperty(q) && overlaps(L, trial[q])) return true;
+      return false;
+    }
+    for (var j = 0; j < list.length; j++) {
+      var it = list[j], found = null;
+      for (var y = 1; y + it.L[3] - 1 <= 6 && !found; y += step) {
+        for (var x = 1; x + it.L[2] - 1 <= 12; x += step) {
+          var L = [x, y, it.L[2], it.L[3]];
+          if (!trialHit(L)) { found = L; break; }
+        }
+      }
+      if (!found) return false;
+      trial[it.k] = found;
+    }
+    for (var key in trial) if (trial.hasOwnProperty(key)) cfg.layout[key] = trial[key];
+    return true;
+  }
+  // ---------------- editor visual ----------------
+  function placeBlock(b, L) {
+    b.style.left = ((L[0] - 1) * 100 / 12) + '%';
+    b.style.top = ((L[1] - 1) * 100 / 6) + '%';
+    b.style.width = (L[2] * 100 / 12) + '%';
+    b.style.height = (L[3] * 100 / 6) + '%';
+  }
+  function placeAll() {
+    var cv = el('stCanvas'); if (!cv) return;
+    for (var i = 0; i < KINDS.length; i++) {
+      var k = KINDS[i], b = cv.querySelector('[data-k="' + k + '"]');
+      if (b) placeBlock(b, cfg.layout[k] || DEF3[k]);
+    }
   }
   function buildCanvas() {
     var cv = el('stCanvas');
     if (!cv) return;
     cv.innerHTML = '';
+    var p = pal();
     for (var i = 0; i < KINDS.length; i++) {
-      var k = KINDS[i], b = document.createElement('div');
-      b.className = 'cblk' + (cfg.cards[k] ? '' : ' off');
+      var k = KINDS[i];
+      if (!cfg.cards[k]) continue;
+      var b = document.createElement('div');
+      b.className = 'cblk' + (selK === k ? ' sel' : '');
       b.setAttribute('data-k', k);
-      b.style.setProperty('--c', pal()[k]);
-      b.innerHTML = '<span>' + LABEL[k] + '</span><em></em><i></i>';
+      b.style.setProperty('--c', p[k] || '#22d3ee');
+      var L = cfg.layout[k] || DEF3[k];
+      b.innerHTML = '<span>' + LABEL[k] + '</span><em>' + L[2] + ' × ' + L[3] + '</em><i></i>';
+      placeBlock(b, L);
+      b.addEventListener('pointerdown', function (ev) { drag(ev, this.getAttribute('data-k'), 'move'); });
+      var grip = b.querySelector('i');
+      if (grip) grip.addEventListener('pointerdown', function (ev) { var blk = this.parentNode; drag(ev, blk.getAttribute('data-k'), 'size'); });
+      b.addEventListener('dblclick', function (ev) { ev.preventDefault(); toggleWidget(this.getAttribute('data-k')); });
       cv.appendChild(b);
-      placeBlk(b, k);
+    }
+    if (!cv.getAttribute('data-bound')) {
+      cv.setAttribute('data-bound', '1');
+      cv.addEventListener('pointerdown', function (ev) {
+        if (ev.target === cv) { selK = null; syncStudio(); }
+      });
     }
   }
   function drag(ev, k, mode) {
-    if (ev.preventDefault) ev.preventDefault();
-    var cv = el('stCanvas'), blk = cv.querySelector('[data-k="' + k + '"]');
-    if (!blk) return;
-    var rc = cv.getBoundingClientRect(), cw = rc.width / 12, chh = rc.height / 6;
+    if (!ev || (ev.button !== undefined && ev.button !== 0)) return;
+    if (!cfg.cards[k]) return;
+    ev.preventDefault(); ev.stopPropagation();
+    selK = k; syncStudio();
+    var cv = el('stCanvas'), rect = cv.getBoundingClientRect();
     var start = (cfg.layout[k] || DEF3[k]).slice(), cur = start.slice();
-    var x0 = ev.clientX, y0 = ev.clientY, moved = false;
-    selK = k;
-    blk.className = 'cblk sel' + (cfg.cards[k] ? '' : ' off');
-    function mv(e) {
-      var dx = Math.round((e.clientX - x0) / cw), dy = Math.round((e.clientY - y0) / chh);
-      if (dx || dy) moved = true;
+    var sx = ev.clientX, sy = ev.clientY, moved = false;
+    var block = cv.querySelector('[data-k="' + k + '"]');
+    function onMove(e) {
+      var dx = e.clientX - sx, dy = e.clientY - sy;
+      if (Math.abs(dx) + Math.abs(dy) > 3) moved = true;
+      var step = cfg.grid.snap === 2 ? 2 : 1;
+      var cw = rect.width / 12, ch = rect.height / 6;
       if (mode === 'size') {
-        cur = [start[0], start[1], Math.min(Math.max(2, start[2] + dx), 13 - start[0]), Math.min(Math.max(2, start[3] + dy), 7 - start[1])];
+        var nw = Math.round((start[2] + dx / cw) / step) * step;
+        var nh = Math.round((start[3] + dy / ch) / step) * step;
+        cur[2] = clamp(nw, 2, 13 - start[0]);
+        cur[3] = clamp(nh, 2, 7 - start[1]);
       } else {
-        cur = [Math.min(Math.max(1, start[0] + dx), 13 - start[2]), Math.min(Math.max(1, start[1] + dy), 7 - start[3]), start[2], start[3]];
+        var nx = Math.round((start[0] - 1 + dx / cw) / step) * step + 1;
+        var ny = Math.round((start[1] - 1 + dy / ch) / step) * step + 1;
+        cur[0] = clamp(nx, 1, 13 - start[2]);
+        cur[1] = clamp(ny, 1, 7 - start[3]);
       }
-      var hs = hits(k, cur), swappable = hs.length === 1 && (cfg.layout[hs[0]] || DEF3[hs[0]])[2] === cur[2] && (cfg.layout[hs[0]] || DEF3[hs[0]])[3] === cur[3];
-      cfg.layout[k] = cur;
-      placeBlk(blk, k);
-      blk.className = 'cblk sel' + (cfg.cards[k] ? '' : ' off') + (hs.length && !swappable ? ' bad' : '');
-    }
-    function up() {
-      document.removeEventListener('pointermove', mv);
-      document.removeEventListener('pointerup', up);
-      document.removeEventListener('pointercancel', up);
-      var hs = hits(k, cur), msg = 'não salvo';
-      if (hs.length === 1) {
-        var o = hs[0], ot = cfg.layout[o] || DEF3[o];
-        if (ot[2] === cur[2] && ot[3] === cur[3]) {
-          cfg.layout[o] = start.slice();
-          msg = 'trocado';
-        } else {
-          var s1 = findFree(k, cur[2], cur[3], cur);
-          if (s1) { cur = s1; msg = 'encaixado'; } else { cur = start; msg = 'lugar ocupado'; }
-        }
-      } else if (hs.length) {
-        var s2 = findFree(k, cur[2], cur[3], cur);
-        if (s2) { cur = s2; msg = 'encaixado'; } else { cur = start; msg = 'lugar ocupado'; }
+      cur[2] = clamp(cur[2], 2, 12);
+      cur[3] = clamp(cur[3], 2, 6);
+      if (block) {
+        placeBlock(block, cur);
+        block.className = 'cblk sel' + (hits(k, cur).length ? ' bad' : '');
       }
-      cfg.layout[k] = cur;
-      blk.className = 'cblk' + (cfg.cards[k] ? '' : ' off');
-      applyCfg(); syncStudio();
-      if (moved) el('st-msg').textContent = msg;
     }
-    document.addEventListener('pointermove', mv);
-    document.addEventListener('pointerup', up);
-    document.addEventListener('pointercancel', up);
-  }
-  async function saveCfg() {
-    el('st-msg').textContent = 'salvando…';
-    try {
-      var r = await fetch('/api/config', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cfg) });
-      el('st-msg').textContent = r.ok ? 'salvo no PC' : 'erro ' + r.status;
-    } catch (e) { el('st-msg').textContent = 'sem conexão'; }
-  }
-  async function loadCfg() {
-    try {
-      var r = await fetch('/api/config', { cache: 'no-store' });
-      if (r.ok) {
-        var j = await r.json();
-        if (j) {
-          if (j.cols === 2 || j.cols === 3) cfg.cols = j.cols;
-          if (j.pal && PAL[j.pal]) cfg.pal = j.pal;
-          if (j.sparks !== undefined) cfg.sparks = j.sparks ? 1 : 0;
-          if (j.temps !== undefined) cfg.temps = j.temps ? 1 : 0;
-          if (j.clock !== undefined) cfg.clock = j.clock ? 1 : 0;
-          if (j.diskSel !== undefined) cfg.diskSel = String(j.diskSel || '');
-          if (j.cards) for (var k in cfg.cards) if (j.cards[k] !== undefined) cfg.cards[k] = j.cards[k] ? 1 : 0;
-          if (j.layout) for (var li = 0; li < KINDS.length; li++) {
-            var lk = KINDS[li], a = j.layout[lk];
-            if (a && a.length === 4) {
-              var v = [+a[0], +a[1], +a[2], +a[3]];
-              if (v[0] >= 1 && v[1] >= 1 && v[2] >= 2 && v[3] >= 2 && v[0] + v[2] <= 13 && v[1] + v[3] <= 7) cfg.layout[lk] = v;
-            }
-          }
-        }
+    function onUp() {
+      document.removeEventListener('pointermove', onMove);
+      document.removeEventListener('pointerup', onUp);
+      document.removeEventListener('pointercancel', onUp);
+      if (!moved) { syncStudio(); return; }
+      var bad = false;
+      if (mode === 'size') {
+        if (!hits(k, cur).length) cfg.layout[k] = cur;
+        else bad = true;
+      } else {
+        var hs = hits(k, cur);
+        if (!hs.length) cfg.layout[k] = cur;
+        else if (hs.length === 1) {
+          var o = hs[0], ol = (cfg.layout[o] || DEF3[o]).slice();
+          if (ol[2] === start[2] && ol[3] === start[3]) {
+            cfg.layout[o] = start.slice(); cfg.layout[k] = cur;
+          } else bad = true;
+        } else bad = true;
       }
-    } catch (e) { }
-    buildCanvas(); applyCfg(); syncStudio();
-  }
-  el('stCards').addEventListener('click', function (ev) {
-    var b = ev.target; while (b && b.tagName !== 'BUTTON') b = b.parentNode;
-    if (!b) return;
-    var k = b.getAttribute('data-k');
-    cfg.cards[k] = cfg.cards[k] ? 0 : 1;
-    if (cfg.cards[k] && !free(k, cfg.layout[k])) {
-      var L = cfg.layout[k], found = null;
-      for (var y = 1; y <= 7 - L[3] && !found; y++)
-        for (var x = 1; x <= 13 - L[2] && !found; x++)
-          if (free(k, [x, y, L[2], L[3]])) found = [x, y, L[2], L[3]];
-      if (found) cfg.layout[k] = found;
+      if (bad) msg('posição ocupada — o bloco voltou ao lugar');
+      else { markDirty('layout alterado — não salvo'); }
+      buildCanvas(); applyCfg(); syncStudio();
     }
-    applyCfg(); syncStudio();
-    el('st-msg').textContent = 'não salvo';
-  });
-  el('stCols').addEventListener('click', function (ev) {
-    var b = ev.target; while (b && b.tagName !== 'BUTTON') b = b.parentNode;
-    if (!b) return;
-    cfg.cols = +b.getAttribute('data-c');
-    cfg.layout = cloneLay(cfg.cols === 2 ? DEF2 : DEF3);
-    selK = null;
-    buildCanvas(); applyCfg(); syncStudio(); el('st-msg').textContent = 'não salvo';
-  });
-  el('stPal').addEventListener('click', function (ev) {
-    var b = ev.target; while (b && b.tagName !== 'BUTTON') b = b.parentNode;
-    if (!b) return;
-    cfg.pal = b.getAttribute('data-p');
-    applyCfg(); syncStudio(); el('st-msg').textContent = 'não salvo';
-  });
-  el('stDisks').addEventListener('click', function (ev) {
-    var b = ev.target; while (b && b.tagName !== 'BUTTON') b = b.parentNode;
-    if (!b) return;
-    var k = b.getAttribute('data-d');
+    document.addEventListener('pointermove', onMove);
+    document.addEventListener('pointerup', onUp);
+    document.addEventListener('pointercancel', onUp);
+  }
+  function toggleWidget(k) {
     if (!k) return;
-    if (k === '*') cfg.diskSel = '*';
-    else if (cfg.diskSel === '*') cfg.diskSel = k;
-    else {
-      var ids = diskIds(), at = ids.indexOf(k);
-      if (at >= 0) ids.splice(at, 1); else ids.push(k);
-      cfg.diskSel = ids.length ? ids.join(',') : '*';
-    }
-    buildDiskChips(); syncStudio();
-    if (last) paintDisks(last);
-    el('st-msg').textContent = 'não salvo';
-  });
-  var stOpts = document.querySelectorAll('#v4 .strow2');
-  for (var so = 0; so < stOpts.length; so++) {
-    stOpts[so].addEventListener('click', function () {
-      var key = this.getAttribute('data-opt');
-      if (key) cfg[key] = cfg[key] ? 0 : 1;
-      applyCfg(); syncStudio(); el('st-msg').textContent = 'não salvo';
-    });
-  }
-  el('stCanvas').addEventListener('pointerdown', function (ev) {
-    var t = ev.target, size = false;
-    if (t.tagName === 'I') { size = true; t = t.parentNode; }
-    while (t && t !== el('stCanvas') && !(t.getAttribute && t.getAttribute('data-k'))) t = t.parentNode;
-    if (!t || t === el('stCanvas')) {
-      selK = null;
-      var all = el('stCanvas').children;
-      for (var i = 0; i < all.length; i++) all[i].className = 'cblk' + (cfg.cards[all[i].getAttribute('data-k')] ? '' : ' off');
+    if (cfg.cards[k]) {
+      cfg.cards[k] = 0;
+      if (selK === k) selK = null;
+      buildCanvas(); applyCfg(); syncStudio(); markDirty('widget oculto — não salvo');
       return;
     }
-    drag(ev, t.getAttribute('data-k'), size ? 'size' : 'move');
-  });
-  document.addEventListener('keydown', function (e) {
-    if (!selK || el('v4').className.indexOf('hidden') >= 0) return;
-    var d = { 37: [-1, 0], 39: [1, 0], 38: [0, -1], 40: [0, 1] }[e.keyCode];
-    if (!d) return;
+    var L = (cfg.layout[k] || DEF3[k]).slice();
+    L[2] = clamp(L[2], 2, 12); L[3] = clamp(L[3], 2, 6);
+    if (!freeAt(L, k)) {
+      var alt = findFree(L[2], L[3], k);
+      if (!alt) { msg('sem espaço livre — oculte outro cartão antes de ligar ' + LABEL[k]); return; }
+      L = alt;
+    }
+    cfg.layout[k] = L;
+    cfg.cards[k] = 1;
+    selK = k;
+    buildCanvas(); applyCfg(); syncStudio(); markDirty(LABEL[k] + ' ligado — não salvo');
+  }
+  function changeSize(dim, delta) {
+    if (!selK || !cfg.cards[selK]) return;
     var L = (cfg.layout[selK] || DEF3[selK]).slice();
-    var n = [Math.min(Math.max(1, L[0] + d[0]), 13 - L[2]), Math.min(Math.max(1, L[1] + d[1]), 7 - L[3]), L[2], L[3]];
-    if (d[0] === 0 && d[1] === 0) return;
-    if (!free(selK, n)) return;
-    if (e.preventDefault) e.preventDefault();
-    cfg.layout[selK] = n;
-    var bk = el('stCanvas').querySelector('[data-k="' + selK + '"]');
-    if (bk) placeBlk(bk, selK);
-    applyCfg(); el('st-msg').textContent = 'não salvo';
-  });
-  el('stSave').addEventListener('click', saveCfg);
-  el('stReset').addEventListener('click', function () {
-    cfg = { cols: 3, pal: 'neon', sparks: 1, temps: 1, clock: 1, diskSel: '',
-      cards: { cpu: 1, mem: 1, gpu: 1, net: 1, disk: 1, proc: 1 }, layout: cloneLay(DEF3) };
+    if (dim === 'w') L[2] = clamp(L[2] + delta, 2, 13 - L[0]);
+    else L[3] = clamp(L[3] + delta, 2, 7 - L[1]);
+    if (!freeAt(L, selK)) {
+      var alt = findFree(L[2], L[3], selK);
+      if (!alt) { msg('sem espaço para esse tamanho'); return; }
+      L = alt;
+    }
+    cfg.layout[selK] = L;
+    buildCanvas(); applyCfg(); syncStudio(); markDirty('tamanho alterado — não salvo');
+  }
+  function setColumns(c) {
+    c = +c === 2 ? 2 : 3;
+    if (cfg.cols === c) return;
+    cfg.cols = c;
+    var base = c === 2 ? DEF2 : DEF3;
+    for (var i = 0; i < KINDS.length; i++) {
+      var k = KINDS[i];
+      cfg.layout[k] = base[k].slice();
+    }
+    buildCanvas(); applyCfg(); syncStudio(); markDirty('grade reorganizada em ' + c + ' colunas — não salvo');
+  }
+  function msg(t) {
+    var e = el('st-msg'); if (e) e.textContent = t;
+  }
+  function markDirty(t) {
+    dirty = true; profileDirty = true;
+    msg(t || 'não salvo');
+    var u = el('stUnsaved'); if (u) { u.textContent = 'não salvo'; u.style.color = '#ffcf7a'; }
+  }
+  function markSaved(t) {
+    dirty = false; profileDirty = false;
+    msg(t || 'salvo no PC');
+    var u = el('stUnsaved'); if (u) { u.textContent = 'salvo'; u.style.color = ''; }
+  }
+  function renderProfiles() {
+    var names = profileNames();
+    if (!names.length) {
+      cfg.profiles.items['Padrão'] = snapState();
+      names = ['Padrão'];
+    }
+    if (!cfg.profiles.items[activeProfile()]) cfg.profiles.active = names.indexOf('Padrão') >= 0 ? 'Padrão' : names[0];
+    var ss = el('stProfile');
+    if (ss) {
+      ss.innerHTML = '';
+      for (var i = 0; i < names.length; i++) {
+        var o = document.createElement('option');
+        o.value = names[i]; o.textContent = names[i];
+        if (names[i] === activeProfile()) o.selected = true;
+        ss.appendChild(o);
+      }
+    }
+    var pc = el('stProfileCount'); if (pc) pc.textContent = names.length;
+    var del = el('stProfileDel');
+    if (del) del.disabled = activeProfile() === 'Padrão' || names.length <= 1;
+  }
+  function renderIndicators() {
+    var box = el('stInds'); if (!box) return;
+    box.innerHTML = '';
+    if (!selK) return;
+    var defs = INDICATORS[selK] || [];
+    for (var i = 0; i < defs.length; i++) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 's8ind' + ((cfg.ind[selK] || {})[defs[i].k] ? ' on' : '');
+      b.setAttribute('data-ind', defs[i].k);
+      b.textContent = defs[i].t;
+      box.appendChild(b);
+    }
+  }
+  function syncStudio() {
+    var p = pal();
+    var chips = el('stCards') ? el('stCards').children : [];
+    for (var i = 0; i < chips.length; i++) {
+      var k = chips[i].getAttribute('data-k');
+      chips[i].className = 'stchip' + (cfg.cards[k] ? ' on' : '');
+      var dot = chips[i].querySelector('b');
+      if (dot) dot.style.setProperty('--c', p[k] || '#22d3ee');
+    }
+    var cv = el('stCanvas');
+    if (cv) {
+      var bis = cv.children;
+      for (var j = 0; j < bis.length; j++) {
+        var key = bis[j].getAttribute('data-k');
+        bis[j].className = 'cblk' + (selK === key ? ' sel' : '');
+      }
+    }
+    var cols = el('stCols') ? el('stCols').children : [];
+    for (var c = 0; c < cols.length; c++) cols[c].className = (+cols[c].getAttribute('data-c') === cfg.cols ? 'on' : '');
+    var snaps = el('stSnap') ? el('stSnap').children : [];
+    for (var s = 0; s < snaps.length; s++) snaps[s].className = (+snaps[s].getAttribute('data-s') === cfg.grid.snap ? 'on' : '');
+    var gapEl = el('stGap');
+    if (gapEl) { gapEl.value = cfg.grid.gap; var gv = el('stGapVal'); if (gv) gv.textContent = cfg.grid.gap + 'px'; }
+    var gs = el('stGridShow'); if (gs) { gs.classList.toggle('on', !!cfg.grid.show); gs.setAttribute('aria-pressed', cfg.grid.show ? 'true' : 'false'); }
+    var themes = el('stThemes') ? el('stThemes').children : [];
+    for (var t = 0; t < themes.length; t++) themes[t].className = 's8theme' + (themes[t].getAttribute('data-t') === cfg.theme.name ? ' on' : '');
+    var tn = el('stThemeName'); if (tn) tn.textContent = (THEMES[cfg.theme.name] || THEMES.neon).label;
+    var modes = el('stMode') ? el('stMode').children : [];
+    for (var m = 0; m < modes.length; m++) modes[m].className = (modes[m].getAttribute('data-m') === cfg.theme.mode ? 'on' : '');
+    var wall = el('stWall'); if (wall) wall.value = cfg.theme.wallpaper;
+    var c1 = el('stColor1'); if (c1) c1.value = cfg.theme.primary;
+    var c2 = el('stColor2'); if (c2) c2.value = cfg.theme.secondary;
+    var cg = el('stGraphColor'); if (cg) cg.value = cfg.theme.graph;
+    var pairs = [['stGlow', 'stGlowVal', cfg.theme.glow, '%'], ['stTransp', 'stTranspVal', cfg.theme.transparency, '%'], ['stBlur', 'stBlurVal', cfg.theme.blur, 'px'], ['stRadius', 'stRadiusVal', cfg.theme.radius, 'px']];
+    for (var q = 0; q < pairs.length; q++) {
+      var r = el(pairs[q][0]), label = el(pairs[q][1]);
+      if (r) r.value = pairs[q][2];
+      if (label) label.textContent = pairs[q][2] + pairs[q][3];
+    }
+    var opts = document.querySelectorAll('#stpTheme [data-opt]');
+    for (var o = 0; o < opts.length; o++) opts[o].classList.toggle('on', !!cfg[opts[o].getAttribute('data-opt')]);
+    var selected = selK && cfg.cards[selK] ? selK : null;
+    if (selK && !selected) selK = null;
+    var name = el('stSelName'), size = el('stSelSize'), tools = el('stSelTools'), hide = el('stHide');
+    if (name) name.textContent = selected ? LABEL[selected] : 'nenhum widget';
+    if (size) size.textContent = selected ? (cfg.layout[selected][2] + ' × ' + cfg.layout[selected][3] + ' células') : 'selecione um bloco';
+    if (tools) tools.style.display = selected ? 'block' : 'none';
+    if (selected) {
+      var w = el('stW'), h = el('stH');
+      if (w) w.textContent = cfg.layout[selected][2];
+      if (h) h.textContent = cfg.layout[selected][3];
+    }
+    if (hide) { hide.disabled = !selected; hide.textContent = selected ? 'ocultar' : 'ocultar'; }
+    renderIndicators();
+    renderProfiles();
+    buildDiskChips();
+    var cnt = el('st-count');
+    if (cnt) { var on = 0; for (var z = 0; z < KINDS.length; z++) if (cfg.cards[KINDS[z]]) on++; cnt.textContent = on + ' de ' + KINDS.length; }
+    var u = el('stUnsaved'); if (u) { u.textContent = dirty ? 'não salvo' : 'salvo'; u.style.color = dirty ? '#ffcf7a' : ''; }
+  }
+  async function saveCfg() {
+    saveCurrentProfile();
+    markDirty('gravando…');
+    try {
+      var r = await fetch('/api/config', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cfg) });
+      if (!r.ok) throw new Error('http ' + r.status);
+      markSaved('salvo no PC');
+    } catch (e) {
+      markDirty('erro ao salvar: ' + (e && e.message ? e.message : e));
+    }
+  }
+  function readTheme(j) {
+    var t = defaultTheme(), src = j && j.theme;
+    if (src && typeof src === 'object') {
+      if (THEMES[src.name]) t.name = src.name;
+      if (src.mode === 'light' || src.mode === 'dark') t.mode = src.mode;
+      if (['aurora', 'mesh', 'grid', 'solid'].indexOf(src.wallpaper) >= 0) t.wallpaper = src.wallpaper;
+      if (isHex(src.primary)) t.primary = src.primary;
+      if (isHex(src.secondary)) t.secondary = src.secondary;
+      if (isHex(src.graph)) t.graph = src.graph;
+      t.glow = clamp(numOr(src.glow, t.glow), 0, 160);
+      t.transparency = clamp(numOr(src.transparency, t.transparency), 0, 85);
+      t.blur = clamp(numOr(src.blur, t.blur), 0, 14);
+      t.radius = clamp(numOr(src.radius, t.radius), 0, 26);
+    }
+    if (j && j.pal) {
+      if (PAL[j.pal]) {
+        if (!src || !THEMES[src.name]) t.name = LEGACY_THEME[j.pal] || 'neon';
+      } else if (LEGACY_PAL[j.pal]) {
+        t.name = LEGACY_THEME[j.pal] || 'neon';
+      }
+    }
+    return t;
+  }
+  async function loadCfg() {
+    var j = null;
+    try {
+      var r = await fetch('/api/config?t=' + Date.now(), { cache: 'no-store' });
+      if (r.ok) j = await r.json();
+    } catch (e) { j = null; }
+    if (j) {
+      if (j.cols === 2 || j.cols === 3) cfg.cols = j.cols;
+      if (j.pal) {
+        if (PAL[j.pal]) cfg.pal = j.pal;
+        else if (LEGACY_PAL[j.pal]) cfg.pal = LEGACY_PAL[j.pal];
+      }
+      if (j.sparks !== undefined) cfg.sparks = j.sparks ? 1 : 0;
+      if (j.temps !== undefined) cfg.temps = j.temps ? 1 : 0;
+      if (j.clock !== undefined) cfg.clock = j.clock ? 1 : 0;
+      if (j.diskSel !== undefined) cfg.diskSel = String(j.diskSel || '');
+      if (j.cards) for (var k in cfg.cards) if (j.cards[k] !== undefined) cfg.cards[k] = j.cards[k] ? 1 : 0;
+      if (j.layout) for (var li = 0; li < KINDS.length; li++) {
+        var lk = KINDS[li], a = j.layout[lk];
+        if (layoutOk(a)) cfg.layout[lk] = [+a[0], +a[1], +a[2], +a[3]];
+      }
+      if (j.grid) {
+        cfg.grid.gap = clamp(numOr(j.grid.gap, 9), 0, 16);
+        cfg.grid.snap = +j.grid.snap === 2 ? 2 : 1;
+        cfg.grid.show = j.grid.show === undefined ? 1 : (j.grid.show ? 1 : 0);
+      }
+      cfg.theme = readTheme(j);
+      if (cfg.theme.name !== 'custom' && THEMES[cfg.theme.name] && THEMES[cfg.theme.name].pal) cfg.pal = THEMES[cfg.theme.name].pal;
+      if (j.ind) for (var ik = 0; ik < KINDS.length; ik++) {
+        var key = KINDS[ik], src = j.ind[key];
+        if (!src) continue;
+        var defs = INDICATORS[key];
+        for (var di = 0; di < defs.length; di++) if (src[defs[di].k] !== undefined) cfg.ind[key][defs[di].k] = src[defs[di].k] ? 1 : 0;
+      }
+      var profs = { active: 'Padrão', items: {} };
+      if (j.profiles && j.profiles.items && typeof j.profiles.items === 'object') {
+        var count = 0;
+        for (var pn in j.profiles.items) {
+          if (!j.profiles.items.hasOwnProperty(pn) || count >= 12) continue;
+          var st = j.profiles.items[pn];
+          if (!st || typeof st !== 'object') continue;
+          var norm = { cols: st.cols, layout: {}, cards: {}, grid: {} };
+          if (st.layout) for (var pi = 0; pi < KINDS.length; pi++) {
+            var pk = KINDS[pi];
+            if (layoutOk(st.layout[pk])) norm.layout[pk] = [+st.layout[pk][0], +st.layout[pk][1], +st.layout[pk][2], +st.layout[pk][3]];
+          }
+          if (st.cards) for (var ci = 0; ci < KINDS.length; ci++) {
+            var ck = KINDS[ci];
+            if (st.cards[ck] !== undefined) norm.cards[ck] = st.cards[ck] ? 1 : 0;
+          }
+          if (st.grid) norm.grid = { gap: st.grid.gap, snap: st.grid.snap, show: st.grid.show };
+          profs.items[String(pn).slice(0, 28)] = norm;
+          count++;
+        }
+        if (j.profiles.active && profs.items[j.profiles.active]) profs.active = j.profiles.active;
+      }
+      if (!profs.items['Padrão']) profs.items['Padrão'] = snapState();
+      cfg.profiles = profs;
+      if (!cfg.profiles.items[cfg.profiles.active]) cfg.profiles.active = 'Padrão';
+      if (cfg.profiles.items[cfg.profiles.active]) applyState(cfg.profiles.items[cfg.profiles.active]);
+    }
+    buildCanvas(); applyCfg(); syncStudio();
+    if (j) markSaved('configuração carregada');
+    dirty = false; profileDirty = false;
+    var u = el('stUnsaved'); if (u) { u.textContent = 'salvo'; u.style.color = ''; }
+  }
+  // ---------------- novos widgets: relógio, temperaturas, gráficos e alertas ----------------
+  function pad2(n) { return n < 10 ? '0' + n : String(n); }
+  function tempState(v, warn, crit) { return v > 0 ? (v >= crit ? 'crit' : (v >= warn ? 'hot' : '')) : ''; }
+  function drawWidgetCharts(d) {
+    if (!d || !d.history) return;
+    var h = d.history;
+    drawSpark(el('wc-cpu'), h.cpu || [], graphColor('cpu'), 100);
+    drawSpark(el('wc-gpu'), h.gpu || [], graphColor('gpu'), 100);
+    drawSpark(el('wc-mem'), h.mem || [], graphColor('mem'), 100);
+  }
+  function paintWidgets(d) {
+    var now = new Date();
+    var ct = el('wclock-time');
+    if (ct) ct.innerHTML = pad2(now.getHours()) + ':' + pad2(now.getMinutes()) + '<small>:' + pad2(now.getSeconds()) + '</small>';
+    var cd = el('wclock-date');
+    if (cd) {
+      var days = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+      var months = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+      cd.textContent = days[now.getDay()] + ', ' + now.getDate() + ' ' + months[now.getMonth()] + ' ' + now.getFullYear();
+    }
+    if (!d) return;
+    var tp = d.temp || {};
+    var cpuT = numOr(tp.cpu, 0), gpuT = numOr(tp.gpu, 0), diskT = 0;
+    var disks = d.disks || [];
+    for (var i = 0; i < disks.length; i++) if (numOr(disks[i].temp, 0) > diskT) diskT = numOr(disks[i].temp, 0);
+    var e1 = el('wt-cpu'), e2 = el('wt-gpu'), e3 = el('wt-disk');
+    if (e1) e1.textContent = cpuT > 0 ? Math.round(cpuT) : '—';
+    if (e2) e2.textContent = gpuT > 0 ? Math.round(gpuT) : '—';
+    if (e3) e3.textContent = diskT > 0 ? Math.round(diskT) : '—';
+    var r1 = el('wt-cpu-row'), r2 = el('wt-gpu-row'), r3 = el('wt-disk-row');
+    if (r1) r1.className = 'wt ' + tempState(cpuT, 75, 88);
+    if (r2) r2.className = 'wt ' + tempState(gpuT, 80, 90);
+    if (r3) r3.className = 'wt ' + tempState(diskT, 55, 65);
+    var note = el('wt-note');
+    if (note) note.textContent = tp.src ? ('fonte: ' + String(tp.src).split('+').join(' + ')) : 'sem sensor de temperatura';
+    drawWidgetCharts(d);
+    if (window.AL && AL.summary) {
+      var a = AL.summary(), n = el('wa-count'), st = el('wa-state'), list = el('wa-list'), foot = el('wa-foot');
+      if (n) n.textContent = a.active;
+      if (st) st.textContent = a.muted ? 'silenciado' : (a.crit ? 'crítico' : (a.active ? 'atenção' : 'tudo no limite'));
+      if (list) {
+        list.innerHTML = '';
+        if (a.active) {
+          for (var q = 0; q < a.list.length; q++) {
+            var row = document.createElement('div');
+            var dot = document.createElement('i');
+            if (a.list[q].severity === 'crit') dot.className = 'crit';
+            row.appendChild(dot);
+            row.appendChild(document.createTextNode(a.list[q].name || 'alerta'));
+            list.appendChild(row);
+          }
+        } else {
+          var empty = document.createElement('div');
+          empty.className = 'none';
+          empty.textContent = a.hist ? ('último: ' + a.hist) : 'nenhuma ocorrência ativa';
+          list.appendChild(empty);
+        }
+      }
+      if (foot) foot.textContent = a.histCount ? ('histórico local: ' + a.histCount + ' registro(s) · sem ações automáticas') : 'defina limites na central de alertas';
+    }
+  }
+  // ---------------- prévia ----------------
+  function fitPreview() {
+    var stage = document.querySelector('#stPreview .spvstage'), board = el('stpvBoard');
+    if (!stage || !board) return;
+    var scale = Math.min((stage.clientWidth - 6) / 1024, (stage.clientHeight - 6) / 600);
+    if (!isFinite(scale) || scale <= 0) scale = .8;
+    board.style.width = (1024 * scale) + 'px';
+    board.style.height = (600 * scale) + 'px';
+    var app = board.firstChild;
+    if (app) { app.style.width = '1024px'; app.style.height = '600px'; app.style.transform = 'scale(' + scale + ')'; app.style.transformOrigin = 'top left'; }
+  }
+  function openPreview() {
+    applyCfg();
+    var box = el('stPreview'), board = el('stpvBoard');
+    if (!box || !board) return;
+    var src = document.querySelector('#board > .app');
+    if (!src) return;
+    var clone = src.cloneNode(true);
+    clone.className = (clone.className || '') + ' s8pvapp';
+    var remove = clone.querySelectorAll('#stPreview, #alertCenter, #localHistory, #detail, #alerts, #offline, #splash');
+    for (var i = 0; i < remove.length; i++) if (remove[i].parentNode) remove[i].parentNode.removeChild(remove[i]);
+    var kids = clone.children;
+    for (var j = kids.length - 1; j >= 0; j--) {
+      if (kids[j].tagName === 'MAIN' && kids[j].id !== 'v1' && kids[j].parentNode) kids[j].parentNode.removeChild(kids[j]);
+    }
+    var v1 = clone.querySelector('#v1');
+    if (v1) { v1.className = ''; v1.style.display = 'grid'; }
+    var views = clone.querySelectorAll('#views button');
+    for (var v = 0; v < views.length; v++) views[v].className = v === 0 ? 'on' : '';
+    board.innerHTML = '';
+    board.appendChild(clone);
+    box.classList.remove('hidden'); box.setAttribute('aria-hidden', 'false');
+    fitPreview();
+    var hist = (last && last.history) || {};
+    function pvSpark(id, key, fixed) {
+      var c = clone.querySelector('#' + id);
+      if (c) drawSpark(c, hist[key] || [], graphColor(key), fixed);
+    }
+    pvSpark('mem-spark', 'mem', 0);
+    pvSpark('gpu-spark', 'gpu', 0);
+    pvSpark('net-spark', 'net', 0);
+    var tcv = clone.querySelector('#temp-spark');
+    if (tcv && last) drawTemp(tcv, hist.tcp || [], hist.tgp || [], last.temp || {});
+    pvSpark('wc-cpu', 'cpu', 100);
+    pvSpark('wc-gpu', 'gpu', 100);
+    pvSpark('wc-mem', 'mem', 100);
+    var meta = el('stpvmeta');
+    if (meta) meta.textContent = '1024 × 600 · ' + ((THEMES[cfg.theme.name] || THEMES.neon).label);
+  }
+  function closePreview() {
+    var box = el('stPreview'), board = el('stpvBoard');
+    if (box) { box.classList.add('hidden'); box.setAttribute('aria-hidden', 'true'); }
+    if (board) board.innerHTML = '';
+  }
+  function resetDefault() {
+    if (!window.confirm('Restaurar o layout de fábrica? Aparência, tema e perfis criados serão mantidos; o layout atual será substituído.')) return;
+    cfg.cols = 3;
+    cfg.cards = baseCards();
+    cfg.layout = cloneLay(DEF3);
+    cfg.grid = { gap: 9, snap: 1, show: 1 };
     selK = null;
-    buildCanvas(); applyCfg(); syncStudio(); el('st-msg').textContent = 'padrão (não salvo)';
-  });
+    if (!cfg.profiles) cfg.profiles = { active: 'Padrão', items: {} };
+    cfg.profiles.items['Padrão'] = snapState();
+    cfg.profiles.active = 'Padrão';
+    buildCanvas(); applyCfg(); syncStudio(); markDirty('layout padrão restaurado — salve para aplicar');
+  }
+  // ---------------- eventos ----------------
+  (function bindStudio() {
+    var cards = el('stCards');
+    if (cards) cards.addEventListener('click', function (ev) {
+      var b = ev.target;
+      while (b && b !== cards && !(b.getAttribute && b.getAttribute('data-k'))) b = b.parentNode;
+      if (b && b !== cards) toggleWidget(b.getAttribute('data-k'));
+    });
+    var cols = el('stCols');
+    if (cols) cols.addEventListener('click', function (ev) {
+      var b = ev.target;
+      while (b && b !== cols && !(b.getAttribute && b.getAttribute('data-c'))) b = b.parentNode;
+      if (b && b !== cols) setColumns(b.getAttribute('data-c'));
+    });
+    var snap = el('stSnap');
+    if (snap) snap.addEventListener('click', function (ev) {
+      var b = ev.target;
+      while (b && b !== snap && !(b.getAttribute && b.getAttribute('data-s'))) b = b.parentNode;
+      if (!b || b === snap) return;
+      cfg.grid.snap = +b.getAttribute('data-s') === 2 ? 2 : 1;
+      applyCfg(); syncStudio(); markDirty('encaixe alterado — não salvo');
+    });
+    var gap = el('stGap');
+    if (gap) gap.addEventListener('input', function () {
+      cfg.grid.gap = clamp(+gap.value, 0, 16);
+      applyCfg(); syncStudio(); markDirty('espaçamento alterado — não salvo');
+    });
+    var gridToggle = el('stGridShow');
+    if (gridToggle) gridToggle.addEventListener('click', function () {
+      cfg.grid.show = cfg.grid.show ? 0 : 1;
+      applyCfg(); syncStudio(); markDirty('grade do editor alterada — não salvo');
+    });
+    var dims = document.querySelectorAll('[data-dim]');
+    for (var i = 0; i < dims.length; i++) dims[i].addEventListener('click', function () {
+      changeSize(this.getAttribute('data-dim'), +this.getAttribute('data-delta'));
+    });
+    var inds = el('stInds');
+    if (inds) inds.addEventListener('click', function (ev) {
+      var b = ev.target;
+      while (b && b !== inds && !(b.getAttribute && b.getAttribute('data-ind'))) b = b.parentNode;
+      if (!b || b === inds || !selK) return;
+      var key = b.getAttribute('data-ind');
+      cfg.ind[selK][key] = cfg.ind[selK][key] ? 0 : 1;
+      applyCfg(); syncStudio(); markDirty('indicadores alterados — não salvo');
+    });
+    var hide = el('stHide');
+    if (hide) hide.addEventListener('click', function () { if (selK) toggleWidget(selK); });
+    var auto = el('stAuto');
+    if (auto) auto.addEventListener('click', function () {
+      if (autoArrange()) { buildCanvas(); applyCfg(); syncStudio(); markDirty('widgets reorganizados — não salvo'); }
+      else msg('não foi possível encaixar todos — oculte um cartão e tente de novo');
+    });
+    var themes = el('stThemes');
+    if (themes) themes.addEventListener('click', function (ev) {
+      var b = ev.target;
+      while (b && b !== themes && !(b.getAttribute && b.getAttribute('data-t'))) b = b.parentNode;
+      if (!b || b === themes) return;
+      var name = b.getAttribute('data-t');
+      if (!THEMES[name]) return;
+      cfg.theme.name = name;
+      cfg.pal = THEMES[name].pal;
+      applyCfg(); syncStudio(); markDirty('tema ' + THEMES[name].label + ' — não salvo');
+    });
+    var mode = el('stMode');
+    if (mode) mode.addEventListener('click', function (ev) {
+      var b = ev.target;
+      while (b && b !== mode && !(b.getAttribute && b.getAttribute('data-m'))) b = b.parentNode;
+      if (!b || b === mode) return;
+      cfg.theme.mode = b.getAttribute('data-m') === 'light' ? 'light' : 'dark';
+      applyCfg(); syncStudio(); markDirty('modo ' + cfg.theme.mode + ' — não salvo');
+    });
+    var wall = el('stWall');
+    if (wall) wall.addEventListener('change', function () {
+      cfg.theme.wallpaper = wall.value;
+      applyCfg(); syncStudio(); markDirty('papel de parede alterado — não salvo');
+    });
+    var colors = [['stColor1', 'primary'], ['stColor2', 'secondary'], ['stGraphColor', 'graph']];
+    for (var c = 0; c < colors.length; c++) (function (id, key) {
+      var e = el(id); if (!e) return;
+      e.addEventListener('input', function () {
+        if (!isHex(e.value)) return;
+        cfg.theme[key] = e.value;
+        cfg.theme.name = 'custom';
+        applyCfg(); syncStudio(); markDirty('cor personalizada — não salvo');
+      });
+    })(colors[c][0], colors[c][1]);
+    var sliders = [['stGlow', 'glow'], ['stTransp', 'transparency'], ['stBlur', 'blur'], ['stRadius', 'radius']];
+    for (var s = 0; s < sliders.length; s++) (function (id, key) {
+      var e = el(id); if (!e) return;
+      e.addEventListener('input', function () {
+        cfg.theme[key] = +e.value;
+        applyCfg(); syncStudio(); markDirty('aparência alterada — não salvo');
+      });
+    })(sliders[s][0], sliders[s][1]);
+    var opts = document.querySelectorAll('#stpTheme [data-opt]');
+    for (var o = 0; o < opts.length; o++) opts[o].addEventListener('click', function () {
+      var key = this.getAttribute('data-opt');
+      cfg[key] = cfg[key] ? 0 : 1;
+      applyCfg(); syncStudio(); markDirty('extras alterados — não salvo');
+    });
+    var disks = el('stDisks');
+    if (disks) disks.addEventListener('click', function (ev) {
+      var b = ev.target;
+      while (b && b !== disks && !(b.getAttribute && b.getAttribute('data-d'))) b = b.parentNode;
+      if (!b || b === disks) return;
+      var k = b.getAttribute('data-d'), ids = diskIds();
+      if (k === '*') cfg.diskSel = '*';
+      else if (cfg.diskSel === '*') cfg.diskSel = k;
+      else {
+        var at = ids.indexOf(k);
+        if (at >= 0) ids.splice(at, 1); else ids.push(k);
+        cfg.diskSel = ids.length ? ids.join(',') : '*';
+      }
+      buildDiskChips(); applyCfg(); syncStudio(); markDirty('discos do painel alterados — não salvo');
+      if (last) paintDisks(last);
+    });
+    var profile = el('stProfile');
+    if (profile) profile.addEventListener('change', function () { switchProfile(profile.value); });
+    var padd = el('stProfileAdd');
+    if (padd) padd.addEventListener('click', function () { newProfile(el('stProfileName') ? el('stProfileName').value : ''); });
+    var pname = el('stProfileName');
+    if (pname) pname.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); newProfile(pname.value); } });
+    var pdup = el('stProfileDup'); if (pdup) pdup.addEventListener('click', duplicateProfile);
+    var pdel = el('stProfileDel'); if (pdel) pdel.addEventListener('click', deleteProfile);
+    var tabs = document.querySelectorAll('.s8tabs button');
+    for (var tb = 0; tb < tabs.length; tb++) tabs[tb].addEventListener('click', function () {
+      var name = this.getAttribute('data-sttab');
+      for (var q = 0; q < tabs.length; q++) tabs[q].className = tabs[q] === this ? 'on' : '';
+      var panes = document.querySelectorAll('.s8pane');
+      for (var z = 0; z < panes.length; z++) panes[z].className = 's8pane' + (panes[z].id === 'stp' + name.charAt(0).toUpperCase() + name.slice(1) ? ' on' : '');
+    });
+    var save = el('stSave'); if (save) save.addEventListener('click', saveCfg);
+    var reset = el('stReset'); if (reset) reset.addEventListener('click', resetDefault);
+    var reset2 = el('stReset2'); if (reset2) reset2.addEventListener('click', resetDefault);
+    var pv = el('stPreviewBtn'); if (pv) pv.addEventListener('click', openPreview);
+    var pv2 = el('stPreview2'); if (pv2) pv2.addEventListener('click', openPreview);
+    var pc = el('stpvClose'); if (pc) pc.addEventListener('click', closePreview);
+    var box = el('stPreview');
+    if (box) box.addEventListener('click', function (ev) { if (ev.target === box) closePreview(); });
+    var alertCard = el('c-alerts');
+    if (alertCard) alertCard.addEventListener('click', function () { var a = el('alertOpen'); if (a) a.click(); });
+    document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && box && !box.classList.contains('hidden')) closePreview(); });
+    document.addEventListener('keydown', function (ev) {
+      if (!selK || !cfg.cards[selK]) return;
+      if (el('v4').classList.contains('hidden')) return;
+      if (box && !box.classList.contains('hidden')) return;
+      var t = ev.target, tag = t && t.tagName ? t.tagName.toUpperCase() : '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
+      if (ev.ctrlKey || ev.altKey || ev.metaKey) return;
+      var dx = 0, dy = 0;
+      if (ev.key === 'ArrowLeft') dx = -1;
+      else if (ev.key === 'ArrowRight') dx = 1;
+      else if (ev.key === 'ArrowUp') dy = -1;
+      else if (ev.key === 'ArrowDown') dy = 1;
+      else return;
+      var oldL = cfg.layout[selK] || DEF3[selK], L = oldL.slice();
+      L[0] = clamp(L[0] + dx, 1, 13 - L[2]);
+      L[1] = clamp(L[1] + dy, 1, 7 - L[3]);
+      if (L[0] === oldL[0] && L[1] === oldL[1]) return;
+      ev.preventDefault();
+      if (!freeAt(L, selK)) { msg('posição ocupada — o bloco permaneceu no lugar'); return; }
+      cfg.layout[selK] = L;
+      buildCanvas(); applyCfg(); syncStudio(); markDirty('layout alterado — não salvo');
+    });
+    window.addEventListener('resize', function () { placeAll(); if (box && !box.classList.contains('hidden')) fitPreview(); });
+  })();
+
   var offline = el('offline'), last = null;
 
   function fit() {
@@ -2771,12 +3780,13 @@
       el('mem-temp').innerHTML = tempInline(tp);
 
       setProcs(d.top);
+      paintWidgets(d);
       refreshInfo(d);
 
       var h = d.history;
-      drawSpark(el('mem-spark'), h.mem, pal().mem, 0);
-      drawSpark(el('gpu-spark'), h.gpu, pal().gpu, 0);
-      drawSpark(el('net-spark'), h.net, pal().net, 0);
+      drawSpark(el('mem-spark'), h.mem, graphColor('mem'), 0);
+      drawSpark(el('gpu-spark'), h.gpu, graphColor('gpu'), 0);
+      drawSpark(el('net-spark'), h.net, graphColor('net'), 0);
       drawTemp(dt, h.tcp || [], h.tgp || [], tp);
     } catch (e) {
       offline.classList.add('on');
@@ -2791,9 +3801,10 @@
   window.addEventListener('resize', function () {
     fit();
     if (!last) return;
-    drawSpark(el('mem-spark'), last.history.mem, pal().mem, 0);
-    drawSpark(el('gpu-spark'), last.history.gpu, pal().gpu, 0);
-    drawSpark(el('net-spark'), last.history.net, pal().net, 0);
+    drawWidgetCharts(last);
+    drawSpark(el('mem-spark'), last.history.mem, graphColor('mem'), 0);
+    drawSpark(el('gpu-spark'), last.history.gpu, graphColor('gpu'), 0);
+    drawSpark(el('net-spark'), last.history.net, graphColor('net'), 0);
   });
 
   var view = 0;
@@ -2811,9 +3822,9 @@
     if (window.SYS) SYS.onView(view);
     if (window.DIAG) DIAG.onView(view);
     if (last) {
-      drawSpark(el('mem-spark'), last.history.mem, pal().mem, 100);
-      drawSpark(el('gpu-spark'), last.history.gpu, pal().gpu, 100);
-      drawSpark(el('net-spark'), last.history.net, pal().net, 0);
+      drawSpark(el('mem-spark'), last.history.mem, graphColor('mem'), 100);
+      drawSpark(el('gpu-spark'), last.history.gpu, graphColor('gpu'), 100);
+      drawSpark(el('net-spark'), last.history.net, graphColor('net'), 0);
     }
   });
 
@@ -4685,7 +5696,24 @@
     syncProcPoll();
     fetchHw();
   }
-  window.AL = { onLive: function (d) { state.live = d; evaluate(); }, onProcs: function (j) { state.procs = j && j.items ? j.items : []; state.procsAt = Date.now(); evaluate(); }, syncLocal: function () { for (var i = 0; i < state.history.length; i++) postLocal(state.history[i]); } };
+  window.AL = {
+    onLive: function (d) { state.live = d; evaluate(); },
+    onProcs: function (j) { state.procs = j && j.items ? j.items : []; state.procsAt = Date.now(); evaluate(); },
+    syncLocal: function () { for (var i = 0; i < state.history.length; i++) postLocal(state.history[i]); },
+    summary: function () {
+      var active = [], crit = 0, hist = null;
+      for (var id in state.active) if (state.active.hasOwnProperty(id)) {
+        var a = state.active[id];
+        active.push({ name: a.name || id, severity: a.severity, text: a.text || '' });
+        if (a.severity === 'crit') crit++;
+      }
+      if (state.history && state.history.length) {
+        var h = state.history[0];
+        hist = (h.name || 'alerta') + ' · ' + (h.text || '');
+      }
+      return { active: active.length, crit: crit, list: active.slice(0, 3), hist: hist, histCount: state.history ? state.history.length : 0, muted: !!(state.cfg && state.cfg.globalMuted) };
+    }
+  };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
 (function () {

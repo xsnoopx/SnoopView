@@ -1,7 +1,7 @@
-# Snoop View 2.0 — Etapas 01 a 07
+# Snoop View 2.0 — Etapas 01 a 08
 
 Redesenho completo da interface (glassmorphism premium / HUD) mantendo o contrato de dados e as seis telas.
-A Etapa 01 foi 100% `www\index.html` (CSS + módulo `SV2`). A Etapa 02 estendeu o `App.cs` com sensores novos e ligou cada cartão a uma ficha de detalhes ao vivo. A Etapa 03 transformou a aba Detalhes em uma central técnica com histórico real, estatísticas por intervalo e seleção de séries. A Etapa 04 transformou a aba Sistema em uma central de inventário do computador e de processos, somente leitura. A Etapa 05 acrescentou uma central de alertas configurável, com limites por sensor, histerese, silenciamento e histórico local. A Etapa 06 acrescentou o histórico persistente em arquivos locais, com retenção configurável, comparação de períodos, picos, médias, temperaturas máximas e ocorrências de alertas. A Etapa 07 acrescentou a **Central de Diagnóstico**, que cruza o histórico local com a leitura atual usando regras determinísticas e permite marcar achados como analisados.
+A Etapa 01 foi 100% `www\index.html` (CSS + módulo `SV2`). A Etapa 02 estendeu o `App.cs` com sensores novos e ligou cada cartão a uma ficha de detalhes ao vivo. A Etapa 03 transformou a aba Detalhes em uma central técnica com histórico real, estatísticas por intervalo e seleção de séries. A Etapa 04 transformou a aba Sistema em uma central de inventário do computador e de processos, somente leitura. A Etapa 05 acrescentou uma central de alertas configurável, com limites por sensor, histerese, silenciamento e histórico local. A Etapa 06 acrescentou o histórico persistente em arquivos locais, com retenção configurável, comparação de períodos, picos, médias, temperaturas máximas e ocorrências de alertas. A Etapa 07 acrescentou a **Central de Diagnóstico**, que cruza o histórico local com a leitura atual usando regras determinísticas e permite marcar achados como analisados. A Etapa 08 transformou o **Estúdio** em um editor visual completo: dez widgets, grade configurável, encaixe, redimensionamento, temas, cores personalizadas, perfis independentes, prévia e restauração do padrão.
 
 ## Identidade
 
@@ -66,6 +66,12 @@ Todos vivem no `<style id="glass2">`, organizados por componente, e são usados 
 | ProcessTable | `.sysptable`, `.sysphead`, `.sysprow` | processos, com ordenação e destaque dos maiores consumidores |
 | ProcessFilter | `.syssearch`, `.sysfilters`, `data-pf` | busca por nome/PID e filtros de sessão |
 | ReadOnlyBadge | `.sysprocfoot` | confirma que nenhum processo é encerrado |
+| StudioCanvas | `#stCanvas`, `.cblk`, `.cblk.sel` | grade 12×6 do Estúdio, com arraste, encaixe e seleção (Etapa 08) |
+| WidgetPalette | `#stCards`, `.s8chip` | liga/desliga os dez widgets do painel |
+| StudioTheme | `#stThemes`, `#stColor1`, `#stColor2`, `#stGraphColor` | seis temas e cores personalizadas |
+| StudioControls | `#stGap`, `#stSnap`, `#stCols`, `#stInds` | espaçamento, encaixe, colunas e indicadores |
+| LayoutProfile | `#stProfile`, `#stProfileName`, `#stProfileAdd` | perfis independentes de layout |
+| StudioPreview | `#stPreview`, `#stpvBoard`, `#stpvmeta` | prévia 1024×600 sem sair do editor |
 
 ## Comportamento
 
@@ -307,11 +313,99 @@ Cada cartão apresenta, na mesma ordem: **problema identificado**, **sensor ou i
 - A granularidade do histórico é de 30 s. Picos entre duas amostras podem não aparecer, e a lista de processos é uma leitura instantânea.
 - O rodapé da tela declara que nenhuma otimização, reparo ou alteração é executada.
 
+## Etapa 08 — Studio visual avançado
+
+O Estúdio deixou de ser uma lista fixa de seis cartões e virou um **editor de layout**. A tela continua usando uma grade de **12 × 6 células**; cada widget ocupa um retângulo `[x, y, largura, altura]`. O painel publicado continua sendo a mesma página, e o botão **salvar** grava o resultado no `www\config.json` do PC.
+
+### O que mudou
+
+- **Dez widgets**: os seis cartões originais (processador, memória, placa de vídeo, rede, armazenamento e processos) mais **relógio, temperaturas, gráficos e alertas**. Os quatro novos começam desligados para não mexer no painel de quem já usava o app.
+- **Arrastar e soltar**: segure o bloco e leve-o para outra célula. O bloco segue o encaixe escolhido (1 ou 2 células) e mostra a grade enquanto se move.
+- **Redimensionar**: puxe o canto inferior direito ou use os botões **− / +** de largura e altura. O mínimo é 2 × 2; o máximo respeita as bordas da grade.
+- **Colisão honesta**: ao arrastar sobre **um** bloco do mesmo tamanho, os dois trocam de lugar; se o bloco for de outro tamanho ou houver mais de um, o movimento volta e o editor avisa. Ao **ligar** um widget que não cabe, o editor procura o primeiro espaço livre; se não houver, mantém o widget desligado e explica o motivo.
+- **Seleção**: o bloco selecionado ganha contorno e mostra o nome, o tamanho e as ferramentas no painel da direita. As setas do teclado movem o bloco uma célula por vez, com a mesma checagem de colisão.
+- **Colunas**: os presets **3 colunas** e **2 colunas** reorganizam todos os widgets visíveis e invisíveis para o modelo correspondente. A grade interna continua 12 × 6; o preset muda o desenho, não a resolução.
+- **Espaçamento**: de 0 a 16 px entre os cartões do painel, aplicado na hora.
+- **Encaixe**: 1 célula (livre) ou 2 células (pares), tanto no arraste quanto no redimensionamento.
+- **Grade visível**: liga/desliga apenas as linhas de referência do editor; não aparecem no painel final.
+- **Auto-organizar**: **encaixar tudo** procura posições livres para todos os widgets ligados, do maior para o menor. Se algum não couber, nada é aplicado e o editor avisa.
+- **Ocultar e mostrar**: o seletor de widgets funciona como indicador de presença; o botão **ocultar** remove o widget selecionado e ele pode voltar pelo mesmo seletor.
+- **Indicadores por widget**: cada tipo tem sua própria lista. É possível esconder anel, núcleos, temperatura, gráfico, taxas, E/S, rodapé, segundos, data, linhas de temperatura ou lista de alertas sem trocar o tamanho do cartão.
+- **Prévia**: **prévia** abre uma cópia do painel em 1024 × 600, com os gráficos redesenhados no tamanho da prévia. Ela é somente leitura e fecha por **fechar**, clique no fundo ou `Esc`.
+- **Restaurar padrão**: volta ao layout de fábrica (três colunas, seis cartões originais, espaçamento 9, encaixe 1) e mantém **tema, aparência, indicadores e os demais perfis**. A ação pede confirmação e só vale depois de salvar.
+
+### Widgets novos
+
+| widget | conteúdo | indicadores |
+|---|---|---|
+| **relógio** | hora grande, segundos opcionais, data e fuso local | segundos, data |
+| **temperaturas** | CPU, GPU e a maior temperatura de disco, com nota de rodapé | CPU, GPU, discos, rodapé |
+| **gráficos** | três mini-gráficos de CPU, GPU e RAM com a série recente | CPU, GPU, RAM |
+| **alertas** | contagem de ocorrências ativas, estado e últimas linhas; um toque abre a central de alertas | lista, rodapé |
+
+Os widgets novos usam somente dados que o app já coleta: `/api/live`, o histórico em memória e as ocorrências locais da central de alertas. Nenhum deles liga sensor, serviço ou chamada externa.
+
+### Temas e personalização
+
+| tema | leitura |
+|---|---|
+| **Neon** | ciano, azul e verde sobre fundo escuro (padrão) |
+| **Ice Blue** | azul-gelo luminoso, com versão clara legível |
+| **Purple Night** | violeta e rosa sobre fundo profundo |
+| **Inferno** | laranja e âmbar quentes |
+| **Stealth** | verde-sálvia dessaturado, discreto |
+| **Personalizado** | usa as cores primária, secundária e de gráfico escolhidas |
+
+- **Modo**: escuro ou claro. No claro, os cartões ficam claros, os textos e números são escurecidos e os gráficos recebem um tom mais forte para continuar legíveis.
+- **Cores**: primária, secundária e gráfico, com seletor de cor nativo do navegador e campo hexadecimal.
+- **Acabamento**: brilho (0–100), transparência (0–85), desfoque (0–14 px) e raio dos cantos (0–26 px).
+- **Papel de parede**: aurora, malha, grade ou sólido. O tema e o papel de parede são globais; não entram no perfil de layout.
+- **Tema antigo**: `neon`, `fogo`, `gelo` e `roxo` continuam aceitos e são mapeados para Neon, Inferno, Ice Blue e Purple Night. Nenhum config antigo precisa ser reescrito.
+
+### Perfis independentes
+
+- O perfil **Padrão** existe desde o primeiro uso. É possível criar, duplicar, renomear e excluir perfis; o Padrão não pode ser excluído e o limite é de **12**.
+- Cada perfil guarda **colunas, layout de todos os widgets, widgets ligados, espaçamento, encaixe e grade visível**. Aparência, tema, cores e indicadores continuam globais.
+- Trocar de perfil aplica o retrato salvo imediatamente na tela; o botão **salvar** persiste o perfil ativo e todos os retratos. Criar ou duplicar não altera os outros perfis.
+- O **restaurar padrão** substitui o retrato do Padrão pelos valores de fábrica e ativa esse perfil; os demais perfis continuam lá.
+
+### Persistência e compatibilidade
+
+- O `config.json` continua aceitando as chaves antigas `cols`, `pal`, `sparks`, `temps`, `clock`, `diskSel`, `cards` e `layout`. A Etapa 08 acrescenta, sem remover nada:
+
+```json
+{ "theme": { "name": "neon", "mode": "dark", "wallpaper": "aurora", "primary": "#22d3ee", "secondary": "#6f8cff", "graph": "#4f8bff", "glow": 100, "transparency": 18, "blur": 6, "radius": 16 },
+  "grid": { "gap": 9, "snap": 1, "show": 1 },
+  "ind": { "cpu": { "ring": 1, "cores": 1, "temp": 1, "detail": 1 } },
+  "profiles": { "active": "Padrão", "items": { "Padrão": { "cols": 3, "layout": {}, "cards": {}, "grid": { "gap": 9, "snap": 1, "show": 1 } } } } }
+```
+
+- Um config antigo é lido com os campos novos completados em memória; nada é gravado até o usuário tocar em **salvar**. O arquivo original do app permaneceu byte a byte igual durante os testes.
+- O backend continua aceitando até 64 KB no `POST /api/config`; o config da Etapa 08 é de poucos KB. Não há rota nova, migração automática nem escrita em segundo plano.
+- `/api/live` e `/api/history` mantêm o mesmo contrato. A Etapa 08 é só de interface e configuração.
+
+### Limites e transparência
+
+- A grade é fixa em 12 × 6; o tamanho mínimo é 2 × 2. O seletor de colunas muda o modelo de distribuição, não a quantidade de células.
+- Perfis guardam layout, não aparência. Para usar outra paleta, escolha o tema globalmente.
+- O editor não altera hardware, não encerra processos, não instala nada e não faz chamada externa. A prévia é uma cópia local do DOM e dos canvas.
+- O layout é local ao PC. O tablet só vê o resultado publicado por este app; para atualizar depois de salvar, recarregue a página no tablet.
+
+### Verificação
+
+- Arraste com encaixe 2 movendo o processador de `[1,1,6,3]` para `[3,1,6,3]`; os controles de tamanho reduziram a largura para 5 sem sobreposição.
+- Widgets novos ligados, reposicionados, ocultados e religados; sem espaço, o relógio permaneceu desligado com aviso.
+- Setas do teclado moveram o bloco selecionado e recusaram a célula ocupada; presets de 2 e 3 colunas aplicaram os modelos inclusive nos widgets ocultos.
+- Seis temas e o modo claro/escuro conferidos em 1024 × 600 e 1024 × 505, sem erro de console e sem rolagem da página.
+- Cores personalizadas `#ff2f9a`, `#22ffb0` e `#ffe14a` aplicadas aos acentos e ao gráfico; prévia redesenhada com as séries reais.
+- Perfis independentes: Padrão em 3 colunas com armazenamento ligado; perfil de teste em 2 colunas e armazenamento desligado; voltar ao Padrão restaurou o primeiro estado.
+- Salvar e recarregar preservou tema, cores, espaçamento, encaixe, indicadores e perfis. O `config.json` de teste foi restaurado depois; o arquivo real não foi alterado.
+
 ## Compatibilidade
 
 - Alvo real: Chrome 81 no Android 4.4.2 (SM-T211). Sem `flex gap`, `inset`, `aspect-ratio`; desfoque limitado a 6 px (mesmo custo da v1); nenhuma fonte ou imagem externa.
 - Backend em .NET Framework 4.8.1; o JSON de `/api/live` só ganhou o campo aditivo `ts`, nenhum nome antigo foi removido. `/api/history` é uma rota nova, somente leitura, com séries filtradas por `series`; `/api/system` e `/api/processes` também são novas e somente leitura. A Etapa 06 acrescenta `/api/local/status`, `/api/local/history`, `/api/local/retention` e `/api/local/alert`, todas locais e aditivas.
-- A Etapa 07 não acrescenta rota: usa `/api/local/history`, `/api/local/status`, `/api/processes` e `/api/live`. A central técnica usa apenas CSS/JS já suportados pelo Chrome 81 (grid/flex sem `gap`, canvas 2D, `fetch`), sem biblioteca de gráficos. A aba Sistema usa o mesmo conjunto: grid sem `gap` em flex, `fetch`, `Intl.NumberFormat`, sem biblioteca ou fonte externa. O histórico local usa o mesmo CSS/JS, XHR/fetch e canvas 2D; não adiciona dependência, fonte ou chamada externa.
+- A Etapa 07 não acrescenta rota: usa `/api/local/history`, `/api/local/status`, `/api/processes` e `/api/live`. A central técnica usa apenas CSS/JS já suportados pelo Chrome 81 (grid/flex sem `gap`, canvas 2D, `fetch`), sem biblioteca de gráficos. A aba Sistema usa o mesmo conjunto: grid sem `gap` em flex, `fetch`, `Intl.NumberFormat`, sem biblioteca ou fonte externa. O histórico local usa o mesmo CSS/JS, XHR/fetch e canvas 2D; não adiciona dependência, fonte ou chamada externa. A Etapa 08 também não acrescenta rota: o Estúdio usa CSS grid, eventos de ponteiro, canvas 2D e `confirm` nativo; a prévia clona o DOM e redesenha os canvas. O layout novo não depende de `gap` em contêiner flex, `aspect-ratio`, `inset` nem de biblioteca externa.
 - `config.json` não é tocado: colunas, paleta, `proc` desligado e o layout largo atual continuam valendo. O painel lê `diskSel` antigo sem migração. A retenção fica em `history\settings.txt`, não no `config.json`.
 
 ## Desempenho
@@ -324,6 +418,7 @@ Cada cartão apresenta, na mesma ordem: **problema identificado**, **sensor ou i
 - A central de alertas foi validada em 1024×600 e 1024×505: 12 regras, três abas, rolagem, filtros por categoria, silenciamento global e por regra, disparo e resolução de temperatura, histerese, repetição e restauração dos padrões, sem erro de console. O painel principal e as cinco abas continuam funcionando com a central fechada; a página não apresentou overflow.
 - A central de diagnóstico foi validada em 1024×600 e 1024×505: 15 achados sintéticos cobrindo CPU, GPU, hotspot, VRAM, RAM, discos, processos, rede, oscilação e limitação combinada; cada cartão exibiu problema, sensor, valor, condição, explicação, verificação e severidade. Marcar/reabrir, filtro de analisados, troca de período, estado vazio e recuperação de erro foram testados sem erro de console. A página não apresentou overflow; a lista rola internamente.
 - O histórico local foi validado em 1024×600 e 1024×505: resumo, séries, alertas, período personalizado, comparação, retenção, rolagem e rodapé, sem erro de console e sem overflow de página. A persistência foi confirmada reiniciando o app (as amostras continuaram). A limpeza de retenção de 1 dia recortou uma amostra de 25 h e preservou a de 23 h; a configuração `config.json` permaneceu byte a byte igual. Os testes de consulta confirmaram médias, mínimos, máximos, picos e a série anterior. O teto de 256 MB é uma proteção de código; não foi preciso encher o disco para exercitá-lo.
+- O Estúdio foi validado em 1024×600 e 1024×505: dez widgets, grade oculta/visível, presets de 2/3 colunas, espaçamento, encaixe, arraste, redimensionamento, setas do teclado, indicadores, ocultar/religar, auto-organizar, prévia escura e clara, seis temas, cores personalizadas e perfis independentes, sem erro de console e sem rolagem de página. A prévia ocupou o quadro 1024×600 e redesenhou CPU, GPU, RAM, memória, rede e temperaturas no tamanho exibido. Os testes de salvar/recarregar usaram um config de teste; o config real permaneceu intacto. Não foi medida a taxa de quadros no tablet físico; a recomendação continua sendo conferir o modo leve após o deploy.
 
 ## Rollback
 

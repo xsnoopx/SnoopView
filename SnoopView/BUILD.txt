@@ -34,7 +34,7 @@ http://127.0.0.1:8090/ + os IPs da rede local, o que funciona igual para o table
 O firewall do Windows precisa liberar TCP 8090 de entrada.
 
 O QUE E GERADO EM TEMPO DE EXECUCAO
-- www\config.json  (layout, paleta, cartoes e discos escolhidos no studio)
+- www\config.json  (layout, tema, indicadores, perfis, cartoes e discos escolhidos no studio)
 - history\YYYY-MM-DD.csv        amostras de 30 em 30 s (22 colunas)
 - history\alerts-YYYY-MM-DD.csv alertas disparados/resolvidos (18 colunas)
 - history\settings.txt          retencao=N (nunca fica dentro do config.json)
@@ -66,7 +66,27 @@ CENTRAL DE DIAGNOSTICO (ETAPA 07)
 - marcar analisado fica no localStorage sv.diag.v1, separado por periodo e por id
 - a central nao executa reparo, limpeza, overclock, troca de ventoinha ou encerramento
   de processo; a analise e apenas informativa e a lista de processos e somente leitura
-- AppStage em App.cs deve ser "07" para a versao aparecer no /api/system
+- AppStage em App.cs deve ser "08" para a versao aparecer no /api/system
+
+ESTUDIO VISUAL (ETAPA 08)
+- dez widgets: os seis cartoes originais + relogio, temperaturas, graficos e alertas;
+  os quatro novos comecam desligados e usam somente /api/live, o historico em memoria
+  e as ocorrencias locais da central de alertas
+- grade fixa 12 x 6; arraste, redimensionamento pelo canto, encaixe de 1 ou 2 celulas,
+  presets de 2/3 colunas, espacamento de 0..16 px, grade visivel, encaixar tudo,
+  ocultar/mostrar e setas do teclado para ajuste fino
+- seis temas (Neon, Ice Blue, Purple Night, Inferno, Stealth e Personalizado), modo
+  escuro/claro, papeis de parede, cores primaria/secundaria/grafico, brilho, transparencia,
+  desfoque e raio; neon/fogo/gelo/roxo antigos sao mapeados sem migracao
+- indicadores por widget; perfis independentes de layout (ate 12, Padrao nao pode ser
+  excluido) guardam cols/layout/cards/grid, enquanto tema e indicadores sao globais
+- previa clona o DOM e redesenha os canvas; restaurar padrao preserva tema e outros perfis
+- config.json e aditivo (theme, grid, ind, profiles); chaves antigas continuam validas,
+  nada e gravado sem o botao salvar e o arquivo de quem ja usa o app nao e migrado
+- nenhuma rota nova; /api/live e /api/history mantem o contrato; backend segue com o
+  limite de 64 KB no POST /api/config e nao executa reparo, otimizacao ou encerramento
+- CSS/JS sem flex gap novo, sem aspect-ratio/inset e sem biblioteca externa; a previa
+  e local e nao faz chamada de rede
 
 VERSAO PORTATIL
 A pasta SnoopView-Portatil\ (e o zip) e a mesma coisa com o arquivo portatil.flag

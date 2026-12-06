@@ -16,7 +16,7 @@ além das **temperaturas e potências** da CPU e da GPU e da **temperatura de ca
 | Porta | 8090 (TCP, liberada no firewall do Windows) |
 | Inicia com o Windows | sim (chave HKCU\...\Run\SnoopView) |
 | Pasta | `Tab3-SM-T211\SnoopView` (exe + `www\index.html`); a versão portátil é `SnoopView-Portatil\` |
-| Aparência | marca Snoop View, tema azul/ciano/laranja, 6 telas |
+| Aparência | marca Snoop View, seis temas e editor visual, 6 telas |
 | Temperaturas | **CPU, GPU e discos: o app lê sozinho** (CPU pelo driver PawnIO). Afterburner é opcional |
 
 ### Como usar no tablet
@@ -26,10 +26,11 @@ além das **temperaturas e potências** da CPU e da GPU e da **temperatura de ca
 4. Use as pílulas do topo: **painel**, **detalhes**, **sistema**, **studio**, **controles** e **diagnóstico**.
 
 ### O que tem em cada tela
-- **painel** — 6 cartões: processador (anel + 16 núcleos + GHz + **°C e watts**), memória
-  (com a faixa de temperatura CPU/GPU), placa de vídeo (uso 3D + app que mais usa + **°C**),
-  rede (↓/↑ + gráfico), armazenamento (anel + leitura/escrita) e os 5 processos que mais
-  consomem CPU.
+- **painel** — no padrão, 6 cartões: processador (anel + 16 núcleos + GHz + **°C e watts**),
+  memória (com a faixa de temperatura CPU/GPU), placa de vídeo (uso 3D + app que mais usa +
+  **°C**), rede (↓/↑ + gráfico), armazenamento (anel + leitura/escrita) e os 5 processos que
+  mais consomem CPU. No **studio** dá para ligar também **relógio**, **temperaturas**,
+  **gráficos** e **alertas**.
 - **armazenamento** tem dois modos, escolhidos no **studio**: um disco só (anel, em uso,
   livre, total, E/S e a temperatura dele) ou **todos** — uma linha por disco com letra,
   barra, % e °C. Pendrive e HD externo entram na lista sozinhos quando você conecta.
@@ -41,8 +42,9 @@ além das **temperaturas e potências** da CPU e da GPU e da **temperatura de ca
   período anterior e ocorrências de alertas. Ele é separado do histórico da sessão (memória).
 - **sistema** — nome da máquina, Windows, tempo ligado, modelo do processador e da GPU com
   **temperatura, hot spot e potência**, memória total/em uso, disco e IP/MAC.
-- **studio** — o editor do painel: escolhe quais cartões aparecem, 3 ou 2 colunas, a paleta
-  de cores, os extras (gráficos, temperaturas, relógio) e **quais discos aparecem**. Salva no PC.
+- **studio** — o editor visual: escolhe até 10 widgets, arrasta, redimensiona, ajusta
+  colunas, espaçamento e encaixe, esconde indicadores, troca o tema e cria perfis de layout.
+  Tem prévia em 1024×600 e salva no PC.
 - **controles** — o tablet como teclado do PC: 9 botões grandes (volume, mudo, mídia,
   bloquear, apagar a tela e captura). Cada toque age no PC na hora.
 - **diagnóstico** — a central de diagnóstico local. Ela cruza o histórico de 24 h, 7 ou 30
@@ -101,44 +103,62 @@ roda de qualquer pasta ou pendrive, não cria atalhos e não grava início autom
   **TCP 8090**.
 - Se aparecer “porta ocupada”, feche a outra cópia (menu → **Sair**).
 - Sem permissão de administrador ele também abre: atende no IP da rede e em 127.0.0.1.
-- Ele grava `www\config.json` (layout, paleta, discos escolhidos) e o histórico local em
+- Ele grava `www\config.json` (layout, tema, indicadores, perfis e discos escolhidos) e o histórico local em
   `history\` (amostras de 30 s, alertas e `settings.txt`), na pasta do app ou em
   `%LOCALAPPDATA%\SnoopView\history` se a pasta não for gravável. A retenção padrão é 7 dias.
 - Para a CPU aparecer em outro PC, use o menu **Instalar driver de sensores (PawnIO)** (o
   instalador vai na subpasta `extras`).
 
 ### Studio — montar o painel do seu jeito (arrastando)
-Toque na pílula **studio** no topo. O primeiro cartão é um **mini painel**: os 6 blocos
-aparecem na mesma posição em que vão ficar na tela grande e você monta o layout com o dedo
-(ou com o mouse, no PC). Tudo aparece na hora no **painel**; para gravar, toque em
+Toque na pílula **studio** no topo. À esquerda fica um **mini painel** com a mesma grade
+12 × 6 da tela grande; à direita ficam as abas **layout**, **aparência** e **perfis**. Você
+monta com o dedo (ou com o mouse, no PC) e vê o resultado na hora. Para gravar, toque em
 **salvar no PC**. A configuração fica em `SnoopView\www\config.json`, então o tablet (e
 qualquer navegador da casa) abre já do jeito que você deixou.
 
+O painel pode ter até **10 widgets**: processador, memória, placa de vídeo, rede,
+armazenamento, processos, relógio, temperaturas, gráficos e alertas. Os quatro últimos
+começam desligados; os seis primeiros são o painel de sempre.
+
 | Gesto | O que faz |
 |---|---|
-| **arrastar um bloco** | move o cartão pela grade (12 colunas × 6 linhas). Ao soltar em cima de outro bloco do mesmo tamanho, os dois **trocam de lugar**. |
-| **puxar o canto** (quadradinho colorido) | redimensiona o cartão — o tamanho mínimo é 2×2 e o máximo é a grade inteira. |
-| **setas do teclado** (no PC) | empurram o bloco selecionado de célula em célula, para ajuste fino. |
-| **chips coloridas** | ligam/desliga cada cartão: processador, memória, placa de vídeo, rede, armazenamento e processos. |
-| **cada bloco** | mostra o nome e o tamanho em células (ex.: `4×3`). Bloco apagado (tracejado) é cartão desligado. |
+| **tocar num chip de widget** | liga ou desliga o widget. O contador mostra quantos estão ativos (ex.: `6 de 10`). |
+| **arrastar um bloco** | move o widget pela grade. Ao soltar em cima de **um** bloco do mesmo tamanho, os dois trocam de lugar; se não couber, o bloco volta. |
+| **puxar o canto** (quadradinho colorido) | redimensiona o widget. O mínimo é 2×2 e o máximo é a borda da grade. |
+| **setas do teclado** (no PC) | movem o bloco selecionado de célula em célula, para ajuste fino. |
+| **tocar num bloco** | seleciona e abre as ferramentas: nome, tamanho, `−`/`+` de largura e altura, indicadores e **ocultar**. |
 
 O mini painel usa a mesma grade do painel de verdade: **12 colunas por 6 linhas**. Arraste
-para um lugar vazio e solte — se o lugar estiver ocupado, o bloco volta (a etiqueta avisa
-“lugar ocupado”). Cartão baixinho (2 linhas) entra no modo compacto, com anel menor, para o
-conteúdo não cortar.
+para um lugar vazio e solte — se o lugar estiver ocupado, o bloco volta e a etiqueta avisa.
+Cartão baixinho (2 linhas) entra no modo compacto, com anel menor, para o conteúdo não cortar.
 
-| Outros controles | O que faz |
+| Controles de layout | O que faz |
 |---|---|
-| **Colunas 3 / 2** | dois modelos prontos de layout (o 2 empilha em 2 colunas de cartões mais baixos). Mexer no modelo zera o que você arrastou. |
-| **Paleta** | neon (padrão), fogo, gelo ou roxo — troca as cores de anéis, barras e gráficos de uma vez. |
+| **Colunas 3 / 2** | dois modelos prontos de layout. O 2 empilha em duas colunas de cartões mais baixos; mexer no modelo reorganiza o que já estava montado. |
+| **Encaixe 1 / 2** | o passo do arraste e do redimensionamento: livre (1 célula) ou em pares (2 células). |
+| **Espaçamento** | de 0 a 16 px entre os cartões do painel. |
+| **Mostrar grade** | liga/desliga só as linhas de referência do editor; não aparecem no painel final. |
+| **Encaixar tudo** | procura posições livres para todos os widgets ligados, dos maiores para os menores. Se algum não couber, não mexe em nada e avisa. |
+| **Ocultar** | tira o widget selecionado do painel. Ele volta ao tocar no chip correspondente. |
+
+| Aparência e perfis | O que faz |
+|---|---|
+| **Tema** | Neon, Ice Blue, Purple Night, Inferno, Stealth ou Personalizado. O modo escuro/claro, o papel de parede, o brilho, a transparência, o desfoque e o raio também ficam nesta aba. |
+| **Cores** | no tema Personalizado, escolha primária, secundária e a cor dos gráficos. |
+| **Indicadores** | com um bloco selecionado, ligue/desligue anel, núcleos, temperatura, gráfico, taxas, E/S, rodapé, segundos, data ou lista de alertas. |
 | **Discos no painel** | uma pílula por disco (com a temperatura dele) e a pílula **todos**: `C:` mostra só o sistema, `D:`/`E:`/pendrive mostra o escolhido, **todos** mostra a lista com todos os discos e a % de cada um. |
-| **Extras do painel** | **gráficos e barras** (histórico), **temperaturas** (as faixas de °C) e **relógio do topo**. |
-| **salvar no PC** | grava a configuração (a etiqueta muda de “não salvo” para “salvo”). |
-| **padrão** | volta tudo ao original (6 cartões em 3×2, paleta neon). |
+| **Extras do painel** | **gráficos e barras** (histórico), **temperaturas** (as faixas de °C) e **relógio do topo** continuam valendo para o painel inteiro. |
+| **Perfis** | crie, duplique, renomeie e exclua perfis de **layout** (até 12). Cada um guarda cartões, posições, colunas, espaçamento e encaixe. O tema e os indicadores são globais. O perfil **Padrão** não pode ser excluído. |
+| **Prévia** | abre o painel em 1024×600, com os gráficos redesenhados, sem sair do editor. Fecha em **fechar**, no fundo ou com `Esc`. |
+| **salvar no PC** | grava a configuração (a etiqueta muda de “não salvo” para “salvo”). Nada é gravado sozinho. |
+| **padrão** | volta o layout de fábrica (3 colunas, seis cartões, espaçamento 9) e mantém tema, indicadores e os demais perfis. Pede confirmação. |
 
 Se apagar o `config.json`, o painel volta ao padrão. O estúdio não muda o que o app mede,
 só o que aparece na tela. A escolha dos discos também fica gravada ali (chave `diskSel`):
 `"*"` = todos, `"C:"`/`"D:"` = aquele disco, vazio = o disco do sistema.
+
+Depois de salvar, recarregue a página no tablet para ver o layout novo. O app em si não
+precisa ser reiniciado.
 
 ### Controles — o tablet vira um painel de botões
 Toque em **controles** e o tablet passa a agir no PC: cada botão manda um comando para o
