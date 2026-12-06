@@ -19,7 +19,7 @@ namespace SnoopMon
     static class Program
     {
         public const string AppVersion = "2.0.0";
-        public const string AppStage = "05";
+        public const string AppStage = "06";
         public static DateTime StartedAt = DateTime.Now;
 
         [STAThread]
@@ -1506,6 +1506,7 @@ namespace SnoopMon
         public Metrics Last = new Metrics();
         public long LastAt;
         public readonly HistoryStore History = new HistoryStore();
+        public readonly LocalHistory Local = new LocalHistory();
         public List<double> MemHist = new List<double>();
         public List<double> GpuHist = new List<double>();
         public List<double> NetHist = new List<double>();
@@ -1649,6 +1650,7 @@ namespace SnoopMon
             Last = m;
             LastAt = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
             History.Add(m, LastAt);
+            Local.Add(m, LastAt);
             if (samples++ > 0)
             {
                 Push(CpuHist, m.CpuTotal); Push(MemHist, m.MemPercent);
@@ -1916,6 +1918,47 @@ namespace SnoopMon
             Start();
         }
 
+        static void SendJson(HttpListenerContext ctx, string json) { SendJson(ctx, json, 200); }
+
+        static void SendJson(HttpListenerContext ctx, string json, int status)
+        {
+            ctx.Response.StatusCode = status;
+            byte[] data = Encoding.UTF8.GetBytes(json ?? "{}");
+            ctx.Response.ContentType = "application/json; charset=utf-8";
+            ctx.Response.Headers["Cache-Control"] = "no-store";
+            ctx.Response.OutputStream.Write(data, 0, data.Length);
+        }
+
+        static Dictionary<string, string> ParseForm(string body)
+        {
+            var d = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            if (string.IsNullOrEmpty(body)) return d;
+            foreach (string part in body.Split('&'))
+            {
+                if (part.Length == 0) continue;
+                int p = part.IndexOf('=');
+                string k = p >= 0 ? part.Substring(0, p) : part;
+                string v = p >= 0 ? part.Substring(p + 1) : "";
+                try
+                {
+                    k = Uri.UnescapeDataString(k.Replace("+", " "));
+                    v = Uri.UnescapeDataString(v.Replace("+", " "));
+                }
+                catch { }
+                d[k] = v;
+            }
+            return d;
+        }
+
+        static string ReadBody(HttpListenerContext ctx, int max)
+        {
+            using (var rd = new StreamReader(ctx.Request.InputStream, Encoding.UTF8))
+            {
+                string body = rd.ReadToEnd();
+                if (body.Length > max) body = body.Substring(0, max);
+                return body;
+            }
+        }
         void Loop(HttpListener l)
         {
             var root = Path.Combine(Path.GetDirectoryName(Application.ExecutablePath), "www");
@@ -1959,6 +2002,45 @@ namespace SnoopMon
                             ctx.Response.ContentType = "application/json; charset=utf-8";
                             ctx.Response.Headers["Cache-Control"] = "no-store";
                             ctx.Response.OutputStream.Write(data, 0, data.Length);
+                        }
+                        else if (path == "/api/local/status")
+                        {
+                            SendJson(ctx, sampler.Local.StatusJson());
+                        }
+                        else if (path == "/api/local/history")
+                        {
+                            int days = 7;
+                            int.TryParse(ctx.Request.QueryString["days"] ?? "", out days);
+                            long from = 0, to = 0;
+                            long.TryParse(ctx.Request.QueryString["from"] ?? "", out from);
+                            long.TryParse(ctx.Request.QueryString["to"] ?? "", out to);
+                            string cmp = (ctx.Request.QueryString["compare"] ?? "").ToLowerInvariant();
+                            bool compare = cmp == "1" || cmp == "true";
+                            SendJson(ctx, sampler.Local.QueryJson(from, to, days, compare));
+                        }
+                        else if (path == "/api/local/retention")
+                        {
+                            if (ctx.Request.HttpMethod == "POST")
+                            {
+                                string body = ReadBody(ctx, 4096);
+                                var form = ParseForm(body);
+                                int days;
+                                if (!form.ContainsKey("days") || !int.TryParse(form["days"], out days))
+                                    SendJson(ctx, sampler.Local.ErrorJson("retenção inválida"), 400);
+                                else
+                                    SendJson(ctx, sampler.Local.SetRetentionJson(days));
+                            }
+                            else SendJson(ctx, sampler.Local.StatusJson());
+                        }
+                        else if (path == "/api/local/alert")
+                        {
+                            if (ctx.Request.HttpMethod != "POST") SendJson(ctx, "{\"ok\":false}", 405);
+                            else
+                            {
+                                var form = ParseForm(ReadBody(ctx, 8192));
+                                bool ok = sampler.Local.RecordAlert(form);
+                                SendJson(ctx, ok ? "{\"ok\":true}" : "{\"ok\":false}", ok ? 200 : 400);
+                            }
                         }
                         else if (path == "/api/action")
                         {

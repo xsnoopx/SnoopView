@@ -35,6 +35,10 @@ além das **temperaturas e potências** da CPU e da GPU e da **temperatura de ca
   barra, % e °C. Pendrive e HD externo entram na lista sozinhos quando você conecta.
 - **detalhes** — os 16 núcleos em grade com barras individuais (a temperatura da CPU aparece
   no canto do cartão), top 8 processos com CPU e memória, e um cartão só de rede + disco.
+- **histórico local** — na barra da central técnica, dentro de detalhes, o botão “histórico
+  local” abre o histórico persistente gravado a cada 30 s. Consulte 24 h, 7, 30, 90 dias ou
+  um período personalizado, com médias, picos, temperaturas máximas, comparação com o
+  período anterior e ocorrências de alertas. Ele é separado do histórico da sessão (memória).
 - **sistema** — nome da máquina, Windows, tempo ligado, modelo do processador e da GPU com
   **temperatura, hot spot e potência**, memória total/em uso, disco e IP/MAC.
 - **studio** — o editor do painel: escolhe quais cartões aparecem, 3 ou 2 colunas, a paleta
@@ -91,7 +95,9 @@ roda de qualquer pasta ou pendrive, não cria atalhos e não grava início autom
   **TCP 8090**.
 - Se aparecer “porta ocupada”, feche a outra cópia (menu → **Sair**).
 - Sem permissão de administrador ele também abre: atende no IP da rede e em 127.0.0.1.
-- A única coisa que ele grava é `www\config.json` (layout, paleta, discos escolhidos).
+- Ele grava `www\config.json` (layout, paleta, discos escolhidos) e o histórico local em
+  `history\` (amostras de 30 s, alertas e `settings.txt`), na pasta do app ou em
+  `%LOCALAPPDATA%\SnoopView\history` se a pasta não for gravável. A retenção padrão é 7 dias.
 - Para a CPU aparecer em outro PC, use o menu **Instalar driver de sensores (PawnIO)** (o
   instalador vai na subpasta `extras`).
 

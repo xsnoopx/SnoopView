@@ -1,7 +1,7 @@
-# Snoop View 2.0 — Etapas 01, 02, 03, 04 e 05
+# Snoop View 2.0 — Etapas 01 a 06
 
 Redesenho completo da interface (glassmorphism premium / HUD) mantendo o contrato de dados e as cinco telas.
-A Etapa 01 foi 100% `www\index.html` (CSS + módulo `SV2`). A Etapa 02 estendeu o `App.cs` com sensores novos e ligou cada cartão a uma ficha de detalhes ao vivo. A Etapa 03 transformou a aba Detalhes em uma central técnica com histórico real, estatísticas por intervalo e seleção de séries. A Etapa 04 transformou a aba Sistema em uma central de inventário do computador e de processos, somente leitura. A Etapa 05 acrescentou uma central de alertas configurável, com limites por sensor, histerese, silenciamento e histórico local.
+A Etapa 01 foi 100% `www\index.html` (CSS + módulo `SV2`). A Etapa 02 estendeu o `App.cs` com sensores novos e ligou cada cartão a uma ficha de detalhes ao vivo. A Etapa 03 transformou a aba Detalhes em uma central técnica com histórico real, estatísticas por intervalo e seleção de séries. A Etapa 04 transformou a aba Sistema em uma central de inventário do computador e de processos, somente leitura. A Etapa 05 acrescentou uma central de alertas configurável, com limites por sensor, histerese, silenciamento e histórico local. A Etapa 06 acrescentou o histórico persistente em arquivos locais, com retenção configurável, comparação de períodos, picos, médias, temperaturas máximas e ocorrências de alertas.
 
 ## Identidade
 
@@ -37,6 +37,13 @@ Todos vivem no `<style id="glass2">`, organizados por componente, e são usados 
 | AlertActiveCard | `.acactive` | ocorrência ativa, valor, pico e silenciamento |
 | AlertRuleCard | `.acrule` | limite, severidade, histerese, espera e repetição |
 | AlertHistoryRow | `.achist` | registro de ocorrências resolvidas |
+| LocalHistoryPanel | `#localHistory`, `.lhbox`, `.lhic` | histórico persistente, aberto pela central técnica |
+| LocalSummaryCard | `.lhcard`, `.lhkv`, `.lhcmp` | médias, picos e comparação com o período anterior |
+| LocalMaxTemperature | `.lhmax`, `.lhmx` | máximas de CPU, GPU, hotspot, VRAM e discos |
+| LocalPeriodPicker | `#lhPeriods`, `#lhCustom`, `#lhFrom`, `#lhTo` | 24 h, 7, 30, 90 dias e intervalo personalizado |
+| LocalRetentionControl | `#lhRetention`, `#lhRetCustom` | retenção de 1 a 365 dias, aplicada no servidor |
+| LocalHistoryChart | `#lhChart`, `.lhstats`, `.lhtable` | série atual sólida, período anterior tracejado e picos reais na tabela |
+| LocalAlertHistory | `.lhalert`, `.lhast` | ocorrências persistidas, ativas ou resolvidas |
 | HardwareHeader | `header` (marca, host, uptime, status, relógio) | topo |
 | MetricDisplay | `.rate`, `.big`, `.kv` | rede, máquina, processos |
 | NavigationBar | `#views` (pílula com indicador ativo) | topo |
@@ -59,7 +66,7 @@ Todos vivem no `<style id="glass2">`, organizados por componente, e são usados 
 
 ## Comportamento
 
-- **Alertas**: a Etapa 05 substituiu os limites fixos por uma central configurável. Cada regra tem limite, severidade, histerese, espera e intervalo de repetição; o cabeçalho mostra a contagem ativa e o histórico fica no navegador. Avisos visuais usam no máximo 2 cartões por 7 s. Nenhum alerta altera hardware.
+- **Alertas**: a Etapa 05 substituiu os limites fixos por uma central configurável. Cada regra tem limite, severidade, histerese, espera e intervalo de repetição; o cabeçalho mostra a contagem ativa. A configuração e as 120 ocorrências recentes continuam no navegador; a Etapa 06 espelha disparos e resoluções em arquivos locais persistentes. Avisos visuais usam no máximo 2 cartões por 7 s. Nenhum alerta altera hardware.
 - **Modo descanso**: botão de lua no cabeçalho (ou 15 min sem toque no painel) troca a tela por relógio grande + CPU/GPU/RAM. Qualquer toque volta. O painel só entra sozinho quando o painel está visível.
 - **Tela cheia**: botão no cabeçalho ou tecla `F`; `Esc` sai. O ícone muda de estado.
 - **Modo leve**: se o navegador ficar abaixo de 28 fps por 4 janelas (depois dos primeiros 9 s), `body.lite` remove o desfoque e sobe a opacidade — garante fluidez em GPUs fracas sem perder o layout.
@@ -192,21 +199,69 @@ Todas as regras nascem ligadas, com severidade **atenção**, exceto a saúde SM
 - **Silenciar tudo**: desliga os avisos visuais de todas as regras; as ocorrências continuam sendo registradas e contabilizadas no cabeçalho. O botão muda para **silenciado**.
 - **Silenciar regra**: desliga apenas os avisos daquela regra; a ocorrência ativa continua visível e o estado “silenciado” aparece no cartão. Reativar o som não abre uma ocorrência nova.
 - **Repetição**: o aviso de uma ocorrência ativa volta a aparecer a cada intervalo configurado (30 s a 1 h), desde que não esteja silenciada. O intervalo não é um novo alerta e não altera o histórico.
-- **Histórico local**: a aba Histórico mostra as ocorrências mais recentes, com data/hora, nome, valor, limite, duração, detalhe e estado. O rodapé informa que o registro é local e se as notificações estão ativas.
+- **Histórico local**: a aba Histórico mostra as ocorrências mais recentes, com data/hora, nome, valor, limite, duração, detalhe e estado. O rodapé informa que o registro é local e se as notificações estão ativas. A partir da Etapa 06, disparos e resoluções também são enviados ao backend e ficam no histórico persistente.
 
 ### Persistência e limites
 
-- Configuração e histórico ficam em `localStorage`, chave `sv.alerts.v1`, por navegador/perfil. Sobrevivem a recarregar a página, mas não a limpar os dados do site, trocar de navegador ou usar outro tablet.
-- Não há servidor de alertas, push, som ou notificação fora da página. O painel precisa estar aberto para avaliar as regras e mostrar o indicador.
-- O backend não mudou: `/api/live` continua com o mesmo contrato e não há rota de alertas. A central lê os dados existentes e mantém o histórico no navegador.
+- Configuração, regras ativas e as 120 ocorrências recentes ainda ficam em `localStorage`, chave `sv.alerts.v1`, por navegador/perfil. Sobrevivem a recarregar a página, mas não a limpar os dados do site, trocar de navegador ou usar outro tablet.
+- A Etapa 06 acrescentou o espelho persistente: cada disparo e cada resolução é enviado por `POST /api/local/alert` e o mesmo evento é unificado pelo `id` no servidor. O painel continua precisando estar aberto para avaliar as regras; não há push, som ou serviço externo.
+- `/api/live` e `/api/history` continuam com o mesmo contrato. As rotas novas são aditivas e somente leitura, exceto a gravação do próprio histórico e da retenção.
 - O teste não alterou `www\config.json`; a configuração do painel e o layout continuam sob responsabilidade do Estúdio.
+
+## Etapa 06 — histórico local persistente
+
+A Etapa 06 separa duas coisas que antes pareciam uma só:
+
+| camada | onde fica | duração | para que serve |
+|---|---|---|---|
+| central técnica | memória do app | 1 amostra/s até 24 h, zera ao fechar | sessão atual, gráficos de 1 min a 24 h |
+| histórico local | arquivos em `history\` | 1 a 365 dias, conforme retenção | consultar períodos, comparar, achar picos, médias, temperaturas máximas e alertas |
+
+O botão **histórico local** na barra da central técnica (aba Detalhes) abre o painel. O painel não substitui a central técnica; ele lê os arquivos gravados pelo backend e identifica claramente que aqueles valores são históricos, não a leitura ao vivo.
+
+### Armazenamento
+
+- **Amostragem**: uma linha a cada 30 s, em arquivos diários `history\YYYY-MM-DD.csv`. O caminho preferido é a pasta do executável; se ela não for gravável, o app usa `%LOCALAPPDATA%\SnoopView\history`.
+- **Métricas por linha (22 colunas)**: `t,cpu,cpuClock,cpuTemp,cpuPower,gpu,gpuTemp,gpuHot,gpuMemTemp,gpuVram,ramPct,ramUsed,ramCache,ramCommit,netDown,netUp,netPing,netLoss,diskFill,diskTemp,diskRead,diskWrite`.
+- **Alertas**: `history\alerts-YYYY-MM-DD.csv`, 18 colunas, com id, início, fim, atualização, regra, nome, categoria, sensor, severidade, limite, valor, pico, unidade, estado, detalhe, observação, repetição e silenciamento. Ao consultar, o backend unifica o mesmo `id` e mantém a atualização mais recente.
+- **Preferências**: `history\settings.txt`, apenas `retention=N`. Nunca são gravadas dentro de `www\config.json`.
+- **Retenção**: 1, 7, 30, 90 dias ou um valor personalizado de 1 a 365 dias; o padrão é 7. A limpeza remove arquivos inteiros antigos e recorta o arquivo do dia-limite pelo timestamp; ela nunca apaga `config.json`, `settings.txt`, perfis ou qualquer outro dado do app.
+- **Limite de espaço**: teto de segurança de 256 MB. Se o conjunto passar disso, os arquivos de histórico mais antigos são removidos primeiro. O limite não é uma cota de instalação e não toca nas configurações.
+- **Sem histórico ilimitado em RAM**: a consulta percorre os CSVs em streaming e mantém apenas os agregados de no máximo 360 intervalos por série (21 séries), não as amostras completas. A lista de alertas devolvida é limitada a 300 registros; o total é contado separadamente.
+
+### O que o painel mostra
+
+- **Resumo**: seis cartões — processador, placa de vídeo, memória, rede, discos e temperaturas — com média, pico, horário do pico e comparação com o período anterior equivalente. Abaixo, o bloco **temperaturas máximas** mostra CPU, GPU, hotspot, VRAM e discos, sempre como “acima do limite configurado” quando aplicável, sem afirmar que a temperatura é perigosa.
+- **Séries**: categorias CPU, GPU, RAM, Rede, Discos e Temperaturas; gráfico da série atual em linha sólida e do período anterior em tracejado, com mínimo, média, máximo, pico e amostras. A tabela lista os indicadores da categoria; tocar em uma linha troca o gráfico. O gráfico usa a média de cada intervalo e a tabela preserva os picos reais.
+- **Alertas**: ocorrências persistidas no período, ativas ou resolvidas, com data/hora, valor, limite, duração e detalhe. O botão **sincronizar central** reenvia as 120 ocorrências que já estavam no navegador antes da Etapa 06; o mesmo evento não é duplicado no servidor.
+- **Períodos**: 24 h, 7, 30 e 90 dias, além de um intervalo personalizado por data. Botões acima da retenção ficam desabilitados. A comparação com o período anterior é limitada pela retenção: com retenção de 7 dias, uma janela de 7 dias não tem período anterior disponível; a interface mostra “sem anterior” em vez de inventar dados.
+- **Retenção**: o seletor aplica no servidor e recarrega o resumo. A mudança vale para os próximos samples e para a limpeza imediata; não altera o `config.json` nem o layout.
+
+### API aditiva
+
+Todas as respostas usam JSON, `Cache-Control: no-store` e o mesmo servidor local já existente.
+
+| rota | método | função |
+|---|---|---|
+| `/api/local/status` | GET | retenção, bytes, arquivos, amostras, alertas, primeira/última amostra |
+| `/api/local/history` | GET | `days`, `from`, `to`, `compare`; devolve agregados, pontos, alertas e metadados |
+| `/api/local/retention` | POST | formulário `days=1..365`; aplica e devolve o status |
+| `/api/local/alert` | POST | formulário do evento de alerta; grava ou atualiza pelo id |
+
+### Limites e transparência
+
+- O histórico é **local ao computador**: não sobe para nuvem, não usa conta e não faz chamada externa.
+- O painel precisa estar aberto para a central de alertas avaliar as regras; o histórico só pode registrar o que a página viu. Se o app ou o tablet estiverem fechados, não há evento para gravar.
+- A granularidade é de 30 s; picos entre duas amostras podem não aparecer.
+- A faixa segura de temperatura varia por modelo. Os limites são pontos de atenção definidos pelo usuário; a interface não declara dano, falha ou temperatura “perigosa”.
+- Nenhum alerta ou histórico altera clocks, tensões, potência, ventoinhas ou processos.
 
 ## Compatibilidade
 
 - Alvo real: Chrome 81 no Android 4.4.2 (SM-T211). Sem `flex gap`, `inset`, `aspect-ratio`; desfoque limitado a 6 px (mesmo custo da v1); nenhuma fonte ou imagem externa.
-- Backend em .NET Framework 4.8.1; o JSON de `/api/live` só ganhou o campo aditivo `ts`, nenhum nome antigo foi removido. `/api/history` é uma rota nova, somente leitura, com séries filtradas por `series`; `/api/system` e `/api/processes` também são novas e somente leitura.
-- A central técnica usa apenas CSS/JS já suportados pelo Chrome 81 (grid/flex sem `gap`, canvas 2D, `fetch`), sem biblioteca de gráficos. A aba Sistema usa o mesmo conjunto: grid sem `gap` em flex, `fetch`, `Intl.NumberFormat`, sem biblioteca ou fonte externa. A central de alertas usa o mesmo CSS/JS, `localStorage` e o polling de processos já existente; não adiciona dependência.
-- `config.json` não é tocado: colunas, paleta, `proc` desligado e o layout largo atual continuam valendo. O painel lê `diskSel` antigo sem migração.
+- Backend em .NET Framework 4.8.1; o JSON de `/api/live` só ganhou o campo aditivo `ts`, nenhum nome antigo foi removido. `/api/history` é uma rota nova, somente leitura, com séries filtradas por `series`; `/api/system` e `/api/processes` também são novas e somente leitura. A Etapa 06 acrescenta `/api/local/status`, `/api/local/history`, `/api/local/retention` e `/api/local/alert`, todas locais e aditivas.
+- A central técnica usa apenas CSS/JS já suportados pelo Chrome 81 (grid/flex sem `gap`, canvas 2D, `fetch`), sem biblioteca de gráficos. A aba Sistema usa o mesmo conjunto: grid sem `gap` em flex, `fetch`, `Intl.NumberFormat`, sem biblioteca ou fonte externa. O histórico local usa o mesmo CSS/JS, XHR/fetch e canvas 2D; não adiciona dependência, fonte ou chamada externa.
+- `config.json` não é tocado: colunas, paleta, `proc` desligado e o layout largo atual continuam valendo. O painel lê `diskSel` antigo sem migração. A retenção fica em `history\settings.txt`, não no `config.json`.
 
 ## Desempenho
 
@@ -216,6 +271,7 @@ Todas as regras nascem ligadas, com severidade **atenção**, exceto a saúde SM
 - Amostra do backend estável em ~39 ms (máx. 51 ms em 10 leituras), com WMI/SMART em cache e ping em thread própria. Nesta máquina, `/api/system` respondeu em ~0,5 s na primeira leitura (WMI) e `/api/processes` devolveu ~23 KB para 220 processos. O app ficou em ~73 MB de working set e ~3,6 % de um núcleo durante 10 s de medição; a tela reconsulta `/api/system` a cada 20 s e os processos a cada 2 s, enquanto o backend amostra processos a cada 1 s.
 - O desfoque é o custo dominante; por isso o raio ficou em 6 px e existe o modo leve automático. A central de alertas usa painel opaco (sem blur) e rolagem interna para não competir com o restante da interface. Medir no tablet após o deploy: se o modo leve entrar, o layout continua legível (sem blur).
 - A central de alertas foi validada em 1024×600 e 1024×505: 12 regras, três abas, rolagem, filtros por categoria, silenciamento global e por regra, disparo e resolução de temperatura, histerese, repetição e restauração dos padrões, sem erro de console. O painel principal e as cinco abas continuam funcionando com a central fechada; a página não apresentou overflow.
+- O histórico local foi validado em 1024×600 e 1024×505: resumo, séries, alertas, período personalizado, comparação, retenção, rolagem e rodapé, sem erro de console e sem overflow de página. A persistência foi confirmada reiniciando o app (as amostras continuaram). A limpeza de retenção de 1 dia recortou uma amostra de 25 h e preservou a de 23 h; a configuração `config.json` permaneceu byte a byte igual. Os testes de consulta confirmaram médias, mínimos, máximos, picos e a série anterior. O teto de 256 MB é uma proteção de código; não foi preciso encher o disco para exercitá-lo.
 
 ## Rollback
 

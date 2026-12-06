@@ -9,7 +9,7 @@ Requisito: .NET Framework 4.8 instalado (Windows 10/11 ja tem).
    & "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe ^
      /out:SnoopView.new.exe /win32icon:icon.ico ^
      /r:System.Drawing.dll /r:System.Windows.Forms.dll /r:System.Management.dll /r:System.Core.dll ^
-     App.cs
+     App.cs LocalHistory.cs
 
 3. Substitua o executavel:
 
@@ -35,15 +35,28 @@ O firewall do Windows precisa liberar TCP 8090 de entrada.
 
 O QUE E GERADO EM TEMPO DE EXECUCAO
 - www\config.json  (layout, paleta, cartoes e discos escolhidos no studio)
-- %TEMP%\... nada; o app nao grava em outras pastas
-- o historico da central tecnica fica em memoria (1 amostra/s, ate 24 h) e zera ao fechar;
-  nao e gravado no disco
+- history\YYYY-MM-DD.csv        amostras de 30 em 30 s (22 colunas)
+- history\alerts-YYYY-MM-DD.csv alertas disparados/resolvidos (18 colunas)
+- history\settings.txt          retencao=N (nunca fica dentro do config.json)
+- se a pasta do exe nao for gravavel, o historico vai para %LOCALAPPDATA%\SnoopView\history
+- o historico da central tecnica continua em memoria (1 amostra/s, ate 24 h) e zera ao
+  fechar; o historico local e separado, persistente e gravado a cada 30 s
+- a retencao (1, 7, 30, 90 dias ou 1..365) limpa somente arquivos de historico antigos;
+  configuracoes, perfis e www\config.json nunca sao apagados
+- teto de seguranca de 256 MB para os arquivos de historico; ao passar, remove os mais antigos
 - /api/system e /api/processes sao somente leitura; nenhum processo e encerrado pelo app
 - o uptime usa GetTickCount64 e avanca; os processos sao lidos a cada amostra de 1 s
-- a central de alertas (Etapa 05) e so frontend: configuracoes e historico ficam no
-  localStorage do navegador (chave sv.alerts.v1); nao ha rota nova nem gravacao no servidor
+- a central de alertas (Etapa 05) mantem regras e as 120 ocorrencias recentes no
+  localStorage (chave sv.alerts.v1) e espelha disparos/resolucoes em /api/local/alert
 - as regras de processo consultam /api/processes a cada 2,5 s enquanto estiverem ligadas;
   nenhum alerta altera clocks, tensoes, potencia ou ventoinhas
+
+HISTORICO LOCAL (ETAPA 06)
+- rotas locais: /api/local/status, /api/local/history, /api/local/retention, /api/local/alert
+- /api/live e /api/history nao mudaram de contrato
+- a consulta le os CSVs em streaming e devolve no maximo 360 intervalos por serie;
+  nao carrega o historico inteiro na memoria
+- www\config.json nao e migrado nem alterado pela retencao
 
 VERSAO PORTATIL
 A pasta SnoopView-Portatil\ (e o zip) e a mesma coisa com o arquivo portatil.flag

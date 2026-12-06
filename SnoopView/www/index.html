@@ -1013,6 +1013,128 @@
   .acfoot span + span { margin-left:auto; padding-left:10px; color:#5d7396; }
   body.lite #alertCenter { -webkit-backdrop-filter:none; backdrop-filter:none; background:rgba(2,5,12,.9); }
   body.lite .acbox { background:#07111f; }
+
+  /* ---------------- ETAPA 06 — histórico local persistente ---------------- */
+  .tecLocal { -webkit-appearance:none; appearance:none; display:flex; align-items:center; margin-left:7px;
+    border:1px solid rgba(46,230,197,.28); background:linear-gradient(120deg, rgba(46,230,197,.13), rgba(34,211,238,.08));
+    color:#b9f8ec; font:700 8px/1 'Segoe UI',Roboto,sans-serif; letter-spacing:.4px; padding:8px 9px; border-radius:8px; cursor:pointer; white-space:nowrap; }
+  .tecLocal svg { width:12px; height:12px; margin-right:5px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .tecLocal:active { background:rgba(46,230,197,.22); }
+  #localHistory { position:absolute; top:46px; left:13px; right:13px; bottom:11px; z-index:68; padding:8px; display:none;
+    border-radius:18px; background:rgba(2,8,14,.94); border:1px solid rgba(46,230,197,.19); box-shadow:0 26px 80px rgba(0,0,0,.62); }
+  #localHistory.on { display:block; }
+  .lhbox { border-color:rgba(46,230,197,.2); background:linear-gradient(155deg, rgba(9,28,38,.96), rgba(4,13,22,.98)); }
+  .lhic { color:#77f0d8; background:rgba(46,230,197,.09); border-color:rgba(46,230,197,.24); }
+  .lhtabs { padding-top:5px; }
+  .lhtabs button.on { color:#a9ffed; border-bottom-color:#2ee6c5; }
+  .lhcontrols { flex:0 0 auto; display:flex; align-items:center; min-height:37px; padding:4px 10px;
+    border-bottom:1px solid rgba(150,190,255,.08); background:rgba(5,16,26,.55); }
+  .lhperiods { display:flex; align-items:center; padding:2px; border-radius:8px; background:rgba(140,180,255,.045); border:1px solid rgba(140,180,255,.08); }
+  .lhperiods button { -webkit-appearance:none; appearance:none; border:0; background:transparent; color:#8fa5c6;
+    font:700 7.5px/1 'Segoe UI',Roboto,sans-serif; letter-spacing:.25px; padding:7px 7px; border-radius:6px; cursor:pointer; white-space:nowrap; }
+  .lhperiods button + button { margin-left:1px; }
+  .lhperiods button.on { color:#03151d; background:linear-gradient(120deg,#2ee6c5,#22d3ee); }
+  .lhperiods button.off { opacity:.3; cursor:default; }
+  .lhcheck { display:flex; align-items:center; margin-left:9px; color:#9db4d2; font-size:7.5px; white-space:nowrap; cursor:pointer; }
+  .lhcheck input { width:12px; height:12px; margin:0 4px 0 0; accent-color:#2ee6c5; }
+  .lhret { display:flex; align-items:center; margin-left:auto; color:#7f97b9; font-size:7.3px; white-space:nowrap; }
+  .lhret > span { margin-right:5px; text-transform:uppercase; letter-spacing:.4px; }
+  .lhret select, .lhret input { height:23px; border:1px solid rgba(138,182,255,.16); border-radius:5px; background:rgba(4,12,22,.72);
+    color:#d3e9f2; font:600 7.5px/1 'Segoe UI',Roboto,sans-serif; padding:0 4px; outline:none; }
+  .lhret select { width:92px; }
+  .lhret input { display:none; width:43px; margin-left:4px; text-align:center; -moz-appearance:textfield; }
+  .lhret input::-webkit-outer-spin-button, .lhret input::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
+  .lhret.custom input { display:block; }
+  .lhret button { -webkit-appearance:none; appearance:none; height:23px; margin-left:4px; border:1px solid rgba(46,230,197,.24);
+    background:rgba(46,230,197,.08); color:#aef9e9; font:700 7.2px/1 'Segoe UI',Roboto,sans-serif; padding:0 7px; border-radius:5px; cursor:pointer; }
+  .lhret button:active { background:rgba(46,230,197,.18); }
+  .lhcustom { display:none; flex:0 0 auto; align-items:center; padding:5px 10px; border-bottom:1px solid rgba(150,190,255,.08); background:rgba(2,10,18,.62); }
+  .lhcustom.on { display:flex; }
+  .lhcustom span { color:#7f97b9; font-size:7.5px; margin:0 5px 0 0; }
+  .lhcustom input { height:23px; border:1px solid rgba(138,182,255,.16); border-radius:5px; background:rgba(4,12,22,.72); color:#d3e9f2;
+    font:600 7.5px/1 'Segoe UI',Roboto,sans-serif; padding:0 4px; outline:none; }
+  .lhcustom input + span { margin-left:7px; }
+  .lhcustom button { -webkit-appearance:none; appearance:none; height:23px; margin-left:8px; border:1px solid rgba(34,211,238,.24);
+    background:rgba(34,211,238,.09); color:#a9f2ff; font:700 7.4px/1 'Segoe UI',Roboto,sans-serif; padding:0 8px; border-radius:5px; cursor:pointer; }
+  .lhintro { padding:0 1px 6px; color:#8199ba; font-size:8px; line-height:1.4; }
+  .lhintro b { color:#c6e9ee; font-weight:600; }
+  .lhgrid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; }
+  .lhcard { min-width:0; min-height:92px; border:1px solid rgba(150,190,255,.1); border-radius:10px; padding:7px 8px 6px;
+    background:linear-gradient(155deg, rgba(24,48,58,.52), rgba(7,20,30,.44)); }
+  .lhcard h3 { display:flex; align-items:center; margin:0 0 3px; color:#dfeffa; font-size:9.5px; font-weight:700; letter-spacing:.55px; text-transform:uppercase; }
+  .lhcard h3 em { margin-left:auto; font-style:normal; color:#7590ae; font-size:6.8px; font-weight:600; letter-spacing:.2px; text-transform:none; }
+  .lhmain { display:flex; align-items:baseline; min-width:0; margin-top:1px; }
+  .lhmain b { color:#dffdf7; font-size:20px; line-height:1; font-weight:600; font-variant-numeric:tabular-nums; letter-spacing:-.3px; }
+  .lhmain i { margin-left:3px; color:#8da7c2; font-style:normal; font-size:7.3px; }
+  .lhmain span { margin-left:auto; color:#86a3be; font-size:7.2px; text-align:right; }
+  .lhkv { display:flex; align-items:baseline; margin-top:3px; color:#8fa8c4; font-size:7.2px; }
+  .lhkv span { min-width:44px; }
+  .lhkv b { color:#c9e7eb; font-size:8px; font-weight:600; font-variant-numeric:tabular-nums; }
+  .lhkv em { margin-left:auto; color:#6f88a8; font-style:normal; font-size:6.8px; white-space:nowrap; }
+  .lhcmp { display:flex; align-items:baseline; margin-top:4px; padding-top:3px; border-top:1px solid rgba(150,190,255,.065); color:#718aa9; font-size:6.9px; }
+  .lhcmp b { color:#8fb6c5; font-weight:600; }
+  .lhcmp i { margin-left:auto; font-style:normal; color:#8d9fba; font-size:6.8px; }
+  .lhcmp i.up { color:#ffd18a; } .lhcmp i.down { color:#83d9bd; }
+  .lhmax { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:6px; margin-top:7px; }
+  .lhmax .lhmx { min-width:0; border:1px solid rgba(255,159,107,.16); border-radius:8px; padding:6px 7px; background:rgba(255,159,107,.035); }
+  .lhmax span { display:block; color:#9a8da2; font-size:6.8px; letter-spacing:.3px; text-transform:uppercase; }
+  .lhmax b { display:block; margin-top:2px; color:#ffd0b0; font-size:14px; line-height:1; font-weight:600; font-variant-numeric:tabular-nums; }
+  .lhmax em { display:block; margin-top:2px; color:#7c829d; font-style:normal; font-size:6.7px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .lhsec { display:flex; align-items:baseline; margin:8px 0 4px; color:#91a9c6; font-size:8px; }
+  .lhsec b { color:#b9dce7; font-size:8px; letter-spacing:.6px; text-transform:uppercase; }
+  .lhsec span { margin-left:auto; color:#7089a9; font-size:7px; }
+  .lhseriesbar { display:flex; align-items:center; min-width:0; margin-bottom:6px; }
+  .lhcats { display:flex; align-items:center; padding:2px; border-radius:8px; background:rgba(140,180,255,.045); border:1px solid rgba(140,180,255,.08); }
+  .lhcats button { -webkit-appearance:none; appearance:none; border:0; background:transparent; color:#8fa5c6; font:700 7.5px/1 'Segoe UI',Roboto,sans-serif; padding:7px 8px; border-radius:6px; cursor:pointer; }
+  .lhcats button + button { margin-left:1px; }
+  .lhcats button.on { color:#03151d; background:linear-gradient(120deg,#2ee6c5,#22d3ee); }
+  .lhmetrics { display:flex; align-items:center; flex-wrap:wrap; margin-left:6px; min-width:0; }
+  .lhmetrics button { -webkit-appearance:none; appearance:none; border:1px solid rgba(138,182,255,.11); background:rgba(140,180,255,.035);
+    color:#8da6c4; font:600 7px/1 'Segoe UI',Roboto,sans-serif; padding:6px 6px; border-radius:5px; margin:1px 3px 1px 0; cursor:pointer; white-space:nowrap; }
+  .lhmetrics button.on { border-color:rgba(46,230,197,.35); background:rgba(46,230,197,.11); color:#b8fbef; }
+  .lhchartwrap { position:relative; height:145px; border:1px solid rgba(150,190,255,.09); border-radius:9px; padding:5px; background:rgba(3,12,20,.5); }
+  #lhChart { display:block; width:100%; height:100%; }
+  .lhlegend { position:absolute; right:9px; top:7px; display:flex; align-items:center; color:#7d94b2; font-size:6.8px; pointer-events:none; }
+  .lhlegend i { width:12px; height:2px; margin:0 3px 0 7px; background:#2ee6c5; border-radius:2px; }
+  .lhlegend i.prev { height:0; border-top:1px dashed #8d9bb5; background:transparent; }
+  .lhstats { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:5px; margin-top:5px; }
+  .lhstat { border:1px solid rgba(150,190,255,.075); border-radius:7px; padding:4px 6px; background:rgba(140,180,255,.025); min-width:0; }
+  .lhstat span { display:block; color:#7f97b9; font-size:6.6px; letter-spacing:.3px; text-transform:uppercase; }
+  .lhstat b { display:block; margin-top:1px; color:#d3edf2; font-size:11px; font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .lhstat em { display:block; margin-top:1px; color:#7690ae; font-style:normal; font-size:6.6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .lhtable { margin-top:6px; border:1px solid rgba(150,190,255,.07); border-radius:7px; overflow:hidden; }
+  .lhtrow { display:grid; grid-template-columns:minmax(0,1.4fr) repeat(3,minmax(0,.65fr)) minmax(0,.8fr); align-items:center; min-height:23px; padding:0 6px;
+    border-top:1px solid rgba(150,190,255,.055); color:#8ea6c4; font-size:7.2px; cursor:pointer; }
+  .lhtrow:first-child { border-top:0; }
+  .lhtrow.head { min-height:20px; color:#6f87a7; font-size:6.6px; text-transform:uppercase; letter-spacing:.3px; cursor:default; background:rgba(140,180,255,.03); }
+  .lhtrow.on { background:rgba(46,230,197,.07); color:#c6f4ee; }
+  .lhtrow b { color:#d2e9ee; font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .lhtrow span { min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .lhnote { margin-top:6px; color:#6c84a4; font-size:7px; line-height:1.45; }
+  .lhnote b { color:#93b2c6; font-weight:600; }
+  .lhsummaryalert { display:flex; align-items:center; min-height:33px; padding:5px 7px; margin-top:4px; border-radius:7px;
+    border:1px solid rgba(251,191,36,.12); background:rgba(251,191,36,.035); }
+  .lhsummaryalert .sev { flex:0 0 auto; padding:2px 4px; border-radius:3px; background:rgba(251,191,36,.11); color:#ffd18a; font-size:6.6px; text-transform:uppercase; }
+  .lhsummaryalert .sev.crit { background:rgba(255,107,107,.12); color:#ffaaaa; }
+  .lhsummaryalert b { margin-left:5px; min-width:0; color:#dbe9f5; font-size:8px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .lhsummaryalert span { margin-left:auto; padding-left:6px; color:#7d94b2; font-size:6.8px; white-space:nowrap; }
+  .lhsummaryalert.empty { color:#7e94b2; font-size:7.5px; justify-content:center; border-color:rgba(150,190,255,.07); background:rgba(140,180,255,.025); }
+  .lhalert { display:grid; grid-template-columns:86px minmax(0,1fr) auto; align-items:center; min-height:44px; padding:6px 8px; margin-bottom:4px;
+    border-radius:7px; border:1px solid rgba(150,190,255,.075); background:rgba(140,180,255,.025); }
+  .lhalert:nth-child(odd) { background:rgba(140,180,255,.04); }
+  .lhalert .lhad { color:#8da5c7; font-size:7.2px; line-height:1.3; font-variant-numeric:tabular-nums; }
+  .lhalert .lham { min-width:0; }
+  .lhalert .lham b { display:block; color:#d8e7f8; font-size:8.4px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .lhalert .lham span { display:block; margin-top:2px; color:#87a0c2; font-size:7px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .lhalert .lhast { margin-left:7px; padding:3px 5px; border-radius:4px; background:rgba(46,230,168,.08); color:#83d9bd; font-size:6.6px; letter-spacing:.35px; text-transform:uppercase; white-space:nowrap; }
+  .lhalert .lhast.crit { background:rgba(255,107,107,.1); color:#ffaaaa; }
+  .lhalert .lhast.active { background:rgba(251,191,36,.1); color:#ffd18a; }
+  .lhempty { display:grid; place-items:center; min-height:150px; padding:18px; text-align:center; color:#7d91b4; font-size:8.5px; line-height:1.5; }
+  .lhempty b { display:block; color:#bfe9f7; font-size:12px; margin-bottom:5px; }
+  .lhloading { opacity:.55; }
+  body.lhmode #alerts { display:none; }
+  body.lite #localHistory { -webkit-backdrop-filter:none; backdrop-filter:none; background:rgba(2,7,12,.94); }
+  body.lite .lhbox { background:#06131c; }
 </style>
 </head>
 <body>
@@ -1065,6 +1187,38 @@
     </div>
   </div>
 
+
+  <div id="localHistory" aria-hidden="true">
+    <div class="acbox lhbox" role="dialog" aria-modal="true" aria-label="histórico local persistente">
+      <div class="achead">
+        <div class="actitle">
+          <span class="acicon lhic"><svg viewBox="0 0 24 24"><path d="M4 6.5c0-1.4 3.6-2.5 8-2.5s8 1.1 8 2.5v11c0 1.4-3.6 2.5-8 2.5s-8-1.1-8-2.5z"/><path d="M4 6.5v5.5c0 1.4 3.6 2.5 8 2.5s8-1.1 8-2.5V6.5"/><path d="M4 12v5.5c0 1.4 3.6 2.5 8 2.5s8-1.1 8-2.5V12"/></svg></span>
+          <div><b>Histórico local</b><span id="lhSub">gravado neste PC · separado dos valores ao vivo</span></div>
+        </div>
+        <div class="acheadr">
+          <button class="acmute" id="lhRefresh" type="button">atualizar</button>
+          <button class="acclose" id="lhClose" type="button" aria-label="fechar histórico local">×</button>
+        </div>
+      </div>
+      <div class="actabs lhtabs">
+        <button type="button" data-ltab="summary" class="on">resumo</button>
+        <button type="button" data-ltab="series">séries</button>
+        <button type="button" data-ltab="alerts">alertas <b id="lhAlertTab">0</b></button>
+      </div>
+      <div class="lhcontrols">
+        <div class="lhperiods" id="lhPeriods"></div>
+        <label class="lhcheck"><input type="checkbox" id="lhCompare" checked><span>comparar período anterior</span></label>
+        <div class="lhret" id="lhRetBox"><span>retenção</span><select id="lhRetention" aria-label="retenção do histórico"></select><input id="lhRetCustom" type="number" min="1" max="365" value="7" aria-label="dias de retenção"><button id="lhRetApply" type="button">aplicar</button></div>
+      </div>
+      <div class="lhcustom" id="lhCustom"><span>de</span><input id="lhFrom" type="date" aria-label="data inicial"><span>até</span><input id="lhTo" type="date" aria-label="data final"><button id="lhApply" type="button">aplicar período</button></div>
+      <div class="acbody lhbody">
+        <div class="acpane on" id="lhSummary"></div>
+        <div class="acpane" id="lhSeries"></div>
+        <div class="acpane" id="lhAlerts"></div>
+      </div>
+      <div class="acfoot lhfoot"><span id="lhFoot">histórico local · —</span><span>amostras a cada 30 s · limpeza automática · nada é enviado para a internet</span></div>
+    </div>
+  </div>
   <div id="detail" style="--dc:#22d3ee">
     <div class="dhead"><span class="dic" id="dIcon">·</span><div class="dt"><b id="dTitle">Detalhes</b><span id="dKicker">monitoramento ao vivo</span></div><span class="dsub" id="dSub">—</span></div>
     <button class="dclose" id="dClose" aria-label="fechar detalhes">×</button>
@@ -1181,6 +1335,7 @@
       <div class="tecbar2">
         <div class="tecmeta" id="tec-meta">última leitura —</div>
         <div class="tecranges" id="tec-ranges"></div>
+        <button class="tecLocal" id="localOpen" type="button" title="abrir histórico local persistente"><svg viewBox="0 0 24 24"><path d="M12 7v5l3 2"/><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3 4v4h4"/></svg><span>histórico local</span></button>
       </div>
     </div>
     <div class="tecwrap">
@@ -4044,6 +4199,29 @@
     state.notified[ev.id] = now;
   }
 
+  function postLocal(ev) {
+    try {
+      var b = 'id=' + encodeURIComponent(ev.id || '') +
+        '&start=' + (ev.start || Date.now()) + '&end=' + (ev.end || 0) +
+        '&ruleId=' + encodeURIComponent(ev.ruleId || '') +
+        '&name=' + encodeURIComponent(ev.name || '') +
+        '&category=' + encodeURIComponent(ev.category || '') +
+        '&sensor=' + encodeURIComponent(ev.sensor || '') +
+        '&severity=' + encodeURIComponent(ev.severity || 'warn') +
+        '&threshold=' + (ev.threshold == null ? '' : ev.threshold) +
+        '&value=' + (ev.value == null ? '' : ev.value) +
+        '&peak=' + (ev.peak == null ? '' : ev.peak) +
+        '&unit=' + encodeURIComponent(ev.unit || '') +
+        '&state=' + encodeURIComponent(ev.state || 'ativo') +
+        '&detail=' + encodeURIComponent(ev.detail || '') +
+        '&note=' + encodeURIComponent(ev.note || '') +
+        '&repeat=' + (ev.repeat || 0) + '&muted=' + (ev.muted ? 1 : 0);
+      var x = new XMLHttpRequest();
+      x.open('POST', '/api/local/alert', true);
+      x.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+      x.send(b);
+    } catch (e) { }
+  }
   function trigger(rule, cfg, cur, now) {
     state.seq++;
     var ev = {
@@ -4059,6 +4237,7 @@
     trimHistory();
     notify(ev, rule, true);
     save();
+    postLocal(ev);
   }
   function resolve(rule, ev, now, reason) {
     delete state.active[rule.id];
@@ -4070,6 +4249,7 @@
     ev.note = reason || '';
     ev.duration = now - ev.start;
     save();
+    postLocal(ev);
   }
 
   function evaluate() {
@@ -4353,8 +4533,448 @@
     syncProcPoll();
     fetchHw();
   }
-  window.AL = { onLive: function (d) { state.live = d; evaluate(); }, onProcs: function (j) { state.procs = j && j.items ? j.items : []; state.procsAt = Date.now(); evaluate(); } };
+  window.AL = { onLive: function (d) { state.live = d; evaluate(); }, onProcs: function (j) { state.procs = j && j.items ? j.items : []; state.procsAt = Date.now(); evaluate(); }, syncLocal: function () { for (var i = 0; i < state.history.length; i++) postLocal(state.history[i]); } };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
+(function () {
+  var LH = { cat:'CPU', metric:'cpu.total', tab:'summary', days:7, custom:false, fromMs:0, toMs:0, report:null, status:null, loading:false, synced:false, open:false };
+  var CATS = {
+    CPU:['cpu.total','cpu.clock','cpu.temp','cpu.power'],
+    GPU:['gpu.use','gpu.temp','gpu.hot','gpu.memtemp','gpu.vram'],
+    RAM:['mem.pct','mem.used','mem.cache','mem.commit'],
+    Rede:['net.down','net.up','net.ping','net.loss'],
+    Discos:['disk.fill','disk.temp','disk.read','disk.write'],
+    Temperaturas:['cpu.temp','gpu.temp','gpu.hot','gpu.memtemp','disk.temp']
+  };
+  var CATNAMES = ['CPU','GPU','RAM','Rede','Discos','Temperaturas'];
+  var COLORS = { CPU:'#22d3ee', GPU:'#6f8cff', RAM:'#2ee6c5', Rede:'#fbbf24', Discos:'#f472b6', Temperaturas:'#ff9f6b' };
+  var TEMPS = [['CPU','cpu.temp'],['GPU','gpu.temp'],['Hotspot','gpu.hot'],['VRAM','gpu.memtemp'],['Discos','disk.temp']];
+  var TEMP_IDS = ['cpu.temp','gpu.temp','gpu.hot','gpu.memtemp','disk.temp'];
+  function q(id) { return document.getElementById(id); }
+  function esc(s) { s = s == null ? '' : String(s); return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function p2(n) { return n < 10 ? '0' + n : String(n); }
+  function nf(v, d) {
+    if (v == null || isNaN(v)) return '—';
+    var neg = Number(v) < 0, s = Math.abs(Number(v)).toFixed(d == null ? 1 : d), a = s.split('.'), out = '', c = 0;
+    for (var i = a[0].length - 1; i >= 0; i--) { out = a[0].charAt(i) + out; c++; if (c % 3 === 0 && i > 0) out = '.' + out; }
+    return (neg ? '-' : '') + out + (a.length > 1 ? ',' + a[1] : '');
+  }
+  function speed(v) {
+    if (v == null || isNaN(v)) return '—';
+    if (v < 1024) return nf(v, 0) + ' B/s';
+    if (v < 1048576) return nf(v / 1024, 1) + ' KB/s';
+    return nf(v / 1048576, 2) + ' MB/s';
+  }
+  function fmt(v, u) {
+    if (v == null || isNaN(v)) return '—';
+    u = u || '';
+    if (u === '%') return nf(v, Math.abs(v) >= 100 ? 0 : 1) + '%';
+    if (u === '°C') return nf(v, 0) + '°C';
+    if (u === 'MHz') return nf(v, 0) + ' MHz';
+    if (u === 'W') return nf(v, 1) + ' W';
+    if (u === 'MB') return v >= 1024 ? nf(v / 1024, 1) + ' GB' : nf(v, 0) + ' MB';
+    if (u === 'B/s') return speed(v);
+    if (u === 'ms') return nf(v, 0) + ' ms';
+    return nf(v, 1) + (u ? ' ' + u : '');
+  }
+  function when(t) {
+    if (!t) return '—';
+    var d = new Date(t), now = new Date();
+    var same = d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate();
+    return (same ? '' : p2(d.getDate()) + '/' + p2(d.getMonth() + 1) + ' ') + p2(d.getHours()) + ':' + p2(d.getMinutes());
+  }
+  function rangeText(a, b) {
+    if (!a || !b) return '—';
+    var x = new Date(a), y = new Date(b);
+    return p2(x.getDate()) + '/' + p2(x.getMonth() + 1) + ' ' + p2(x.getHours()) + ':' + p2(x.getMinutes()) + ' → ' + p2(y.getDate()) + '/' + p2(y.getMonth() + 1) + ' ' + p2(y.getHours()) + ':' + p2(y.getMinutes());
+  }
+  function iso(d) { return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); }
+  function bytesLabel(b) {
+    if (b == null) return '—';
+    if (b < 1048576) return nf(b / 1024, 1) + ' KB';
+    return nf(b / 1048576, 1) + ' MB';
+  }
+  function countTxt(n, one, many) { return nf(n, 0) + ' ' + (Number(n) === 1 ? one : many); }
+  function daysTxt(n) { return countTxt(n, 'dia', 'dias'); }
+  function alertsTxt(n) { return countTxt(n, 'alerta', 'alertas'); }
+  function S(id) { return LH.report && LH.report.series ? LH.report.series[id] : null; }
+  function catIds() { return CATS[LH.cat] || CATS.CPU; }
+  function periodLabel() { return LH.custom ? 'período personalizado' : (LH.days === 1 ? '24 horas' : LH.days + ' dias'); }
+  function card(title, mainId, note, extras) {
+    var a = S(mainId);
+    var h = '<div class="lhcard"><h3>' + esc(title) + ' <em>' + esc(note) + '</em></h3>';
+    h += '<div class="lhmain"><b>' + fmt(a ? a.avg : null, a ? a.unit : '') + '</b><i>média</i><span>pico ' + fmt(a ? a.max : null, a ? a.unit : '') + '<br>' + when(a ? a.maxAt : 0) + '</span></div>';
+    for (var i = 0; i < extras.length; i++) h += kv(extras[i][1], S(extras[i][0]), extras[i][2] || 'max');
+    h += cmp(a);
+    return h + '</div>';
+  }
+  function kv(label, s, field) {
+    var v = s ? s[field] : null;
+    var t = s && field === 'max' ? s.maxAt : 0;
+    return '<div class="lhkv"><span>' + esc(label) + '</span><b>' + fmt(v, s ? s.unit : '') + '</b>' + (t ? '<em>' + when(t) + '</em>' : '') + '</div>';
+  }
+  function cmp(a) {
+    if (!a || !a.count) return '<div class="lhcmp"><span>sem amostras no período</span></div>';
+    if (!a.prev || !a.prev.count) return '<div class="lhcmp"><span>período anterior sem amostras</span></div>';
+    var d = a.avg - a.prev.avg;
+    return '<div class="lhcmp"><span>anterior <b>' + fmt(a.prev.avg, a.unit) + '</b></span><i>' + (d >= 0 ? '+' : '-') + fmt(Math.abs(d), a.unit) + '</i></div>';
+  }
+  function tempCard() {
+    var best = null;
+    for (var i = 0; i < TEMP_IDS.length; i++) { var s = S(TEMP_IDS[i]); if (s && s.count && (!best || s.max > best.max)) best = s; }
+    var h = '<div class="lhcard"><h3>Temperaturas <em>máximas do período</em></h3>';
+    h += '<div class="lhmain"><b>' + fmt(best ? best.max : null, best ? best.unit : '') + '</b><i>maior máxima</i><span>' + when(best ? best.maxAt : 0) + '<br>' + (best ? esc(best.name) : 'sem sensores') + '</span></div>';
+    for (var j = 0; j < 3; j++) { var t = TEMPS[j]; h += kv(t[0], S(t[1]), 'max'); }
+    var pm = best && best.prev && best.prev.count ? best.prev.max : null;
+    h += '<div class="lhcmp"><span>anterior <b>' + fmt(pm, best ? best.unit : '') + '</b></span><i>maior máxima</i></div>';
+    return h + '</div>';
+  }
+  function st(v, u) { return v == null ? '—' : fmt(v, u); }
+  function renderSummary() {
+    var r = LH.report;
+    if (!r) return;
+    var h = '<div class="lhintro"><b>' + esc(periodLabel()) + '</b> · ' + rangeText(r.from, r.to) + ' · ' + countTxt(r.samples, 'amostra gravada', 'amostras gravadas') + ' a cada 30 s</div>';
+    if (LH.custom && LH.fromMs && r.from > LH.fromMs + 60000) h += '<div class="lhnote">O início pedido é anterior à retenção de ' + daysTxt(r.retentionDays) + '; o histórico começa em ' + when(r.from) + '.</div>';
+    if (r.compare && r.prevFrom && r.prevFrom > r.from - (r.to - r.from) + 60000) h += '<div class="lhnote">O período anterior é parcial: a retenção começa em ' + when(r.prevFrom) + '.</div>';
+    if (!r.samples) h += '<div class="lhnote">Nenhuma amostra gravada neste período. O app precisa estar aberto para o histórico crescer.</div>';
+    h += '<div class="lhgrid">';
+    h += card('Processador', 'cpu.total', 'média de uso', [['cpu.temp', 'temp. máx.'], ['cpu.power', 'potência máx.']]);
+    h += card('Placa de vídeo', 'gpu.use', 'média de uso', [['gpu.temp', 'temp. máx.'], ['gpu.hot', 'hotspot máx.'], ['gpu.vram', 'VRAM máx.']]);
+    h += card('Memória', 'mem.pct', 'média de uso', [['mem.commit', 'commit máx.'], ['mem.used', 'RAM máx.']]);
+    h += card('Rede', 'net.down', 'download médio', [['net.up', 'upload médio', 'avg'], ['net.ping', 'ping máx.']]);
+    h += card('Discos', 'disk.fill', 'ocupação média', [['disk.temp', 'temp. máx.'], ['disk.read', 'leitura máx.'], ['disk.write', 'escrita máx.']]);
+    h += tempCard();
+    h += '</div>';
+    h += '<div class="lhsec"><b>temperaturas máximas</b><span>picos das amostras gravadas · não representam limite de segurança</span></div><div class="lhmax">';
+    for (var i = 0; i < TEMPS.length; i++) { var s = S(TEMPS[i][1]); h += '<div class="lhmx"><span>' + esc(TEMPS[i][0]) + '</span><b>' + fmt(s ? s.max : null, s ? s.unit : '') + '</b><em>' + when(s ? s.maxAt : 0) + '</em></div>'; }
+    h += '</div>';
+    h += '<div class="lhsec"><b>alertas no período</b><span>' + countTxt(r.alertTotal, 'ocorrência', 'ocorrências') + '</span></div>';
+    if (!r.alertTotal) h += '<div class="lhsummaryalert empty">nenhum alerta gravado neste período</div>';
+    else {
+      for (var j = 0; j < r.alerts.length && j < 3; j++) {
+        var a = r.alerts[j];
+        h += '<div class="lhsummaryalert"><span class="sev ' + (a.severity === 'crit' ? 'crit' : '') + '">' + (a.severity === 'crit' ? 'crítico' : 'atenção') + '</span><b>' + esc(a.name) + '</b><span>' + when(a.start) + '</span></div>';
+      }
+      h += '<button class="acbtn" type="button" data-ltab="alerts" style="margin-top:5px">ver histórico de alertas</button>';
+    }
+    h += '<div class="lhnote"><b>Dados persistentes.</b> Estas amostras ficam em arquivos locais e sobrevivem ao fechar o app. O centro técnico em <b>Detalhes</b> mostra a sessão atual de 1 em 1 segundo, em memória, e é separado deste histórico.</div>';
+    q('lhSummary').innerHTML = h;
+  }
+  function statBox(label, value, unit, note) {
+    return '<div class="lhstat"><span>' + esc(label) + '</span><b>' + fmt(value, unit) + '</b><em>' + esc(note || '') + '</em></div>';
+  }
+  function renderSeries() {
+    if (!LH.report) return;
+    var ids = catIds();
+    if (ids.indexOf(LH.metric) < 0) LH.metric = ids[0];
+    var h = '<div class="lhseriesbar"><div class="lhcats">';
+    for (var c = 0; c < CATNAMES.length; c++) h += '<button type="button" data-cat="' + CATNAMES[c] + '" class="' + (LH.cat === CATNAMES[c] ? 'on' : '') + '">' + CATNAMES[c] + '</button>';
+    h += '</div><div class="lhmetrics">';
+    for (var i = 0; i < ids.length; i++) { var ds = S(ids[i]); h += '<button type="button" data-metric="' + ids[i] + '" class="' + (LH.metric === ids[i] ? 'on' : '') + '">' + esc(ds ? ds.name : ids[i]) + '</button>'; }
+    h += '</div></div>';
+    var cmpOn = q('lhCompare') && q('lhCompare').checked;
+    h += '<div class="lhchartwrap"><canvas id="lhChart"></canvas><div class="lhlegend">atual<i></i>' + (cmpOn ? 'anterior<i class="prev"></i>' : '') + '</div></div>';
+    var a = S(LH.metric);
+    h += '<div class="lhstats">';
+    h += statBox('mínimo', a ? a.min : null, a ? a.unit : '', '');
+    h += statBox('média', a ? a.avg : null, a ? a.unit : '', a && a.prev && a.prev.count ? 'ant. ' + fmt(a.prev.avg, a.unit) : 'sem anterior');
+    h += statBox('máximo', a ? a.max : null, a ? a.unit : '', a ? 'em ' + when(a.maxAt) : '');
+    h += '<div class="lhstat"><span>amostras</span><b>' + nf(a ? a.count : 0, 0) + '</b><em>no período</em></div>';
+    h += statBox('anterior', a && a.prev ? a.prev.avg : null, a ? a.unit : '', a && a.prev && a.prev.count ? 'média' : 'sem dados');
+    h += '</div>';
+    h += '<div class="lhtable"><div class="lhtrow head"><span>indicador</span><span>mín</span><span>média</span><span>máx</span><span>pico em</span></div>';
+    for (var j = 0; j < ids.length; j++) {
+      var s = S(ids[j]);
+      h += '<div class="lhtrow ' + (ids[j] === LH.metric ? 'on' : '') + '" data-metric="' + ids[j] + '"><span>' + esc(s ? s.name : ids[j]) + '</span><b>' + fmt(s ? s.min : null, s ? s.unit : '') + '</b><b>' + fmt(s ? s.avg : null, s ? s.unit : '') + '</b><b>' + fmt(s ? s.max : null, s ? s.unit : '') + '</b><b>' + when(s ? s.maxAt : 0) + '</b></div>';
+    }
+    h += '</div><div class="lhnote">Toque em um indicador para desenhar a série. A linha usa a média de cada intervalo; os picos reais ficam na tabela. A linha tracejada é o período anterior equivalente.</div>';
+    q('lhSeries').innerHTML = h;
+    setTimeout(drawChart, 30);
+  }
+  function axisNum(v) {
+    if (v == null || isNaN(v)) return '—';
+    if (Math.abs(v) >= 1000) return nf(v / 1000, 1) + 'k';
+    if (Math.abs(v) >= 100) return nf(v, 0);
+    return nf(v, 1);
+  }
+  function axisTime(t, span) {
+    var d = new Date(t);
+    if (span > 172800000) return p2(d.getDate()) + '/' + p2(d.getMonth() + 1);
+    return p2(d.getHours()) + ':' + p2(d.getMinutes());
+  }
+  function drawChart() {
+    var cv = q('lhChart');
+    if (!cv || !LH.report || LH.tab !== 'series') return;
+    var rect = cv.getBoundingClientRect();
+    if (rect.width < 40 || rect.height < 30) { setTimeout(drawChart, 80); return; }
+    var dpr = window.devicePixelRatio || 1;
+    var w = Math.floor(rect.width), h = Math.floor(rect.height);
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    var ctx = cv.getContext('2d');
+    if (!ctx) return;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    var a = S(LH.metric);
+    var pts = a && a.points ? a.points : [];
+    var prevPts = a && a.prev && a.prev.points ? a.prev.points : [];
+    var all = pts.slice(0);
+    for (var pi = 0; pi < prevPts.length; pi++) all.push(prevPts[pi]);
+    if (!all.length) { ctx.fillStyle = '#7288a8'; ctx.font = '9px "Segoe UI",Roboto,sans-serif'; ctx.textAlign = 'center'; ctx.fillText('sem amostras neste período', w / 2, h / 2); return; }
+    var min = Infinity, max = -Infinity;
+    for (var i = 0; i < all.length; i++) { var v = Number(all[i][1]); if (v < min) min = v; if (v > max) max = v; }
+    if (min === max) { min -= Math.abs(min || 1) * 0.05; max += Math.abs(max || 1) * 0.05; }
+    var pad = (max - min) * 0.12; min -= pad; max += pad;
+    if (min > 0 && min < pad) min = 0;
+    var pl = 38, pr = 8, pt = 14, pb = 16;
+    var iw = w - pl - pr, ih = h - pt - pb;
+    var color = COLORS[LH.cat] || '#2ee6c5';
+    ctx.font = '7px "Segoe UI",Roboto,sans-serif'; ctx.textBaseline = 'middle';
+    for (var g = 0; g <= 3; g++) {
+      var yy = pt + ih * g / 3;
+      ctx.strokeStyle = 'rgba(150,190,255,.09)'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(pl, yy); ctx.lineTo(w - pr, yy); ctx.stroke();
+      ctx.fillStyle = '#6f89a9'; ctx.textAlign = 'right';
+      ctx.fillText(axisNum(max - (max - min) * g / 3), pl - 4, yy);
+    }
+    var span = LH.report.to - LH.report.from;
+    ctx.textAlign = 'center'; ctx.fillStyle = '#6f89a9';
+    for (var xg = 0; xg <= 3; xg++) {
+      var xx = pl + iw * xg / 3; var tt = LH.report.from + span * xg / 3;
+      ctx.fillText(axisTime(tt, span), xx, h - 7);
+    }
+    function px(t, f0, f1) { return pl + (t - f0) / (f1 - f0) * iw; }
+    function py(v) { return pt + (max - v) / (max - min) * ih; }
+    if (prevPts.length && LH.report.prevFrom && LH.report.prevTo) {
+      ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = 'rgba(160,175,198,.65)'; ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      for (var pj = 0; pj < prevPts.length; pj++) { var qx = px(prevPts[pj][0], LH.report.prevFrom, LH.report.prevTo), qy = py(prevPts[pj][1]); if (pj === 0) ctx.moveTo(qx, qy); else ctx.lineTo(qx, qy); }
+      ctx.stroke(); ctx.restore();
+    }
+    if (pts.length) {
+      ctx.beginPath();
+      for (var k = 0; k < pts.length; k++) { var mx = px(pts[k][0], LH.report.from, LH.report.to), my = py(pts[k][1]); if (k === 0) ctx.moveTo(mx, my); else ctx.lineTo(mx, my); }
+      if (pts.length > 1) {
+        ctx.save(); ctx.lineTo(px(pts[pts.length - 1][0], LH.report.from, LH.report.to), h - pb); ctx.lineTo(px(pts[0][0], LH.report.from, LH.report.to), h - pb); ctx.closePath();
+        ctx.globalAlpha = .12; ctx.fillStyle = color; ctx.fill(); ctx.restore();
+      }
+      ctx.strokeStyle = color; ctx.lineWidth = 1.8; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke();
+      var lx = px(pts[pts.length - 1][0], LH.report.from, LH.report.to), ly = py(pts[pts.length - 1][1]);
+      ctx.beginPath(); ctx.arc(lx, ly, 2.2, 0, Math.PI * 2); ctx.fillStyle = color; ctx.fill();
+    }
+  }
+  function renderAlerts() {
+    if (!LH.report) return;
+    var r = LH.report;
+    var h = '<div class="lhintro"><b>' + countTxt(r.alertTotal, 'ocorrência', 'ocorrências') + '</b> no período · atualizações do mesmo alerta são unificadas pelo evento</div>';
+    h += '<div style="margin-bottom:6px"><button class="acbtn" type="button" data-lh-sync="1">sincronizar central</button></div>';
+    if (!r.alerts.length) {
+      h += '<div class="lhempty"><div><b>nenhum alerta gravado</b>Os alertas da central passam a ser registrados aqui quando disparam e quando são resolvidos.</div></div>';
+    } else {
+      for (var i = 0; i < r.alerts.length; i++) {
+        var a = r.alerts[i];
+        var active = a.end === 0;
+        var state = active ? 'ativo' : 'resolvido';
+        var val = a.ruleId === 'disk.smart' ? (a.value === 1 ? 'irregular' : 'saudável') : fmt(a.value, a.unit);
+        var lim = a.ruleId === 'disk.smart' ? 'saúde ≠ saudável' : 'limite ' + fmt(a.threshold, a.unit);
+        var dur = active ? '' : ' · durou ' + nf(Math.max(0, (a.end - a.start) / 60000), 1) + ' min';
+        if (a.muted) dur += ' · silenciado';
+        h += '<div class="lhalert"><div class="lhad">' + p2(new Date(a.start).getDate()) + '/' + p2(new Date(a.start).getMonth() + 1) + '<br>' + p2(new Date(a.start).getHours()) + ':' + p2(new Date(a.start).getMinutes()) + '</div>';
+        h += '<div class="lham"><b>' + esc(a.name) + '</b><span>' + esc(val) + ' · ' + esc(lim) + dur + '</span><span>' + esc(a.detail || a.sensor || '') + '</span></div>';
+        h += '<span class="lhast ' + (a.severity === 'crit' ? 'crit ' : '') + (active ? 'active' : '') + '">' + state + '</span></div>';
+      }
+    }
+    if (r.alertTotal > r.alerts.length) h += '<div class="lhnote">Mostrando os ' + r.alerts.length + ' alertas mais recentes; o total do período é ' + nf(r.alertTotal, 0) + '.</div>';
+    h += '<div class="lhnote">O registro é local e persistente. A central de alertas mantém as 120 ocorrências mais recentes no navegador; este histórico não é apagado ao limpar o navegador.</div>';
+    q('lhAlerts').innerHTML = h;
+  }
+  function renderAll() {
+    if (!LH.report) return;
+    renderSummary();
+    renderSeries();
+    renderAlerts();
+    q('lhAlertTab').textContent = nf(LH.report.alertTotal, 0);
+    updateFoot();
+    if (LH.tab === 'series') setTimeout(drawChart, 30);
+  }
+  function setTab(name) {
+    LH.tab = name;
+    var tabs = q('localHistory').querySelectorAll('.lhtabs button');
+    for (var i = 0; i < tabs.length; i++) tabs[i].className = tabs[i].getAttribute('data-ltab') === name ? 'on' : '';
+    var panes = q('localHistory').querySelectorAll('.acpane');
+    for (var j = 0; j < panes.length; j++) panes[j].className = 'acpane' + (panes[j].id === 'lh' + name.charAt(0).toUpperCase() + name.slice(1) ? ' on' : '');
+    if (name === 'series') setTimeout(drawChart, 40);
+    if (name === 'alerts') renderAlerts();
+  }
+  function renderPeriods() {
+    var defs = [[1,'24 h'],[7,'7 dias'],[30,'30 dias'],[90,'90 dias'],[0,'personalizado']];
+    var limit = LH.status ? LH.status.retentionDays : 365;
+    var h = '';
+    for (var i = 0; i < defs.length; i++) {
+      var d = defs[i][0];
+      var on = LH.custom ? d === 0 : d === LH.days;
+      var off = d > limit && d !== 0;
+      h += '<button type="button" data-days="' + d + '" class="' + (on ? 'on' : '') + (off ? ' off' : '') + '">' + defs[i][1] + '</button>';
+    }
+    q('lhPeriods').innerHTML = h;
+  }
+  function renderRetention() {
+    var cur = LH.status ? LH.status.retentionDays : 7;
+    var opts = [1,7,30,90], has = false, h = '';
+    for (var i = 0; i < opts.length; i++) {
+      if (opts[i] === cur) has = true;
+      h += '<option value="' + opts[i] + '"' + (opts[i] === cur ? ' selected' : '') + '>' + opts[i] + ' dia' + (opts[i] === 1 ? '' : 's') + '</option>';
+    }
+    if (!has) h += '<option value="custom" selected>' + cur + ' dias (atual)</option>';
+    h += '<option value="custom">personalizado…</option>';
+    var sel = q('lhRetention');
+    sel.innerHTML = h;
+    var custom = sel.value === 'custom';
+    q('lhRetBox').className = 'lhret' + (custom ? ' custom' : '');
+    q('lhRetCustom').value = cur;
+  }
+  function updateFoot() {
+    var s = LH.status;
+    if (!s) { q('lhFoot').textContent = 'histórico local · carregando…'; return; }
+    q('lhFoot').innerHTML = 'histórico local · <b>' + daysTxt(s.retentionDays) + '</b> · ' + bytesLabel(s.bytes) + ' · ' + countTxt(s.samples, 'amostra', 'amostras') + ' · ' + alertsTxt(s.alerts);
+  }
+  function getJson(url, cb) {
+    var x = new XMLHttpRequest();
+    x.open('GET', url, true);
+    x.setRequestHeader('Accept', 'application/json');
+    x.onreadystatechange = function () {
+      if (x.readyState !== 4) return;
+      var j = null; try { j = JSON.parse(x.responseText); } catch (e) { }
+      cb(j, x.status);
+    };
+    x.send();
+  }
+  function postForm(url, body, cb) {
+    var x = new XMLHttpRequest();
+    x.open('POST', url, true);
+    x.setRequestHeader('Content-Type', 'application/x-www-form-urlencoded');
+    x.onreadystatechange = function () {
+      if (x.readyState !== 4) return;
+      var j = null; try { j = JSON.parse(x.responseText); } catch (e) { }
+      cb(j, x.status);
+    };
+    x.send(body);
+  }
+  function loadStatus() {
+    getJson('/api/local/status', function (j) {
+      if (!j || !j.ok) { q('lhFoot').textContent = 'histórico local · status indisponível'; return; }
+      LH.status = j;
+      var changed = false;
+      if (!LH.custom && LH.days > j.retentionDays) { LH.days = j.retentionDays; changed = true; }
+      renderRetention(); renderPeriods(); updateFoot();
+      if (changed && LH.open && !LH.loading) loadReport(true);
+    });
+  }
+  function loadReport(force) {
+    if (LH.loading) return;
+    LH.loading = true;
+    var url = '/api/local/history?days=' + (LH.custom ? 1 : LH.days) + '&compare=' + (q('lhCompare') && q('lhCompare').checked ? '1' : '0');
+    if (LH.custom) url += '&from=' + LH.fromMs + '&to=' + LH.toMs;
+    getJson(url, function (j) {
+      LH.loading = false;
+      if (!j || !j.ok) {
+        q('lhSummary').innerHTML = '<div class="lhempty"><div><b>não foi possível ler o histórico</b>Verifique se o aplicativo está em execução e tente atualizar.</div></div>';
+        q('lhFoot').textContent = 'histórico local · falha na leitura';
+        return;
+      }
+      LH.report = j;
+      renderAll();
+    });
+  }
+  function setCustomDefaults() {
+    var b = new Date(), a = new Date(b.getTime() - 6 * 86400000);
+    if (!q('lhFrom').value) q('lhFrom').value = iso(a);
+    if (!q('lhTo').value) q('lhTo').value = iso(b);
+  }
+  function applyCustom() {
+    var from = q('lhFrom').value, to = q('lhTo').value;
+    if (!from || !to) { q('lhFoot').textContent = 'escolha as duas datas do período'; return; }
+    var a = new Date(from + 'T00:00:00'), b = new Date(to + 'T23:59:59');
+    if (isNaN(a.getTime()) || isNaN(b.getTime())) { q('lhFoot').textContent = 'datas inválidas'; return; }
+    if (a.getTime() > b.getTime()) { var tmp = from; from = to; to = tmp; q('lhFrom').value = from; q('lhTo').value = to; var t2 = a; a = new Date(from + 'T00:00:00'); b = new Date(to + 'T23:59:59'); }
+    LH.custom = true; LH.fromMs = a.getTime(); LH.toMs = b.getTime(); LH.days = 0;
+    q('lhCustom').className = 'lhcustom on';
+    renderPeriods(); loadReport(true);
+  }
+  function applyRetention() {
+    var sel = q('lhRetention'), days = sel.value === 'custom' ? parseInt(q('lhRetCustom').value, 10) : parseInt(sel.value, 10);
+    if (!days || days < 1 || days > 365) { q('lhFoot').textContent = 'retenção deve ficar entre 1 e 365 dias'; return; }
+    var btn = q('lhRetApply'); btn.disabled = true; btn.textContent = 'aplicando…';
+    postForm('/api/local/retention', 'days=' + days, function (j) {
+      btn.disabled = false; btn.textContent = 'aplicar';
+      if (!j || !j.ok) { q('lhFoot').textContent = 'não foi possível aplicar a retenção'; return; }
+      LH.status = j;
+      if (!LH.custom && LH.days > j.retentionDays) LH.days = j.retentionDays;
+      renderRetention(); renderPeriods(); updateFoot(); loadReport(true);
+    });
+  }
+  function openLocal() {
+    var ac = q('alertCenter');
+    if (ac && ac.className.indexOf('on') >= 0) { var c = q('acClose'); if (c) c.click(); }
+    LH.open = true;
+    document.body.classList.add('lhmode');
+    q('localHistory').classList.add('on'); q('localHistory').setAttribute('aria-hidden', 'false');
+    setCustomDefaults(); setTab('summary'); loadStatus(); loadReport(true);
+    if (!LH.synced && window.AL && AL.syncLocal) {
+      LH.synced = true; AL.syncLocal();
+      setTimeout(function () { if (LH.open) loadReport(true); }, 700);
+    }
+  }
+  function closeLocal() {
+    LH.open = false; document.body.classList.remove('lhmode');
+    q('localHistory').classList.remove('on'); q('localHistory').setAttribute('aria-hidden', 'true');
+  }
+  function bind() {
+    if (q('localOpen')) q('localOpen').addEventListener('click', openLocal);
+    if (q('lhClose')) q('lhClose').addEventListener('click', closeLocal);
+    if (q('lhRefresh')) q('lhRefresh').addEventListener('click', function () { loadStatus(); loadReport(true); });
+    var tabs = q('localHistory') ? q('localHistory').querySelectorAll('.lhtabs button') : [];
+    for (var i = 0; i < tabs.length; i++) tabs[i].addEventListener('click', function () { setTab(this.getAttribute('data-ltab')); });
+    if (q('lhPeriods')) q('lhPeriods').addEventListener('click', function (e) {
+      var t = e.target; while (t && t !== q('lhPeriods') && !t.getAttribute('data-days')) t = t.parentNode;
+      if (!t || !t.getAttribute) return;
+      if (t.className.indexOf('off') >= 0) return;
+      var d = Number(t.getAttribute('data-days'));
+      if (d === 0) { LH.custom = true; q('lhCustom').className = 'lhcustom on'; renderPeriods(); return; }
+      LH.custom = false; LH.days = d; q('lhCustom').className = 'lhcustom'; renderPeriods(); loadReport(true);
+    });
+    if (q('lhCompare')) q('lhCompare').addEventListener('change', function () { loadReport(true); });
+    if (q('lhApply')) q('lhApply').addEventListener('click', applyCustom);
+    if (q('lhRetention')) q('lhRetention').addEventListener('change', function () {
+      var custom = this.value === 'custom';
+      q('lhRetBox').className = 'lhret' + (custom ? ' custom' : '');
+      if (custom) q('lhRetCustom').focus();
+    });
+    if (q('lhRetApply')) q('lhRetApply').addEventListener('click', applyRetention);
+    if (q('lhSummary')) q('lhSummary').addEventListener('click', function (e) {
+      var t = e.target; while (t && t !== q('lhSummary') && !t.getAttribute('data-ltab')) t = t.parentNode;
+      if (t && t.getAttribute && t.getAttribute('data-ltab')) setTab(t.getAttribute('data-ltab'));
+    });
+    if (q('lhSeries')) q('lhSeries').addEventListener('click', function (e) {
+      var t = e.target;
+      while (t && t !== q('lhSeries') && !t.getAttribute('data-cat') && !t.getAttribute('data-metric')) t = t.parentNode;
+      if (!t || !t.getAttribute) return;
+      var c = t.getAttribute('data-cat');
+      if (c) { LH.cat = c; LH.metric = CATS[c][0]; renderSeries(); return; }
+      var m = t.getAttribute('data-metric');
+      if (m) { LH.metric = m; renderSeries(); }
+    });
+    if (q('lhAlerts')) q('lhAlerts').addEventListener('click', function (e) {
+      var t = e.target; while (t && t !== q('lhAlerts') && !t.getAttribute('data-lh-sync')) t = t.parentNode;
+      if (t && t.getAttribute && t.getAttribute('data-lh-sync') && window.AL && AL.syncLocal) {
+        AL.syncLocal(); q('lhFoot').textContent = 'sincronizando alertas…';
+        setTimeout(function () { loadStatus(); loadReport(true); }, 700);
+      }
+    });
+    document.addEventListener('keydown', function (e) { if (LH.open && (e.key === 'Escape' || e.keyCode === 27)) closeLocal(); });
+    window.addEventListener('resize', function () { if (LH.open && LH.tab === 'series') setTimeout(drawChart, 60); });
+  }
+  window.LH = { open: openLocal, close: closeLocal };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind); else bind();
 })();
 </script>
 </body>

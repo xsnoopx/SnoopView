@@ -3,6 +3,8 @@ Backups/
 *.zip
 *.apk
 SnoopView-Portatil/
+SnoopView/history/
+SnoopView/_stage06_test.exe
 
 # sobras do Windows
 Thumbs.db
