@@ -38,6 +38,8 @@ O QUE E GERADO EM TEMPO DE EXECUCAO
 - %TEMP%\... nada; o app nao grava em outras pastas
 - o historico da central tecnica fica em memoria (1 amostra/s, ate 24 h) e zera ao fechar;
   nao e gravado no disco
+- /api/system e /api/processes sao somente leitura; nenhum processo e encerrado pelo app
+- o uptime usa GetTickCount64 e avanca; os processos sao lidos a cada amostra de 1 s
 
 VERSAO PORTATIL
 A pasta SnoopView-Portatil\ (e o zip) e a mesma coisa com o arquivo portatil.flag

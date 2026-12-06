@@ -774,6 +774,105 @@
   .tecfoot b { color:#98b3d4; font-weight:600; }
   .tecnodata { padding:14px 6px; font-size:9px; color:#7f92b4; text-align:center; }
   body.lite .tecchartpane, body.lite .tectablepane { box-shadow:none; }
+
+  /* ---------------- ETAPA 04 — central do sistema ---------------- */
+  #v3.sys { grid-template-columns:minmax(0,1fr); grid-template-rows:62px minmax(0,1fr); gap:9px; min-height:0; }
+  .sysos { position:relative; display:grid; grid-template-columns:minmax(0,1.02fr) minmax(0,1.16fr) minmax(0,1fr);
+    align-items:center; min-width:0; padding:8px 14px; border-radius:17px; overflow:hidden;
+    background:linear-gradient(155deg, rgba(255,255,255,.062), rgba(255,255,255,.018) 58%, rgba(255,255,255,.008));
+    border:1px solid rgba(138,182,255,.14); box-shadow:0 12px 30px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.06); }
+  .sysos::before { content:''; position:absolute; left:14px; right:14px; top:0; height:1px;
+    background:linear-gradient(90deg, transparent, rgba(34,211,238,.55), transparent); }
+  .sysosmain { min-width:0; padding-right:12px; }
+  .syslabel { display:block; font-size:6.5px; letter-spacing:2px; text-transform:uppercase; color:#6f83a8; margin-bottom:2px; }
+  .syshost { font-size:18px; line-height:1.1; font-weight:650; letter-spacing:.25px; color:#f2f8ff;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-shadow:0 0 24px rgba(34,211,238,.18); }
+  .syswin { margin-top:3px; font-size:8.5px; color:#9eb4d5; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .sysosmid, .sysosright { display:flex; align-items:center; min-width:0; padding-left:13px; border-left:1px solid rgba(138,182,255,.11); }
+  .sysomet { flex:1 1 0; min-width:0; padding:1px 5px; }
+  .sysomet + .sysomet { margin-left:2px; }
+  .sysomet span { display:block; font-size:6px; letter-spacing:.7px; text-transform:uppercase; color:#687c9f; margin-bottom:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .sysomet b { display:block; font-size:9px; line-height:1.2; color:#d8e7fb; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .sysbody { display:grid; grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr); gap:9px; min-height:0; }
+  .syshard, .sysproc { position:relative; min-width:0; min-height:0; display:flex; flex-direction:column; overflow:hidden;
+    padding:8px 9px 6px; border-radius:15px;
+    background:linear-gradient(160deg, rgba(255,255,255,.055), rgba(255,255,255,.014) 60%, rgba(255,255,255,.006));
+    border:1px solid rgba(255,255,255,.085); box-shadow:0 12px 30px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.05); }
+  .syspanehead { display:flex; align-items:baseline; flex:0 0 auto; height:15px; min-width:0; }
+  .syspanehead > span:first-child { font-size:7.5px; letter-spacing:1.8px; text-transform:uppercase; color:#7185a8; white-space:nowrap; }
+  .syspanehead > span + span { margin-left:auto; font-size:7px; letter-spacing:.2px; color:#8399bb; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .syshwscroll { flex:1 1 auto; min-height:0; overflow-y:auto; overflow-x:hidden; padding:4px 2px 1px 0; -webkit-overflow-scrolling:touch; }
+  .syshwscroll::-webkit-scrollbar, .sysprocrows::-webkit-scrollbar { width:4px; }
+  .syshwscroll::-webkit-scrollbar-thumb, .sysprocrows::-webkit-scrollbar-thumb { background:rgba(138,182,255,.22); border-radius:4px; }
+  .syshwsection { position:relative; margin-bottom:5px; padding:5px 7px 5px 8px; border-radius:9px;
+    background:rgba(8,17,33,.42); border:1px solid rgba(130,180,255,.08); border-left:2px solid var(--sc,#22d3ee); }
+  .syshwhead { display:flex; align-items:baseline; min-width:0; }
+  .syshwhead > span:first-child { font-size:6.8px; letter-spacing:1.25px; text-transform:uppercase; color:#8298bb; white-space:nowrap; }
+  .syshwhead > span + span { margin-left:auto; font-size:8px; color:var(--sc,#22d3ee); font-weight:600; white-space:nowrap; }
+  .syshwbig { margin-top:2px; font-size:9.8px; line-height:1.25; color:#e8f3ff; font-weight:600; word-wrap:break-word; }
+  .syshwsub { margin-top:1px; font-size:7.2px; line-height:1.3; color:#7f93b6; }
+  .syshwrow { display:flex; align-items:baseline; margin-top:2px; font-size:7.4px; line-height:1.25; min-width:0; }
+  .syshwrow > span { flex:0 0 58px; color:#7186a9; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .syshwrow > b { flex:1 1 auto; min-width:0; color:#c7d8ef; font-weight:500; text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .syshwrow > b em { font-style:normal; color:#7f95b8; font-weight:400; }
+  .syshwitem { display:flex; align-items:baseline; margin-top:3px; padding-top:3px; border-top:1px solid rgba(138,182,255,.07); font-size:7.2px; line-height:1.25; }
+  .syshwitem > span { flex:1 1 auto; min-width:0; color:#a9bdd9; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .syshwitem > b { flex:0 0 auto; margin-left:7px; color:#8fa8c8; font-weight:500; white-space:nowrap; }
+  .syshwitem > b.on { color:#6fe6c2; }
+  .syshwitem > b.off { color:#ff8a8a; }
+  .syshwlist { margin-top:2px; }
+  .sysproctools { display:flex; align-items:center; flex:0 0 auto; height:29px; margin-top:3px; min-width:0; }
+  .syssearch { position:relative; flex:0 0 145px; min-width:0; }
+  .syssearch input { -webkit-appearance:none; appearance:none; width:100%; height:23px; box-sizing:border-box;
+    padding:4px 21px 4px 7px; border-radius:7px; border:1px solid rgba(138,182,255,.15);
+    background:rgba(6,14,28,.68); color:#dceaff; font:8.5px/1 'Segoe UI',Roboto,sans-serif; outline:none; }
+  .syssearch input::-webkit-search-cancel-button { display:none; }
+  .syssearch input::placeholder { color:#657b9e; }
+  .syssearch input:focus { border-color:rgba(34,211,238,.45); box-shadow:0 0 0 2px rgba(34,211,238,.08); }
+  .syssearch button { position:absolute; right:0; top:0; width:20px; height:23px; border:0; background:transparent;
+    color:#7890b4; font-size:14px; line-height:1; cursor:pointer; padding:0; display:none; }
+  .syssearch button.on { display:block; }
+  .sysfilters { display:flex; align-items:center; min-width:0; margin-left:5px; overflow:hidden; }
+  .sysfilters button { -webkit-appearance:none; appearance:none; border:1px solid rgba(138,182,255,.12); background:rgba(140,180,255,.045);
+    color:#8ea3c5; font:600 7.5px/1 'Segoe UI',Roboto,sans-serif; letter-spacing:.15px; padding:5px 6px; border-radius:6px;
+    margin-left:3px; cursor:pointer; white-space:nowrap; }
+  .sysfilters button.on { color:#03151d; background:linear-gradient(115deg,#22d3ee,#4f8bff); border-color:transparent; }
+  .syshot { flex:1 1 auto; min-width:0; margin-left:7px; padding-left:2px; font-size:7.2px; line-height:1.25; color:#7186a9; text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .syshot b { color:#e8d39b; font-weight:600; }
+  .syshot em { font-style:normal; color:#67e6f7; }
+  .sysptable { flex:1 1 auto; min-height:0; display:flex; flex-direction:column; margin-top:3px; }
+  .sysphead, .sysprow { display:grid; grid-template-columns:minmax(0,1fr) 40px 48px 66px 42px 54px;
+    align-items:center; min-width:0; padding:0 4px; }
+  .sysphead { flex:0 0 auto; height:19px; border-bottom:1px solid rgba(255,255,255,.07); }
+  .sysphead button { -webkit-appearance:none; appearance:none; border:0; background:transparent; padding:0 2px;
+    color:#7185a8; font:700 6.8px/1 'Segoe UI',Roboto,sans-serif; letter-spacing:1px; text-transform:uppercase;
+    text-align:left; cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .sysphead button.num { text-align:right; }
+  .sysphead button.on { color:#67e6f7; }
+  .sysphead button i { font-style:normal; font-size:7px; }
+  .sysprocrows { flex:1 1 auto; min-height:0; overflow-y:auto; overflow-x:hidden; padding-top:2px; -webkit-overflow-scrolling:touch; }
+  .sysprow { min-height:25px; margin-bottom:1px; border-radius:5px; border-left:2px solid transparent;
+    font-size:8px; color:#c4d4eb; font-variant-numeric:tabular-nums; }
+  .sysprow:nth-child(odd) { background:rgba(130,180,255,.032); }
+  .sysprow.hot { background:linear-gradient(90deg, rgba(251,191,36,.07), rgba(251,191,36,.015)); border-left-color:rgba(251,191,36,.6); }
+  .sysprow.top1 { border-left-color:#ffb545; }
+  .syspname { display:flex; align-items:center; min-width:0; }
+  .syspname i { flex:0 0 auto; width:5px; height:5px; border-radius:50%; margin-right:5px; background:#435a78; }
+  .sysprow.hot .syspname i { background:#fbbf24; box-shadow:0 0 7px rgba(251,191,36,.55); }
+  .syspname span { min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:#cbdaf0; }
+  .sysprow.hot .syspname span { color:#f6e5bd; }
+  .sysppid { color:#7c91b3; font-size:7.5px; text-align:left; overflow:hidden; }
+  .syspcpu, .syspmem, .syspmempct, .syspruntime { text-align:right; white-space:nowrap; }
+  .syspcpu { color:#8ed9e9; font-weight:600; }
+  .sysprow.hot .syspcpu { color:#ffd479; }
+  .syspmem { color:#b6c9e2; font-size:7.5px; }
+  .syspmempct { color:#8ea8c9; font-size:7.5px; }
+  .syspruntime { color:#7f96b9; font-size:7.2px; }
+  .sysprow.dim { opacity:.48; }
+  .sysempty { grid-column:1 / -1; display:grid; place-items:center; min-height:180px; padding:16px;
+    color:#7d91b4; font-size:9px; text-align:center; line-height:1.45; }
+  .sysprocfoot { flex:0 0 auto; padding-top:4px; font-size:6.8px; line-height:1.3; color:#607599; letter-spacing:.1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  body.lite .syshard, body.lite .sysproc, body.lite .sysos { box-shadow:none; }
 </style>
 </head>
 <body>
@@ -936,84 +1035,45 @@
   </main>
 
   <main id="v3" class="sys hidden">
-    <section class="card" style="--accent:#22e0ff">
-      <div class="head"><span class="label">Máquina</span><span class="tag" id="s-host">—</span></div>
-      <div class="body" style="align-items:flex-start">
-        <div class="infocol">
-          <div class="big" id="s-os">—</div>
-          <div class="kv"><span>ligada há</span><b id="s-uptime">—</b></div>
-          <div class="kv"><span>núcleos</span><b id="s-cores">—</b></div>
-          <div class="kv"><span>relógio</span><b id="s-clock">—</b></div>
-          <div class="kv"><span>app</span><b>bandeja · porta 8090</b></div>
-        </div>
+    <section class="sysos">
+      <div class="sysosmain">
+        <span class="syslabel">estação de trabalho</span>
+        <div class="syshost" id="sys-host">—</div>
+        <div class="syswin" id="sys-win">—</div>
+      </div>
+      <div class="sysosmid">
+        <div class="sysomet"><span>arquitetura</span><b id="sys-arch">—</b></div>
+        <div class="sysomet"><span>atividade</span><b id="sys-uptime">—</b></div>
+        <div class="sysomet"><span>último boot</span><b id="sys-boot">—</b></div>
+      </div>
+      <div class="sysosright">
+        <div class="sysomet"><span>aplicativo</span><b id="sys-appver">—</b></div>
+        <div class="sysomet"><span>inicialização</span><b id="sys-firmware">—</b></div>
+        <div class="sysomet"><span>leitura</span><b id="sys-updated">—</b></div>
       </div>
     </section>
-
-    <section class="card" style="--accent:#2ee6c5">
-      <div class="head"><span class="label">Processador</span><span class="tag" id="s-cpupct">—</span></div>
-      <div class="body" style="align-items:flex-start">
-        <div class="infocol">
-          <div class="big" id="s-cpu">—</div>
-          <div class="kv"><span>clock atual</span><b id="s-mhz">—</b></div>
-          <div class="kv"><span>pico (1 s)</span><b id="s-peak">—</b></div>
-          <div class="kv"><span>temperatura</span><b id="s-cputemp">—</b></div>
-          <div class="kv"><span>potência</span><b id="s-cpupw">—</b></div>
-          <div class="bar"><i id="s-cpubar" style="width:0%"></i></div>
+    <div class="sysbody">
+      <section class="syshard">
+        <div class="syspanehead"><span>hardware &amp; sistema</span><span id="sys-hwmeta">carregando…</span></div>
+        <div class="syshwscroll" id="sys-hw"></div>
+      </section>
+      <section class="sysproc">
+        <div class="syspanehead"><span>processos</span><span id="sys-procmeta">—</span></div>
+        <div class="sysproctools">
+          <div class="syssearch">
+            <input id="sys-search" type="search" placeholder="nome ou PID" autocomplete="off" aria-label="buscar processo">
+            <button id="sys-clear" type="button" aria-label="limpar busca">×</button>
+          </div>
+          <div class="sysfilters" id="sys-filters"></div>
+          <div class="syshot" id="sys-hot">—</div>
         </div>
-      </div>
-    </section>
-
-    <section class="card" style="--accent:#ff9640">
-      <div class="head"><span class="label">Vídeo e temperatura</span><span class="tag" id="s-gpupct">—</span></div>
-      <div class="body" style="align-items:flex-start">
-        <div class="infocol">
-          <div class="big" id="s-gpu">—</div>
-          <div class="kv"><span>uso 3D</span><b id="s-gpuuse">—</b></div>
-          <div class="kv"><span>app no topo</span><b id="s-gputop">—</b></div>
-          <div class="kv"><span>temperatura</span><b id="s-gputemp">—</b></div>
-          <div class="kv"><span>hot spot</span><b id="s-gpuhot">—</b></div>
-          <div class="kv"><span>potência</span><b id="s-gpupw">—</b></div>
-          <div class="kv"><span>sensor</span><b id="s-tempsrc">—</b></div>
-          <div class="bar"><i id="s-gpubar" style="width:0%"></i></div>
+        <div class="sysptable">
+          <div class="sysphead" id="sys-phead"></div>
+          <div class="sysprocrows" id="sys-procrows"><div class="sysempty">aguardando leitura…</div></div>
         </div>
-      </div>
-    </section>
-
-    <section class="card" style="--accent:#6f8cff">
-      <div class="head"><span class="label">Memória</span><span class="tag" id="s-mempct">—</span></div>
-      <div class="body" style="align-items:flex-start">
-        <div class="infocol">
-          <div class="big" id="s-memtotal">—</div>
-          <div class="kv"><span>em uso</span><b id="s-memused">—</b></div>
-          <div class="kv"><span>livre</span><b id="s-memfree">—</b></div>
-          <div class="bar"><i id="s-membar" style="width:0%"></i></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="card" style="--accent:#ffb545">
-      <div class="head"><span class="label">Armazenamento</span><span class="tag" id="s-diskname">—</span></div>
-      <div class="body" style="align-items:flex-start">
-        <div class="infocol">
-          <div class="big" id="s-disktotal">—</div>
-          <div class="kv"><span>em uso</span><b id="s-diskused">—</b></div>
-          <div class="kv"><span>livre</span><b id="s-diskfree">—</b></div>
-          <div class="kv"><span>leitura / escrita</span><b id="s-diskio">—</b></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="card" style="--accent:#4f8bff">
-      <div class="head"><span class="label">Rede</span><span class="tag" id="s-iface">—</span></div>
-      <div class="body" style="align-items:flex-start">
-        <div class="infocol">
-          <div class="big" id="s-ip">—</div>
-          <div class="kv"><span>download</span><b id="s-down">—</b></div>
-          <div class="kv"><span>upload</span><b id="s-up">—</b></div>
-          <div class="kv"><span>no tablet</span><b>http://192.168.1.240:8090</b></div>
-        </div>
-      </div>
-    </section>
+        <div class="sysprocfoot">somente leitura · nenhum processo é encerrado automaticamente · atualização 2 s</div>
+      </section>
+    </div>
   </main>
 
   <main id="v4" class="studio hidden">
@@ -2191,6 +2251,7 @@
       last = d;
       if (window.SV2) SV2.onData(d);
       if (window.STEC) STEC.onData(d);
+      if (window.SYS) SYS.onData(d);
 
       el('host').textContent = d.host;
       el('uptime').textContent = 'ligado ' + upTime(d.uptime);
@@ -2239,7 +2300,6 @@
 
       setProcs(d.top);
       refreshInfo(d);
-      setSistema(d);
 
       var h = d.history;
       drawSpark(el('mem-spark'), h.mem, pal().mem, 0);
@@ -2276,6 +2336,7 @@
     for (var i = 0; i < 5; i++) el('v' + (i + 1)).classList.toggle('hidden', view !== i);
     if (window.SV2) SV2.onView(view);
     if (window.STEC) STEC.onView(view);
+    if (window.SYS) SYS.onView(view);
     if (last) {
       drawSpark(el('mem-spark'), last.history.mem, pal().mem, 100);
       drawSpark(el('gpu-spark'), last.history.gpu, pal().gpu, 100);
@@ -2302,54 +2363,6 @@
   if (location.hash === '#controles') { var kb = el('views').children[4]; kb.click(); }
   buildCanvas(); initInfoCards(); loadCfg();
 
-  function setSistema(d) {
-    var i = d.info || {};
-    el('s-host').textContent = d.host;
-    el('s-os').textContent = i.os || '—';
-    el('s-uptime').textContent = upTime(d.uptime);
-    el('s-cores').textContent = d.cpu.cores.length + ' threads';
-    el('s-clock').textContent = new Date().toLocaleTimeString('pt-BR');
-    el('s-cpupct').textContent = ni.format(d.cpu.total) + '%';
-    el('s-cpu').textContent = i.cpu || '—';
-    el('s-mhz').textContent = ni.format(d.cpu.mhz) + ' MHz';
-    el('s-peak').textContent = ni.format(Math.max.apply(null, d.cpu.cores)) + '%';
-    el('s-cpubar').style.width = Math.min(100, d.cpu.total) + '%';
-
-    el('s-gpupct').textContent = ni.format(d.gpu.percent) + '%';
-    el('s-gpu').textContent = i.gpu || d.gpu.name || '—';
-    el('s-gpuuse').textContent = ni.format(d.gpu.percent) + '%';
-    el('s-gputop').textContent = d.gpu.top ? d.gpu.top + ' · ' + nf.format(d.gpu.topval) + '%' : '—';
-
-    var tp = d.temp || {};
-    var deg = function (v) { return v > 0 ? nf.format(v).replace(',0', '') + ' °C' : 'n/d'; };
-    el('s-cputemp').textContent = deg(tp.cpu);
-    el('s-cpupw').textContent = tp.cpupw > 0 ? tp.cpupw.toFixed(0) + ' W' : 'n/d';
-    el('s-gputemp').textContent = deg(tp.gpu);
-    el('s-gpuhot').textContent = deg(tp.hot);
-    el('s-gpupw').textContent = tp.gpupw > 0 ? tp.gpupw.toFixed(0) + ' W' : 'n/d';
-    el('s-tempsrc').textContent = tp.src === 'lhm+afterburner' ? 'LibreHardwareMonitor + Afterburner'
-      : (tp.src === 'lhm' ? 'LibreHardwareMonitor'
-      : (tp.src === 'afterburner' ? 'Afterburner'
-      : (tp.src ? tp.src : 'nenhum — menu da bandeja: instalar driver de sensores')));
-    el('s-gpubar').style.width = Math.min(100, d.gpu.percent) + '%';
-
-    el('s-mempct').textContent = ni.format(d.mem.percent) + '%';
-    el('s-memtotal').textContent = size(d.mem.total);
-    el('s-memused').textContent = size(d.mem.used);
-    el('s-memfree').textContent = size(d.mem.total - d.mem.used);
-    el('s-membar').style.width = Math.min(100, d.mem.percent) + '%';
-
-    el('s-diskname').textContent = d.disk.name || '—';
-    el('s-disktotal').textContent = size(d.disk.total);
-    el('s-diskused').textContent = size(d.disk.used);
-    el('s-diskfree').textContent = size(d.disk.total - d.disk.used);
-    el('s-diskio').textContent = sr(d.disk.read) + ' / ' + sr(d.disk.write);
-
-    el('s-iface').textContent = d.net.iface || '—';
-    el('s-ip').textContent = i.ip || '—';
-    el('s-down').textContent = sr(d.net.down);
-    el('s-up').textContent = sr(d.net.up);
-  }
   tick(); setInterval(tick, 1000);
 })();
 </script>
@@ -3186,6 +3199,506 @@
     var gap = state.range >= 86400 ? 30000 : state.range >= 3600 ? 10000 : 5000;
     if (Date.now() - state.lastFetch >= gap) load();
   }, 1000);
+})();
+
+/* Snoop View 2.0 — etapa 04: central do sistema e processos (somente leitura) */
+(function () {
+  var el = function (id) { return document.getElementById(id); };
+  var NF0 = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
+  var NF1 = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  var state = {
+    open: false, last: null, sys: null, sysAt: 0, sysLoading: false,
+    procs: [], total: 0, procAt: 0, procLoading: false,
+    q: '', filter: 'all', sort: 'cpu', dir: -1, timer: null, shown: 0, matched: 0,
+    hwCount: 0
+  };
+  var FILTERS = [
+    { k: 'all', l: 'todos' },
+    { k: 'user', l: 'usuário' },
+    { k: 'service', l: 'serviços' },
+    { k: 'active', l: 'ativos' }
+  ];
+  var HEADS = [
+    { k: 'name', l: 'processo', num: false },
+    { k: 'pid', l: 'pid', num: false },
+    { k: 'cpu', l: 'cpu', num: true },
+    { k: 'mem', l: 'memória', num: true },
+    { k: 'memPct', l: '%', num: true },
+    { k: 'runtime', l: 'tempo', num: true }
+  ];
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function num(v, d) {
+    if (typeof v !== 'number' || !isFinite(v)) return '—';
+    return d === 1 ? NF1.format(v) : NF0.format(v);
+  }
+  function bytes(v) {
+    if (typeof v !== 'number' || !isFinite(v) || v < 0) return '—';
+    var u = ['B', 'KB', 'MB', 'GB', 'TB'];
+    var i = 0;
+    while (v >= 1024 && i < u.length - 1) { v /= 1024; i++; }
+    return num(v, i === 0 ? 0 : 1) + ' ' + u[i];
+  }
+  function rate(v) { return (typeof v === 'number' && isFinite(v) && v >= 0) ? bytes(v) + '/s' : '—'; }
+  function mhz(v) {
+    if (typeof v !== 'number' || !isFinite(v) || v <= 0) return '—';
+    return v >= 1000 ? num(v / 1000, 1) + ' GHz' : num(v, 0) + ' MHz';
+  }
+  function speed(v) {
+    if (typeof v !== 'number' || !isFinite(v) || v <= 0) return '—';
+    if (v >= 1000000000) return num(v / 1000000000, v >= 10000000000 ? 0 : 1) + ' Gb/s';
+    if (v >= 1000000) return num(v / 1000000, 0) + ' Mb/s';
+    return num(v, 0) + ' b/s';
+  }
+  function temp(v) {
+    if (typeof v !== 'number' || !isFinite(v) || v <= 0) return '—';
+    return NF1.format(v).replace(',0', '') + ' °C';
+  }
+  function watt(v) {
+    if (typeof v !== 'number' || !isFinite(v) || v <= 0) return '—';
+    return num(v, 0) + ' W';
+  }
+  function pct(v) {
+    if (typeof v !== 'number' || !isFinite(v) || v < 0) return '—';
+    if (v > 0 && v < 0.1) return '<0,1%';
+    return num(v, 0) + '%';
+  }
+  function pct1(v) {
+    if (typeof v !== 'number' || !isFinite(v) || v < 0) return '—';
+    if (v > 0 && v < 0.1) return '<0,1%';
+    return NF1.format(v) + '%';
+  }
+  function dur(sec) {
+    if (typeof sec !== 'number' || !isFinite(sec) || sec < 0) return '—';
+    sec = Math.floor(sec);
+    var d = Math.floor(sec / 86400), h = Math.floor((sec % 86400) / 3600), m = Math.floor((sec % 3600) / 60);
+    if (d > 0) return d + 'd ' + h + 'h';
+    if (h > 0) return h + 'h ' + m + 'm';
+    if (m > 0) return m + 'm';
+    return sec + 's';
+  }
+  function dt(s, short) {
+    if (!s) return '—';
+    var d = new Date(s);
+    if (isNaN(d.getTime())) return '—';
+    var p = function (n) { return (n < 10 ? '0' : '') + n; };
+    var day = p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear();
+    var hm = p(d.getHours()) + ':' + p(d.getMinutes());
+    return short ? day.slice(0, 5) + ' ' + hm : day + ' ' + hm;
+  }
+  function ago(ts) {
+    if (!ts) return '—';
+    var s = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+    if (s < 3) return 'agora';
+    if (s < 60) return 'há ' + s + 's';
+    return 'há ' + Math.floor(s / 60) + 'min';
+  }
+  function mac(v) {
+    if (!v) return '—';
+    var s = String(v).toUpperCase(), out = '';
+    for (var i = 0; i < s.length; i += 2) out += (i ? '-' : '') + s.substr(i, 2);
+    return out;
+  }
+  function statusTxt(v) {
+    if (!v) return '—';
+    if (v === 'Up') return 'conectada';
+    if (v === 'Down') return 'desligada';
+    return v;
+  }
+  function cleanWin(s) { return String(s || '').replace(/^Microsoft /, ''); }
+  function row(l, v) {
+    var t = String(v == null ? '—' : v);
+    return '<div class="syshwrow"><span>' + esc(l) + '</span><b title="' + esc(t) + '">' + esc(t) + '</b></div>';
+  }
+  function rowH(l, v) {
+    return '<div class="syshwrow"><span>' + esc(l) + '</span><b>' + v + '</b></div>';
+  }
+  function item(l, v, cls) {
+    var t = String(v == null ? '—' : v);
+    return '<div class="syshwitem"><span title="' + esc(t) + '">' + esc(l) + '</span><b class="' + (cls || '') + '" title="' + esc(t) + '">' + esc(t) + '</b></div>';
+  }
+  function section(title, tone, right, body) {
+    return '<section class="syshwsection" style="--sc:' + tone + '"><div class="syshwhead"><span>' + esc(title) +
+      '</span><span>' + esc(right || '') + '</span></div>' + body + '</section>';
+  }
+
+  function buildHead() {
+    var h = '';
+    for (var i = 0; i < HEADS.length; i++) {
+      var x = HEADS[i];
+      h += '<button type="button" data-psort="' + x.k + '"' + (x.num ? ' class="num"' : '') + '>' + x.l + '<i></i></button>';
+    }
+    el('sys-phead').innerHTML = h;
+    updateHead();
+    el('sys-phead').addEventListener('click', function (ev) {
+      var b = ev.target;
+      while (b && b.tagName !== 'BUTTON') b = b.parentNode;
+      if (!b || !b.getAttribute('data-psort')) return;
+      var k = b.getAttribute('data-psort');
+      if (state.sort === k) state.dir = -state.dir;
+      else { state.sort = k; state.dir = k === 'name' ? 1 : -1; }
+      renderProcs();
+      updateHead();
+    });
+  }
+  function updateHead() {
+    var bs = el('sys-phead').getElementsByTagName('button');
+    for (var i = 0; i < bs.length; i++) {
+      var k = bs[i].getAttribute('data-psort');
+      bs[i].className = (HEADS[i].num ? 'num' : '') + (state.sort === k ? ' on' : '');
+      var arrow = bs[i].getElementsByTagName('i')[0];
+      if (arrow) arrow.textContent = state.sort === k ? (state.dir > 0 ? '↑' : '↓') : '';
+    }
+  }
+  function buildFilters() {
+    var h = '';
+    for (var i = 0; i < FILTERS.length; i++)
+      h += '<button type="button" data-pf="' + FILTERS[i].k + '">' + FILTERS[i].l + '</button>';
+    el('sys-filters').innerHTML = h;
+    el('sys-filters').addEventListener('click', function (ev) {
+      var b = ev.target;
+      while (b && b.tagName !== 'BUTTON') b = b.parentNode;
+      if (!b || !b.getAttribute('data-pf')) return;
+      state.filter = b.getAttribute('data-pf');
+      var bs = el('sys-filters').getElementsByTagName('button');
+      for (var i = 0; i < bs.length; i++) bs[i].className = bs[i].getAttribute('data-pf') === state.filter ? 'on' : '';
+      renderProcs();
+    });
+    var bs = el('sys-filters').getElementsByTagName('button');
+    for (var j = 0; j < bs.length; j++) bs[j].className = bs[j].getAttribute('data-pf') === state.filter ? 'on' : '';
+  }
+
+  function procVisible(p) {
+    if (state.q) {
+      var q = state.q.toLowerCase();
+      var nm = String(p.name || '').toLowerCase();
+      if (nm.indexOf(q) < 0 && String(p.pid).indexOf(q) < 0) return false;
+    }
+    if (state.filter === 'user') return p.session > 0;
+    if (state.filter === 'service') return p.session === 0;
+    if (state.filter === 'active') return typeof p.cpu === 'number' && p.cpu > 0.05;
+    return true;
+  }
+
+  function procCompare(a, b) {
+    var k = state.sort, av, bv;
+    if (k === 'name') {
+      av = String(a.name || '').toLowerCase(); bv = String(b.name || '').toLowerCase();
+      var c = av < bv ? -1 : av > bv ? 1 : 0;
+      if (c !== 0) return c * state.dir;
+      return (a.pid - b.pid) * state.dir;
+    }
+    av = typeof a[k] === 'number' ? a[k] : -1;
+    bv = typeof b[k] === 'number' ? b[k] : -1;
+    if (av === bv) return (a.pid - b.pid) * state.dir;
+    return (av - bv) * state.dir;
+  }
+
+  function renderProcs() {
+    var all = state.procs || [], arr = [], i;
+    for (i = 0; i < all.length; i++) if (procVisible(all[i])) arr.push(all[i]);
+    arr.sort(procCompare);
+    state.matched = arr.length;
+
+    var hot = {}, topCpu = null, topMem = null;
+    var cs = all.slice().sort(function (a, b) { return (b.cpu || -1) - (a.cpu || -1); });
+    for (i = 0; i < cs.length && i < 3; i++) if (cs[i].cpu > 0.5) hot[cs[i].pid] = i + 1;
+    for (i = 0; i < all.length; i++) {
+      if (all[i].cpu > 0 && (!topCpu || all[i].cpu > topCpu.cpu)) topCpu = all[i];
+      if (all[i].mem > 0 && (!topMem || all[i].mem > topMem.mem)) topMem = all[i];
+    }
+    var hh = el('sys-hot');
+    if (hh) {
+      if (!topCpu && !topMem) hh.innerHTML = '—';
+      else {
+        var ht = '';
+        if (topCpu) ht += 'cpu <b title="' + esc(topCpu.name) + ' · PID ' + topCpu.pid + '">' + esc(topCpu.name) + '</b> <em>' + pct1(topCpu.cpu) + '</em>';
+        if (topMem) ht += (ht ? ' · ' : '') + 'ram <b title="' + esc(topMem.name) + ' · PID ' + topMem.pid + '">' + esc(topMem.name) + '</b> ' + bytes(topMem.mem);
+        hh.innerHTML = ht;
+      }
+    }
+
+    var shown = arr;
+    state.shown = shown.length;
+    var h = '';
+    for (i = 0; i < shown.length; i++) {
+      var p = shown[i];
+      var rank = hot[p.pid] || 0;
+      var cls = 'sysprow' + (rank ? ' hot' : '') + (rank === 1 ? ' top1' : '') + (p.cpu < 0 ? ' dim' : '');
+      h += '<div class="' + cls + '" data-pid="' + p.pid + '" title="' + esc(p.name) + ' · PID ' + p.pid + '">' +
+        '<div class="syspname"><i></i><span>' + esc(p.name) + '</span></div>' +
+        '<div class="sysppid">' + p.pid + '</div>' +
+        '<div class="syspcpu">' + (p.cpu < 0 ? '—' : pct1(p.cpu)) + '</div>' +
+        '<div class="syspmem">' + bytes(p.mem) + '</div>' +
+        '<div class="syspmempct">' + (p.memPct < 0 ? '—' : pct1(p.memPct)) + '</div>' +
+        '<div class="syspruntime">' + dur(p.runtime) + '</div></div>';
+    }
+    if (!h) {
+      h = '<div class="sysempty">' + (all.length ? 'nenhum processo corresponde à busca ou ao filtro.' : 'aguardando leitura de processos…') + '</div>';
+    }
+    var box = el('sys-procrows'), st = box.scrollTop;
+    box.innerHTML = h;
+    box.scrollTop = st;
+    updateProcMeta();
+  }
+
+  function updateProcMeta() {
+    var parts = [];
+    if (state.shown < state.matched) parts.push('<b>' + state.shown + '</b> de ' + state.matched);
+    else parts.push('<b>' + state.matched + '</b> de ' + state.total);
+    if (state.matched !== state.total) parts.push(state.total + ' no PC');
+    if (state.procAt) parts.push(ago(state.procAt));
+    el('sys-procmeta').innerHTML = parts.join(' · ');
+  }
+
+  function updateAges() {
+    if (!state.open) return;
+    if (state.sysAt) el('sys-updated').textContent = ago(state.sysAt);
+    if (state.procAt) updateProcMeta();
+  }
+
+  function updateLive(d) {
+    if (!d) return;
+    state.last = d;
+    var c = d.cpu || {}, g = d.gpu || {}, m = d.mem || {}, n = d.net || {}, t = d.temp || {}, disk = d.disk || {};
+    var x;
+    x = el('sys-live-cpu'); if (x) x.textContent = pct(c.total);
+    x = el('sys-live-cpumhz'); if (x) x.textContent = mhz(c.mhz);
+    x = el('sys-live-cputemp'); if (x) x.textContent = temp(t.cpu);
+    x = el('sys-live-cpupower'); if (x) x.textContent = watt(t.cpupw);
+    x = el('sys-live-cpumax'); if (x) x.textContent = temp(c.maxtemp);
+    x = el('sys-live-gpu'); if (x) x.textContent = pct(g.percent);
+    x = el('sys-live-gputemp'); if (x) x.textContent = temp(t.gpu);
+    x = el('sys-live-gpuhot'); if (x) x.textContent = temp(t.hot);
+    x = el('sys-live-gpupower'); if (x) x.textContent = watt(t.gpupw);
+    x = el('sys-live-vram');
+    if (x) {
+      var v = g.vram || {};
+      x.textContent = (v.used >= 0 && v.total >= 0)
+        ? bytes(v.used * 1048576) + ' / ' + bytes(v.total * 1048576)
+        : '—';
+    }
+    x = el('sys-live-mem'); if (x) x.textContent = pct(m.percent);
+    x = el('sys-live-memused'); if (x) x.textContent = bytes(m.used);
+    x = el('sys-live-memfree'); if (x) x.textContent = bytes(m.total - m.used);
+    x = el('sys-live-diskio'); if (x) x.textContent = 'lê ' + rate(disk.read) + ' · grava ' + rate(disk.write);
+    x = el('sys-live-net'); if (x) x.textContent = '↓' + rate(n.down) + ' · ↑' + rate(n.up);
+    if (state.sys && state.sys.os) {
+      var up = state.sys.os.uptime + (state.sysAt ? (Date.now() - state.sysAt) / 1000 : 0);
+      x = el('sys-uptime'); if (x) x.textContent = dur(up);
+    } else {
+      x = el('sys-uptime'); if (x) x.textContent = dur(d.uptime);
+    }
+  }
+
+  function buildSystem(j) {
+    state.sys = j;
+    state.sysAt = Date.now();
+    var os = j.os || {}, app = j.app || {}, machine = j.machine || {}, c = j.cpu || {};
+    var board = j.board || {}, bios = j.bios || {}, ram = j.ram || {}, gn = j.gpuNow || {};
+    var gpus = j.gpus || [], drives = j.drives || [], vols = j.volumes || [], ifaces = j.interfaces || [], devs = j.devices || [];
+    el('sys-host').textContent = j.host || '—';
+    var win = cleanWin(os.caption || 'Windows');
+    if (os.display) win += ' · ' + os.display;
+    if (os.build) win += ' · build ' + os.build;
+    el('sys-win').textContent = win;
+    el('sys-arch').textContent = (os.arch || '—') + (c.arch ? ' · ' + c.arch : '');
+    el('sys-uptime').textContent = dur(os.uptime);
+    el('sys-boot').textContent = dt(os.boot, true);
+    el('sys-appver').textContent = 'v' + (app.version || '—') + (app.stage ? ' · etapa ' + app.stage : '');
+    el('sys-firmware').textContent = (machine.firmware || '—') + (machine.secureBoot && machine.secureBoot !== '—' ? ' · SB ' + machine.secureBoot : '');
+    el('sys-updated').textContent = 'agora';
+
+    var h = '';
+    var cpuSub = [c.vendor, c.socket ? 'socket ' + c.socket : ''].filter(function (v) { return !!v; }).join(' · ');
+    h += section('processador', '#22d3ee', c.cores + 'c / ' + c.threads + 't',
+      '<div class="syshwbig">' + esc(c.name || '—') + '</div>' +
+      (cpuSub ? '<div class="syshwsub">' + esc(cpuSub) + '</div>' : '') +
+      row('núcleos', c.cores + ' núcleos · ' + c.threads + ' threads') +
+      row('base', mhz(c.base)) +
+      rowH('agora', '<b id="sys-live-cpu">—</b> <em>·</em> <b id="sys-live-cpumhz">—</b>') +
+      rowH('temperatura', '<b id="sys-live-cputemp">—</b> <em>·</em> <b id="sys-live-cpupower">—</b>') +
+      rowH('máxima', '<b id="sys-live-cpumax">—</b>') +
+      row('cache', (c.l2 > 0 ? num(c.l2 / 1024, 1) + ' MB L2' : '—') + (c.l3 > 0 ? ' · ' + num(c.l3 / 1024, 1) + ' MB L3' : '')));
+    h += section('placa-mãe', '#4f8bff', board.vendor || '',
+      '<div class="syshwbig">' + esc(board.model || '—') + '</div>' +
+      row('versão', board.version || '—') + row('serial', board.serial || '—'));
+    h += section('BIOS', '#a78bfa', bios.vendor || '',
+      '<div class="syshwbig">' + esc(bios.version || '—') + '</div>' +
+      row('data', bios.date || '—') + row('firmware', machine.firmware || '—') +
+      row('secure boot', machine.secureBoot || '—'));
+    var gname = gn.name || (gpus[0] && gpus[0].name) || '—';
+    var gbody = '<div class="syshwbig">' + esc(gname) + '</div>';
+    for (var gi = 0; gi < gpus.length; gi++) {
+      var gx = gpus[gi];
+      gbody += row('GPU ' + (gi + 1), gx.name || '—');
+      if (gx.driver) gbody += row('driver', gx.driver);
+    }
+    gbody += rowH('agora', '<b id="sys-live-gpu">—</b> <em>·</em> <b id="sys-live-gputemp">—</b>');
+    gbody += rowH('hot spot · potência', '<b id="sys-live-gpuhot">—</b> <em>·</em> <b id="sys-live-gpupower">—</b>');
+    gbody += rowH('VRAM', '<b id="sys-live-vram">—</b>');
+    h += section('vídeo', '#ff9640', gn.percent >= 0 ? pct(gn.percent) : '—', gbody);
+    var mods = ram.modules || [];
+    var rbody = '<div class="syshwbig">' + bytes(ram.total) + '</div>' +
+      '<div class="syshwsub">' + esc(ram.type || 'RAM') + (ram.speed ? ' · ' + num(ram.speed, 0) + ' MT/s' : '') +
+      ' · ' + (ram.usedSlots >= 0 ? ram.usedSlots : '—') + '/' + (ram.slots >= 0 ? ram.slots : '—') + ' slots</div>' +
+      rowH('em uso', '<b id="sys-live-mem">—</b> <em>·</em> <b id="sys-live-memused">—</b>') +
+      rowH('livre', '<b id="sys-live-memfree">—</b>');
+    for (var mi = 0; mi < Math.min(4, mods.length); mi++) {
+      var mo = mods[mi];
+      rbody += item((mo.slot || 'módulo') + ' · ' + num(mo.size, 0) + ' GB', (mo.speed ? num(mo.speed, 0) + ' MT/s' : '—'));
+    }
+    h += section('memória', '#6f8cff', pct(state.last && state.last.mem ? state.last.mem.percent : -1), rbody);
+    var dbody = rowH('tráfego', '<b id="sys-live-diskio">—</b>');
+    if (!drives.length) dbody += '<div class="syshwsub">sem discos físicos identificados</div>';
+    for (var di = 0; di < drives.length; di++) {
+      var dv = drives[di];
+      var meta = [dv.media, dv.bus, dv.letters].filter(function (v) { return !!v; }).join(' · ');
+      dbody += '<div class="syshwitem"><span title="' + esc(dv.model) + '">' + esc(dv.model || ('disco ' + dv.index)) + '</span><b>' + bytes(dv.size) + '</b></div>';
+      var dextra = [];
+      if (dv.health) dextra.push(dv.health);
+      if (dv.temp > 0) dextra.push(temp(dv.temp));
+      if (dv.powerOn > 0) dextra.push(num(dv.powerOn, 0) + ' h ligado');
+      if (dv.wear >= 0) dextra.push('desgaste ' + pct(dv.wear));
+      if (meta || dextra.length) dbody += '<div class="syshwsub">' + esc(meta || '') + (dextra.length ? (meta ? ' · ' : '') + esc(dextra.join(' · ')) : '') + '</div>';
+    }
+    if (vols.length) {
+      var vtxt = [];
+      for (var vi = 0; vi < vols.length; vi++) {
+        var vv = vols[vi], used = vv.total > 0 ? (vv.total - vv.free) * 100 / vv.total : -1;
+        vtxt.push(vv.id + ' ' + pct(used) + ' usado');
+      }
+      dbody += row('volumes', vtxt.join(' · '));
+    }
+    h += section('armazenamento', '#fbbf24', drives.length + ' físico' + (drives.length === 1 ? '' : 's'), dbody);
+    var nbody = rowH('agora', '<b id="sys-live-net">—</b>');
+    if (!ifaces.length) nbody += '<div class="syshwsub">nenhuma interface identificada</div>';
+    for (var ni2 = 0; ni2 < ifaces.length; ni2++) {
+      var nf = ifaces[ni2];
+      var ns = statusTxt(nf.status) + (nf.speed > 0 ? ' · ' + speed(nf.speed) : '');
+      var nt = nf.type || '';
+      if (/bluetooth/i.test(nf.name + ' ' + (nf.description || ''))) nt = 'Bluetooth';
+      else if (nt.toLowerCase() === String(nf.name || '').toLowerCase()) nt = '';
+      nbody += '<div class="syshwitem"><span title="' + esc(nf.name) + '">' + esc(nf.name) + (nt ? ' <em>(' + esc(nt) + ')</em>' : '') + '</span><b class="' + (nf.up ? 'on' : 'off') + '">' + esc(ns) + '</b></div>';
+      nbody += '<div class="syshwsub">' + esc(nf.ip || 'sem IPv4') + (nf.gateway ? ' · gw ' + esc(nf.gateway) : '') + (nf.mac ? ' · ' + esc(mac(nf.mac)) : '') + '</div>';
+    }
+    h += section('rede', '#2ee6c2', (j.activeIface || '—'), nbody);
+    var devbody = '';
+    if (!devs.length) devbody = '<div class="syshwsub">nenhum dispositivo USB identificado pelo Windows</div>';
+    else {
+      for (var dvi = 0; dvi < devs.length; dvi++) {
+        var dd = devs[dvi];
+        devbody += '<div class="syshwitem"><span title="' + esc(dd.name) + '">' + esc(dd.name) + '</span><b class="' + (dd.status === 'OK' ? 'on' : (dd.status ? 'off' : '')) + '">' + esc(dd.status || '—') + '</b></div>';
+        var dm = [dd.vendor, dd.class].filter(function (v) { return !!v; }).join(' · ');
+        if (dm) devbody += '<div class="syshwsub">' + esc(dm) + '</div>';
+      }
+    }
+    h += section('dispositivos conectados', '#a78bfa', (devs.length && devs.length < j.deviceTotal ? devs.length + ' de ' + j.deviceTotal : (j.deviceTotal || 0)) + ' USB/PnP', devbody);
+    h += section('sistema operacional', '#22d3ee', os.arch || '—',
+      '<div class="syshwbig">' + esc(cleanWin(os.caption || '—')) + '</div>' +
+      row('versão', os.version || '—') + row('build', os.build || '—') +
+      row('instalação', dt(os.install)) + row('boot', dt(os.boot)) + row('uptime', dur(os.uptime)) +
+      row('unidade', os.systemDrive || '—') +
+      row('boot device', os.bootDevice || '—') + row('domínio', os.domain || '—') +
+      row('máquina', [machine.vendor, machine.model].filter(function (v) { return !!v; }).join(' · ') || '—') +
+      row('aplicativo', 'Snoop View v' + (app.version || '—') + ' · etapa ' + (app.stage || '—')) +
+      row('app iniciado', dt(app.started)) + row('app ligado', dur(app.uptime)));
+    var box = el('sys-hw'), st = box.scrollTop;
+    box.innerHTML = h;
+    box.scrollTop = st;
+    state.hwCount = 9;
+    el('sys-hwmeta').textContent = state.hwCount + ' categorias · ' + ago(state.sysAt);
+    updateLive(state.last);
+  }
+
+  function loadSystem(force) {
+    if (state.sysLoading) return;
+    if (!force && state.sysAt && Date.now() - state.sysAt < 20000) return;
+    state.sysLoading = true;
+    el('sys-hwmeta').textContent = 'lendo inventário…';
+    fetch('/api/system', { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error('http ' + r.status);
+      return r.json();
+    }).then(function (j) {
+      state.sysLoading = false;
+      buildSystem(j);
+    }).catch(function () {
+      state.sysLoading = false;
+      if (!state.sys) el('sys-hw').innerHTML = '<div class="sysempty">não foi possível ler o inventário do computador.<br>os processos continuam disponíveis.</div>';
+      el('sys-hwmeta').textContent = 'falha ao ler inventário';
+    });
+  }
+
+  function loadProcs() {
+    if (state.procLoading) return;
+    state.procLoading = true;
+    fetch('/api/processes', { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error('http ' + r.status);
+      return r.json();
+    }).then(function (j) {
+      state.procLoading = false;
+      state.procs = j.items || [];
+      state.total = typeof j.total === 'number' ? j.total : state.procs.length;
+      state.procAt = Date.now();
+      if (state.open) renderProcs();
+    }).catch(function () {
+      state.procLoading = false;
+      if (state.open && !state.procs.length) el('sys-procrows').innerHTML = '<div class="sysempty">sem leitura de processos.<br>o painel tenta novamente a cada 2 s.</div>';
+    });
+  }
+
+  function openSys() {
+    if (state.open) return;
+    state.open = true;
+    if (state.last) updateLive(state.last);
+    if (!state.sys) loadSystem(true); else loadSystem(false);
+    loadProcs();
+    if (!state.timer) {
+      state.timer = setInterval(function () {
+        if (!state.open) return;
+        if (!document.hidden) {
+          loadProcs();
+          if (!state.sysAt || Date.now() - state.sysAt > 20000) loadSystem(false);
+          updateAges();
+        }
+      }, 2000);
+    }
+  }
+  function closeSys() {
+    state.open = false;
+    if (state.timer) { clearInterval(state.timer); state.timer = null; }
+  }
+  function onData(d) {
+    state.last = d;
+    if (!state.open) return;
+    updateLive(d);
+    updateAges();
+  }
+  function onView(v) {
+    if (v === 2) openSys(); else closeSys();
+  }
+
+  el('sys-search').addEventListener('input', function () {
+    state.q = this.value || '';
+    el('sys-clear').className = state.q ? 'on' : '';
+    renderProcs();
+  });
+  el('sys-clear').addEventListener('click', function () {
+    var q = el('sys-search'); q.value = ''; state.q = ''; q.className = '';
+    el('sys-clear').className = '';
+    renderProcs();
+    q.focus();
+  });
+
+  window.SYS = { onData: onData, onView: onView };
+  buildHead();
+  buildFilters();
+  renderProcs();
+  updateAges();
+  if (!el('v3').classList.contains('hidden')) openSys();
 })();
 </script>
 </body>

@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.IO.MemoryMappedFiles;
+using System.Globalization;
 using System.Linq;
 using System.Management;
 using System.Net;
@@ -17,9 +18,14 @@ namespace SnoopMon
 {
     static class Program
     {
+        public const string AppVersion = "2.0.0";
+        public const string AppStage = "04";
+        public static DateTime StartedAt = DateTime.Now;
+
         [STAThread]
         static void Main()
         {
+            StartedAt = DateTime.Now;
             Application.EnableVisualStyles();
             ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
             using (var app = new TrayApp()) Application.Run(app);
@@ -66,6 +72,15 @@ namespace SnoopMon
         public int GpuFan = -1;
         public string TempSrc = "";
         public List<string[]> Top = new List<string[]>();
+        public List<ProcSample> Processes = new List<ProcSample>();
+    }
+
+    public class ProcSample
+    {
+        public string Name = "";
+        public int Pid;
+        public double Cpu = -1, Mem = -1, MemPct = -1, Runtime = -1;
+        public int Session = -1;
     }
 
     public class DiskStat
@@ -616,7 +631,13 @@ namespace SnoopMon
 
     public static class UpTime
     {
-        public static readonly TimeSpan Elapsed = TimeSpan.FromMilliseconds(Environment.TickCount);
+        [DllImport("kernel32.dll")]
+        static extern ulong GetTickCount64();
+
+        public static TimeSpan Elapsed
+        {
+            get { return TimeSpan.FromMilliseconds(GetTickCount64()); }
+        }
     }
 
     // Dados estaticos da RAM (tipo, velocidade, slots e modulos). Cache de 10 min.
@@ -1493,6 +1514,8 @@ namespace SnoopMon
         public List<double> GpuTempHist = new List<double>();
         readonly PdhCounter pdh = new PdhCounter();
         Dictionary<int, TimeSpan> prevProc = new Dictionary<int, TimeSpan>();
+        Dictionary<int, ProcMeta> procMeta = new Dictionary<int, ProcMeta>();
+        DateTime prevProcAt = DateTime.MinValue;
         int samples;
         ulong prevRx, prevTx;
         DateTime prevNet = DateTime.UtcNow;
@@ -1614,7 +1637,8 @@ namespace SnoopMon
                 if (string.IsNullOrEmpty(gpuName)) gpuName = QueryGpuName();
                 m.GpuName = gpuName;
 
-                m.Top = TopProcesses();
+                m.Processes = CaptureProcesses(m.MemTotal);
+                m.Top = TopFromProcesses(m.Processes);
                 m.GpuItems = pdh.GpuItemCount;
                 m.GpuTop = pdh.GpuTopName; m.GpuTopValue = pdh.GpuTopValue;
                 PdhDebug.Value = pdh.Debug;
@@ -1699,41 +1723,112 @@ namespace SnoopMon
             return "GPU";
         }
 
-        List<string[]> TopProcesses()
+        class ProcMeta
         {
-            var list = new List<string[]>();
+            public string Name = "";
+            public DateTime Start = DateTime.MinValue;
+        }
+
+        class TopAgg
+        {
+            public string Name = "";
+            public double Cpu;
+            public long Mem;
+        }
+
+        // Le uma vez por amostra, calcula CPU pelo intervalo real e devolve a lista
+        // completa por PID. Nada e encerrado: a leitura e somente diagnostica.
+        List<ProcSample> CaptureProcesses(double totalRam)
+        {
+            var list = new List<ProcSample>();
+            var nextPrev = new Dictionary<int, TimeSpan>();
+            var nextMeta = new Dictionary<int, ProcMeta>();
+            DateTime nowAt = DateTime.UtcNow;
+            double elapsed = prevProcAt == DateTime.MinValue ? 0 : Math.Max(0.2, (nowAt - prevProcAt).TotalSeconds);
+            int cores = Math.Max(1, Environment.ProcessorCount);
             try
             {
-                int cores = Math.Max(1, Environment.ProcessorCount);
-                var now = new Dictionary<int, TimeSpan>();
-                var scored = new List<KeyValuePair<string, double>>();
-                var memOf = new Dictionary<string, long>();
                 foreach (var p in Process.GetProcesses())
                 {
+                    int pid = -1;
+                    string name = "";
                     try
                     {
-                        TimeSpan t = p.TotalProcessorTime;
-                        now[p.Id] = t;
-                        if (prevProc.ContainsKey(p.Id))
+                        pid = p.Id;
+                        try { name = p.ProcessName; } catch { }
+                        if (string.IsNullOrEmpty(name)) name = "processo " + pid;
+
+                        var item = new ProcSample();
+                        item.Pid = pid;
+                        item.Name = name;
+
+                        try
                         {
-                            double ms = (t - prevProc[p.Id]).TotalMilliseconds;
-                            scored.Add(new KeyValuePair<string, double>(p.ProcessName, ms > 0 ? ms / cores / 10.0 : 0));
-                            memOf[p.ProcessName] = p.WorkingSet64;
+                            TimeSpan t = p.TotalProcessorTime;
+                            nextPrev[pid] = t;
+                            TimeSpan before;
+                            if (prevProc.TryGetValue(pid, out before) && elapsed > 0)
+                            {
+                                double ms = (t - before).TotalMilliseconds;
+                                item.Cpu = Math.Max(0, Math.Min(100, ms / (elapsed * 1000.0 * cores) * 100.0));
+                            }
                         }
+                        catch { }
+
+                        try
+                        {
+                            long ws = p.WorkingSet64;
+                            item.Mem = ws;
+                            item.MemPct = totalRam > 0 ? ws * 100.0 / totalRam : -1;
+                        }
+                        catch { }
+
+                        ProcMeta meta;
+                        if (!procMeta.TryGetValue(pid, out meta) || !string.Equals(meta.Name, name, StringComparison.OrdinalIgnoreCase))
+                        {
+                            meta = new ProcMeta();
+                            meta.Name = name;
+                            try { meta.Start = p.StartTime; } catch { }
+                        }
+                        nextMeta[pid] = meta;
+                        if (meta.Start != DateTime.MinValue)
+                        {
+                            double sec = (DateTime.Now - meta.Start).TotalSeconds;
+                            if (sec >= 0) item.Runtime = sec;
+                        }
+
+                        try { item.Session = p.SessionId; } catch { }
+                        list.Add(item);
                     }
                     catch { }
+                    finally { try { p.Dispose(); } catch { } }
                 }
-                prevProc = now;
-                list = scored.OrderByDescending(k => k.Value).Take(8)
-                    .Select(k => new string[] {
-                        k.Key,
-                        Math.Min(100, k.Value).ToString("F1", System.Globalization.CultureInfo.InvariantCulture),
-                        (memOf.ContainsKey(k.Key) ? memOf[k.Key] : 0).ToString(System.Globalization.CultureInfo.InvariantCulture)
-                    })
-                    .ToList();
             }
             catch { }
-            return list;
+            prevProc = nextPrev;
+            procMeta = nextMeta;
+            prevProcAt = nowAt;
+            return list.OrderByDescending(x => x.Cpu).ThenByDescending(x => x.Mem).ToList();
+        }
+
+        List<string[]> TopFromProcesses(List<ProcSample> procs)
+        {
+            var groups = new Dictionary<string, TopAgg>(StringComparer.OrdinalIgnoreCase);
+            foreach (var p in procs)
+            {
+                TopAgg g;
+                if (!groups.TryGetValue(p.Name, out g)) { g = new TopAgg(); g.Name = p.Name; groups[p.Name] = g; }
+                if (p.Cpu > 0) g.Cpu += p.Cpu;
+                if (p.Mem > g.Mem) g.Mem = (long)p.Mem;
+            }
+            return groups.Values.Where(g => g.Cpu > 0)
+                .OrderByDescending(g => g.Cpu).Take(8)
+                .Select(g => new string[] {
+                    g.Name,
+                    Math.Min(100, g.Cpu).ToString("F1", System.Globalization.CultureInfo.InvariantCulture),
+                    g.Mem.ToString(System.Globalization.CultureInfo.InvariantCulture)
+                })
+                .ToList();
         }
     }
 
@@ -1836,6 +1931,20 @@ namespace SnoopMon
                         if (path == "/api/live")
                         {
                             byte[] data = Encoding.UTF8.GetBytes(Snapshot.ToJson(sampler));
+                            ctx.Response.ContentType = "application/json; charset=utf-8";
+                            ctx.Response.Headers["Cache-Control"] = "no-store";
+                            ctx.Response.OutputStream.Write(data, 0, data.Length);
+                        }
+                        else if (path == "/api/system")
+                        {
+                            byte[] data = Encoding.UTF8.GetBytes(SystemApi.ToJson(sampler));
+                            ctx.Response.ContentType = "application/json; charset=utf-8";
+                            ctx.Response.Headers["Cache-Control"] = "no-store";
+                            ctx.Response.OutputStream.Write(data, 0, data.Length);
+                        }
+                        else if (path == "/api/processes")
+                        {
+                            byte[] data = Encoding.UTF8.GetBytes(ProcessApi.ToJson(sampler));
                             ctx.Response.ContentType = "application/json; charset=utf-8";
                             ctx.Response.Headers["Cache-Control"] = "no-store";
                             ctx.Response.OutputStream.Write(data, 0, data.Length);
@@ -2286,6 +2395,480 @@ namespace SnoopMon
                 sb.Append("]}");
             }
             sb.Append("}}");
+            return sb.ToString();
+        }
+    }
+
+    public static class ProcessApi
+    {
+        static string E(string s)
+        {
+            if (s == null) return "";
+            var sb = new StringBuilder();
+            foreach (char c in s)
+            {
+                if (c == '"' || c == '\\') sb.Append('\\').Append(c);
+                else if (c == '\n') sb.Append("\\n");
+                else if (c == '\r') { }
+                else if (c < 32) { }
+                else sb.Append(c);
+            }
+            return sb.ToString();
+        }
+
+        static string N(double v)
+        {
+            if (double.IsNaN(v) || double.IsInfinity(v)) return "0";
+            return v.ToString("F2", CultureInfo.InvariantCulture);
+        }
+
+        public static string ToJson(Sampler s)
+        {
+            var list = s.Last.Processes ?? new List<ProcSample>();
+            var sb = new StringBuilder();
+            sb.Append("{\"ts\":").Append(s.LastAt).Append(",\"total\":").Append(list.Count).Append(",\"readonly\":true,\"items\":[");
+            for (int i = 0; i < list.Count; i++)
+            {
+                var p = list[i];
+                if (i > 0) sb.Append(',');
+                sb.Append("{\"pid\":").Append(p.Pid)
+                  .Append(",\"name\":\"").Append(E(p.Name))
+                  .Append("\",\"cpu\":").Append(N(p.Cpu))
+                  .Append(",\"mem\":").Append(N(p.Mem))
+                  .Append(",\"memPct\":").Append(N(p.MemPct))
+                  .Append(",\"runtime\":").Append(N(p.Runtime))
+                  .Append(",\"session\":").Append(p.Session).Append('}');
+            }
+            return sb.Append("]}").ToString();
+        }
+    }
+
+    // Inventario estatico do computador + dados ao vivo dos discos/rede.
+    // WMI e consultado uma vez, sob demanda, e fica em cache. Nenhuma acao administrativa.
+    public static class SystemApi
+    {
+        [DllImport("kernel32.dll")]
+        static extern bool GetFirmwareType(out uint type);
+
+        class GpuRow
+        {
+            public string Name = "", Vendor = "", Driver = "", Status = "";
+            public long Vram;
+        }
+
+        class DeviceRow
+        {
+            public string Name = "", Vendor = "", Class = "", Status = "";
+        }
+
+        class IfaceRow
+        {
+            public string Name = "", Description = "", Type = "", Status = "", Ip = "", Mac = "", Gateway = "";
+            public long Speed;
+            public bool Up;
+        }
+
+        static readonly object gate = new object();
+        static bool loaded;
+        static string osCaption = "", osDisplay = "", osVersion = "", osBuild = "", osArch = "";
+        static string installIso = "", bootIso = "", systemDrive = "", bootDevice = "", bootState = "", domain = "";
+        static string machineVendor = "", machineModel = "", machineType = "", firmware = "", secureBoot = "";
+        static string cpuName = "", cpuVendor = "", cpuSocket = "", cpuArch = "";
+        static int cpuCores, cpuThreads;
+        static double cpuBase, cpuL2, cpuL3;
+        static string boardVendor = "", boardModel = "", boardVersion = "", boardSerial = "";
+        static string biosVendor = "", biosVersion = "", biosDate = "";
+        static DateTime bootAt = DateTime.MinValue;
+        static List<GpuRow> gpus = new List<GpuRow>();
+        static List<DeviceRow> devices = new List<DeviceRow>();
+        static int deviceTotal;
+
+        static string S(object o)
+        {
+            try { return o == null ? "" : Convert.ToString(o).Trim(); } catch { return ""; }
+        }
+
+        static double V(object o)
+        {
+            try { return o == null ? 0 : Convert.ToDouble(o, CultureInfo.InvariantCulture); } catch { return 0; }
+        }
+
+        static string D(DateTime d)
+        {
+            if (d == DateTime.MinValue) return "";
+            return d.ToString("yyyy-MM-dd'T'HH:mm:ss", CultureInfo.InvariantCulture);
+        }
+
+        static DateTime WmiDate(object o)
+        {
+            try
+            {
+                if (o is DateTime) return (DateTime)o;
+                string s = S(o);
+                if (s.Length > 0) return ManagementDateTimeConverter.ToDateTime(s);
+            }
+            catch { }
+            return DateTime.MinValue;
+        }
+
+        static string N(double v)
+        {
+            if (double.IsNaN(v) || double.IsInfinity(v)) return "0";
+            return v.ToString("F2", CultureInfo.InvariantCulture);
+        }
+
+        static string E(string s)
+        {
+            if (s == null) return "";
+            var sb = new StringBuilder();
+            foreach (char c in s)
+            {
+                if (c == '"' || c == '\\') sb.Append('\\').Append(c);
+                else if (c == '\n') sb.Append("\\n");
+                else if (c == '\r') { }
+                else if (c < 32) { }
+                else sb.Append(c);
+            }
+            return sb.ToString();
+        }
+
+        static string BootFirmware()
+        {
+            try
+            {
+                uint t;
+                if (GetFirmwareType(out t))
+                {
+                    if (t == 1) return "BIOS legado";
+                    if (t == 2) return "UEFI";
+                }
+            }
+            catch { }
+            return "—";
+        }
+
+        static string SecureBootState()
+        {
+            try
+            {
+                using (var k = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Control\SecureBoot\State"))
+                {
+                    if (k != null)
+                    {
+                        object v = k.GetValue("UEFISecureBootEnabled");
+                        if (v != null) return Convert.ToInt32(v) == 1 ? "ativo" : "inativo";
+                    }
+                }
+            }
+            catch { }
+            return "—";
+        }
+
+        static void Load()
+        {
+            if (loaded) return;
+            lock (gate)
+            {
+                if (loaded) return;
+                try
+                {
+                    using (var searcher = new ManagementObjectSearcher("SELECT Caption,Version,BuildNumber,OSArchitecture,LastBootUpTime,InstallDate,SystemDrive,BootDevice FROM Win32_OperatingSystem"))
+                    {
+                        foreach (ManagementObject o in searcher.Get())
+                        {
+                            osCaption = S(o["Caption"]);
+                            osVersion = S(o["Version"]);
+                            osBuild = S(o["BuildNumber"]);
+                            osArch = S(o["OSArchitecture"]);
+                            bootAt = WmiDate(o["LastBootUpTime"]);
+                            installIso = D(WmiDate(o["InstallDate"]));
+                            bootIso = D(bootAt);
+                            systemDrive = S(o["SystemDrive"]);
+                            bootDevice = S(o["BootDevice"]);
+                            break;
+                        }
+                    }
+                }
+                catch { }
+                try
+                {
+                    using (var k = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion"))
+                    {
+                        if (k != null)
+                        {
+                            object ubr = k.GetValue("UBR");
+                            int u = 0;
+                            try { if (ubr != null) u = Convert.ToInt32(ubr); } catch { }
+                            if (u > 0 && osBuild.Length > 0 && osBuild.IndexOf('.') < 0) osBuild += "." + u;
+                            osDisplay = S(k.GetValue("DisplayVersion"));
+                            if (osDisplay.Length == 0) osDisplay = S(k.GetValue("ReleaseId"));
+                            string product = S(k.GetValue("ProductName"));
+                            if (osCaption.Length == 0 && product.Length > 0) osCaption = product;
+                        }
+                    }
+                }
+                catch { }
+                try
+                {
+                    using (var searcher = new ManagementObjectSearcher("SELECT Manufacturer,Model,SystemType,Domain,Workgroup,BootupState FROM Win32_ComputerSystem"))
+                    {
+                        foreach (ManagementObject o in searcher.Get())
+                        {
+                            machineVendor = S(o["Manufacturer"]);
+                            machineModel = S(o["Model"]);
+                            machineType = S(o["SystemType"]);
+                            domain = S(o["Domain"]);
+                            if (domain.Length == 0) domain = S(o["Workgroup"]);
+                            bootState = S(o["BootupState"]);
+                            break;
+                        }
+                    }
+                }
+                catch { }
+                try
+                {
+                    using (var searcher = new ManagementObjectSearcher("SELECT Name,Manufacturer,SocketDesignation,NumberOfCores,NumberOfLogicalProcessors,MaxClockSpeed,L2CacheSize,L3CacheSize FROM Win32_Processor"))
+                    {
+                        foreach (ManagementObject o in searcher.Get())
+                        {
+                            if (cpuName.Length == 0) cpuName = S(o["Name"]);
+                            if (cpuVendor.Length == 0) cpuVendor = S(o["Manufacturer"]);
+                            if (cpuSocket.Length == 0) cpuSocket = S(o["SocketDesignation"]);
+                            try { cpuCores += Convert.ToInt32(o["NumberOfCores"]); } catch { }
+                            try { cpuThreads += Convert.ToInt32(o["NumberOfLogicalProcessors"]); } catch { }
+                            cpuBase = Math.Max(cpuBase, V(o["MaxClockSpeed"]));
+                            cpuL2 = Math.Max(cpuL2, V(o["L2CacheSize"]));
+                            cpuL3 = Math.Max(cpuL3, V(o["L3CacheSize"]));
+                        }
+                    }
+                }
+                catch { }
+                if (cpuCores <= 0) cpuCores = Environment.ProcessorCount;
+                if (cpuThreads <= 0) cpuThreads = Environment.ProcessorCount;
+                cpuArch = Environment.Is64BitOperatingSystem ? "x64" : "x86";
+                try
+                {
+                    using (var searcher = new ManagementObjectSearcher("SELECT Manufacturer,Product,Version,SerialNumber FROM Win32_BaseBoard"))
+                    {
+                        foreach (ManagementObject o in searcher.Get())
+                        {
+                            boardVendor = S(o["Manufacturer"]); boardModel = S(o["Product"]);
+                            boardVersion = S(o["Version"]); boardSerial = S(o["SerialNumber"]);
+                            break;
+                        }
+                    }
+                }
+                catch { }
+                try
+                {
+                    using (var searcher = new ManagementObjectSearcher("SELECT Manufacturer,SMBIOSBIOSVersion,Version,ReleaseDate FROM Win32_BIOS"))
+                    {
+                        foreach (ManagementObject o in searcher.Get())
+                        {
+                            biosVendor = S(o["Manufacturer"]);
+                            biosVersion = S(o["SMBIOSBIOSVersion"]);
+                            if (biosVersion.Length == 0) biosVersion = S(o["Version"]);
+                            DateTime rd = WmiDate(o["ReleaseDate"]);
+                            biosDate = rd == DateTime.MinValue ? "" : rd.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+                            break;
+                        }
+                    }
+                }
+                catch { }
+                try
+                {
+                    using (var searcher = new ManagementObjectSearcher("SELECT Name,AdapterCompatibility,DriverVersion,AdapterRAM,Status FROM Win32_VideoController"))
+                    {
+                        foreach (ManagementObject o in searcher.Get())
+                        {
+                            var g = new GpuRow();
+                            g.Name = S(o["Name"]);
+                            g.Vendor = S(o["AdapterCompatibility"]);
+                            g.Driver = S(o["DriverVersion"]);
+                            g.Status = S(o["Status"]);
+                            try { g.Vram = Convert.ToInt64(o["AdapterRAM"]); } catch { }
+                            if (g.Name.Length > 0) gpus.Add(g);
+                        }
+                    }
+                }
+                catch { }
+                try
+                {
+                    var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                    using (var searcher = new ManagementObjectSearcher("SELECT Name,Manufacturer,PNPClass,Status FROM Win32_PnPEntity WHERE PNPDeviceID LIKE 'USB%'"))
+                    {
+                        foreach (ManagementObject o in searcher.Get())
+                        {
+                            string nm = S(o["Name"]);
+                            if (nm.Length == 0) continue;
+                            deviceTotal++;
+                            if (devices.Count >= 18) continue;
+                            string key = nm + "|" + S(o["Manufacturer"]);
+                            if (!seen.Add(key)) continue;
+                            var d = new DeviceRow();
+                            d.Name = nm; d.Vendor = S(o["Manufacturer"]);
+                            d.Class = S(o["PNPClass"]); d.Status = S(o["Status"]);
+                            devices.Add(d);
+                        }
+                    }
+                }
+                catch { }
+                firmware = BootFirmware();
+                secureBoot = SecureBootState();
+                if (bootAt == DateTime.MinValue)
+                    bootAt = DateTime.Now - UpTime.Elapsed;
+                if (bootIso.Length == 0) bootIso = D(bootAt);
+                if (osArch.Length == 0) osArch = Environment.Is64BitOperatingSystem ? "64 bits" : "32 bits";
+                loaded = true;
+            }
+        }
+
+        static string IfaceType(NetworkInterfaceType t)
+        {
+            if (t == NetworkInterfaceType.Ethernet || t == NetworkInterfaceType.GigabitEthernet || t == NetworkInterfaceType.FastEthernetT)
+                return "Ethernet";
+            if (t == NetworkInterfaceType.Wireless80211) return "Wi-Fi";
+            if (t == NetworkInterfaceType.Loopback) return "loopback";
+            if (t == NetworkInterfaceType.Tunnel) return "túnel";
+            return t.ToString();
+        }
+
+        static List<IfaceRow> ReadInterfaces(int max)
+        {
+            var list = new List<IfaceRow>();
+            try
+            {
+                foreach (var ni in NetworkInterface.GetAllNetworkInterfaces())
+                {
+                    if (ni.NetworkInterfaceType == NetworkInterfaceType.Loopback) continue;
+                    var r = new IfaceRow();
+                    r.Name = ni.Name;
+                    r.Description = ni.Description;
+                    r.Type = IfaceType(ni.NetworkInterfaceType);
+                    r.Status = ni.OperationalStatus.ToString();
+                    r.Up = ni.OperationalStatus == OperationalStatus.Up;
+                    try { r.Speed = ni.Speed; } catch { }
+                    try
+                    {
+                        r.Mac = ni.GetPhysicalAddress().ToString();
+                        var props = ni.GetIPProperties();
+                        foreach (var a in props.UnicastAddresses)
+                        {
+                            if (a.Address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork)
+                            { r.Ip = a.Address.ToString(); break; }
+                        }
+                        foreach (var g in props.GatewayAddresses)
+                        {
+                            if (g.Address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork &&
+                                !g.Address.ToString().StartsWith("0."))
+                            { r.Gateway = g.Address.ToString(); break; }
+                        }
+                    }
+                    catch { }
+                    list.Add(r);
+                }
+            }
+            catch { }
+            return list.OrderByDescending(x => x.Up).ThenByDescending(x => x.Speed).ThenBy(x => x.Name).Take(max).ToList();
+        }
+
+        public static string ToJson(Sampler s)
+        {
+            Load();
+            var m = s.Last;
+            var sb = new StringBuilder();
+            double up = bootAt == DateTime.MinValue ? m.Uptime : Math.Max(0, (DateTime.Now - bootAt).TotalSeconds);
+            sb.Append("{\"host\":\"").Append(E(Environment.MachineName)).Append("\"");
+            sb.Append(",\"os\":{\"caption\":\"").Append(E(osCaption)).Append("\",\"display\":\"").Append(E(osDisplay))
+              .Append("\",\"version\":\"").Append(E(osVersion)).Append("\",\"build\":\"").Append(E(osBuild))
+              .Append("\",\"arch\":\"").Append(E(osArch)).Append("\",\"install\":\"").Append(E(installIso))
+              .Append("\",\"boot\":\"").Append(E(bootIso)).Append("\",\"uptime\":").Append(N(up))
+              .Append(",\"systemDrive\":\"").Append(E(systemDrive)).Append("\",\"bootDevice\":\"").Append(E(bootDevice))
+              .Append("\",\"bootState\":\"").Append(E(bootState)).Append("\",\"domain\":\"").Append(E(domain)).Append("\"}");
+            sb.Append(",\"app\":{\"version\":\"").Append(E(Program.AppVersion)).Append("\",\"stage\":\"").Append(E(Program.AppStage))
+              .Append("\",\"started\":\"").Append(D(Program.StartedAt)).Append("\",\"uptime\":").Append(N(Math.Max(0, (DateTime.Now - Program.StartedAt).TotalSeconds))).Append('}');
+            sb.Append(",\"machine\":{\"vendor\":\"").Append(E(machineVendor)).Append("\",\"model\":\"").Append(E(machineModel))
+              .Append("\",\"type\":\"").Append(E(machineType)).Append("\",\"firmware\":\"").Append(E(firmware))
+              .Append("\",\"secureBoot\":\"").Append(E(secureBoot)).Append("\"}");
+            sb.Append(",\"cpu\":{\"name\":\"").Append(E(cpuName)).Append("\",\"vendor\":\"").Append(E(cpuVendor))
+              .Append("\",\"cores\":").Append(cpuCores).Append(",\"threads\":").Append(cpuThreads)
+              .Append(",\"socket\":\"").Append(E(cpuSocket)).Append("\",\"base\":").Append(N(cpuBase))
+              .Append(",\"arch\":\"").Append(E(cpuArch)).Append("\",\"l2\":").Append(N(cpuL2)).Append(",\"l3\":").Append(N(cpuL3)).Append('}');
+            sb.Append(",\"board\":{\"vendor\":\"").Append(E(boardVendor)).Append("\",\"model\":\"").Append(E(boardModel))
+              .Append("\",\"version\":\"").Append(E(boardVersion)).Append("\",\"serial\":\"").Append(E(boardSerial)).Append("\"}");
+            sb.Append(",\"bios\":{\"vendor\":\"").Append(E(biosVendor)).Append("\",\"version\":\"").Append(E(biosVersion))
+              .Append("\",\"date\":\"").Append(E(biosDate)).Append("\"}");
+            sb.Append(",\"ram\":{\"total\":").Append(N(m.MemTotal)).Append(",\"type\":\"").Append(E(m.MemType))
+              .Append("\",\"speed\":").Append(N(m.MemSpeed.Length > 0 ? V(m.MemSpeed) : 0))
+              .Append(",\"slots\":").Append(m.MemSlots).Append(",\"usedSlots\":").Append(m.MemUsedSlots).Append(",\"modules\":[");
+            for (int i = 0; i < m.MemModules.Count; i++)
+            {
+                var mod = m.MemModules[i];
+                if (i > 0) sb.Append(',');
+                sb.Append("{\"slot\":\"").Append(E(mod.Slot)).Append("\",\"size\":").Append(N(mod.SizeGB))
+                  .Append(",\"speed\":").Append(N(mod.Speed)).Append(",\"type\":\"").Append(E(mod.Type))
+                  .Append("\",\"vendor\":\"").Append(E(mod.Vendor)).Append("\",\"part\":\"").Append(E(mod.Part)).Append("\"}");
+            }
+            sb.Append("]}");
+            sb.Append(",\"gpus\":[");
+            for (int i = 0; i < gpus.Count; i++)
+            {
+                var g = gpus[i];
+                if (i > 0) sb.Append(',');
+                sb.Append("{\"name\":\"").Append(E(g.Name)).Append("\",\"vendor\":\"").Append(E(g.Vendor))
+                  .Append("\",\"driver\":\"").Append(E(g.Driver)).Append("\",\"vram\":").Append(g.Vram)
+                  .Append(",\"status\":\"").Append(E(g.Status)).Append("\"}");
+            }
+            sb.Append("],\"gpuNow\":{\"name\":\"").Append(E(m.GpuName)).Append("\",\"percent\":").Append(N(m.GpuPercent))
+              .Append(",\"temp\":").Append(N(m.GpuTemp)).Append(",\"hot\":").Append(N(m.GpuHot)).Append(",\"power\":").Append(N(m.GpuPower))
+              .Append(",\"core\":").Append(N(m.GpuCoreMhz)).Append(",\"mem\":").Append(N(m.GpuMemMhz))
+              .Append(",\"vramUsed\":").Append(N(m.GpuMemUsed)).Append(",\"vramTotal\":").Append(N(m.GpuMemTotal)).Append('}');
+            sb.Append(",\"drives\":[");
+            var drives = m.Drives ?? new List<DriveStat>();
+            for (int i = 0; i < drives.Count; i++)
+            {
+                var d = drives[i];
+                if (i > 0) sb.Append(',');
+                sb.Append("{\"index\":").Append(d.Index).Append(",\"model\":\"").Append(E(d.Model))
+                  .Append("\",\"vendor\":\"").Append(E(d.Vendor)).Append("\",\"serial\":\"").Append(E(d.Serial))
+                  .Append("\",\"media\":\"").Append(E(d.Media)).Append("\",\"bus\":\"").Append(E(d.Bus))
+                  .Append("\",\"health\":\"").Append(E(d.Health)).Append("\",\"letters\":\"").Append(E(d.Letters))
+                  .Append("\",\"size\":").Append(d.Size).Append(",\"temp\":").Append(N(d.Temp))
+                  .Append(",\"wear\":").Append(N(d.Wear)).Append(",\"life\":").Append(N(d.Life))
+                  .Append(",\"powerOn\":").Append(N(d.PowerOn)).Append('}');
+            }
+            sb.Append("],\"volumes\":[");
+            var vols = m.Disks ?? new List<DiskStat>();
+            for (int i = 0; i < vols.Count; i++)
+            {
+                var d = vols[i];
+                if (i > 0) sb.Append(',');
+                sb.Append("{\"id\":\"").Append(E(d.Id)).Append("\",\"label\":\"").Append(E(d.Label))
+                  .Append("\",\"kind\":\"").Append(E(d.Kind)).Append("\",\"total\":").Append(d.Total)
+                  .Append(",\"free\":").Append(d.Free).Append(",\"temp\":").Append(N(d.Temp))
+                  .Append(",\"health\":\"").Append(E(d.Health)).Append("\",\"model\":\"").Append(E(d.Model)).Append("\"}");
+            }
+            sb.Append("],\"interfaces\":[");
+            var ifaces = ReadInterfaces(12);
+            for (int i = 0; i < ifaces.Count; i++)
+            {
+                var r = ifaces[i];
+                if (i > 0) sb.Append(',');
+                sb.Append("{\"name\":\"").Append(E(r.Name)).Append("\",\"description\":\"").Append(E(r.Description))
+                  .Append("\",\"type\":\"").Append(E(r.Type)).Append("\",\"status\":\"").Append(E(r.Status))
+                  .Append("\",\"up\":").Append(r.Up ? "true" : "false").Append(",\"speed\":").Append(r.Speed)
+                  .Append(",\"ip\":\"").Append(E(r.Ip)).Append("\",\"mac\":\"").Append(E(r.Mac))
+                  .Append("\",\"gateway\":\"").Append(E(r.Gateway)).Append("\"}");
+            }
+            sb.Append("],\"activeIface\":\"").Append(E(m.NetIface)).Append("\",\"devices\":[");
+            for (int i = 0; i < devices.Count; i++)
+            {
+                var d = devices[i];
+                if (i > 0) sb.Append(',');
+                sb.Append("{\"name\":\"").Append(E(d.Name)).Append("\",\"vendor\":\"").Append(E(d.Vendor))
+                  .Append("\",\"class\":\"").Append(E(d.Class)).Append("\",\"status\":\"").Append(E(d.Status)).Append("\"}");
+            }
+            sb.Append("],\"deviceTotal\":").Append(deviceTotal).Append('}');
             return sb.ToString();
         }
     }

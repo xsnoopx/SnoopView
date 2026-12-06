@@ -1,7 +1,7 @@
-# Snoop View 2.0 — Etapas 01, 02 e 03
+# Snoop View 2.0 — Etapas 01, 02, 03 e 04
 
 Redesenho completo da interface (glassmorphism premium / HUD) mantendo o contrato de dados e as cinco telas.
-A Etapa 01 foi 100% `www\index.html` (CSS + módulo `SV2`). A Etapa 02 estendeu o `App.cs` com sensores novos e ligou cada cartão a uma ficha de detalhes ao vivo. A Etapa 03 transformou a aba Detalhes em uma central técnica com histórico real, estatísticas por intervalo e seleção de séries.
+A Etapa 01 foi 100% `www\index.html` (CSS + módulo `SV2`). A Etapa 02 estendeu o `App.cs` com sensores novos e ligou cada cartão a uma ficha de detalhes ao vivo. A Etapa 03 transformou a aba Detalhes em uma central técnica com histórico real, estatísticas por intervalo e seleção de séries. A Etapa 04 transformou a aba Sistema em uma central de inventário do computador e de processos, somente leitura.
 
 ## Identidade
 
@@ -46,6 +46,11 @@ Todos vivem no `<style id="glass2">`, organizados por componente, e são usados 
 | SeriesSelector | `.tecrow` + `data-s` | liga/desliga cada série do gráfico |
 | HistoryChart | `.teccard canvas` | small multiples com eixo real do intervalo |
 | LiveStatRow | `.tecrow`, `.teval`, `.testats` | atual, mínimo, máximo, média, sensor e unidade |
+| SystemHeader | `.sysos`, `.sysomet` | aba Sistema (Etapa 04) |
+| HardwareInventory | `.syshard`, `.syshwsection`, `.syshwrow` | inventário agrupado por componente |
+| ProcessTable | `.sysptable`, `.sysphead`, `.sysprow` | processos, com ordenação e destaque dos maiores consumidores |
+| ProcessFilter | `.syssearch`, `.sysfilters`, `data-pf` | busca por nome/PID e filtros de sessão |
+| ReadOnlyBadge | `.sysprocfoot` | confirma que nenhum processo é encerrado |
 
 ## Comportamento
 
@@ -96,18 +101,61 @@ A aba Detalhes agora é organizada em seis categorias: **CPU, GPU, RAM, Armazena
 - **Armazenamento**: as séries de leitura/escrita somam os volumes monitorados; ocupação e temperatura usam o maior valor entre os discos, coerente com o alerta da Etapa 02.
 - **Sem invenção**: VRAM sem sensor, ventoinha parada, perda ainda não medida e HDD sem desgaste continuam como `—`, `0` ou “medindo”, conforme o dado real.
 
+## Etapa 04 — central do sistema
+
+A aba Sistema deixou de ser um resumo de seis cartões e passou a ser uma central de inventário e operação somente leitura. O topo resume a estação; a coluna esquerda percorre o hardware; a direita lista os processos em tempo real.
+
+**Topo (`.sysos`)**
+
+- Nome da máquina, versão do Windows (com edição, release e build), arquitetura, uptime, hora do boot, versão/etapa do app, firmware (UEFI/BIOS), Secure Boot e idade da última leitura do inventário.
+- O uptime é calculado a partir do boot real do Windows e avança a cada segundo; não é o tempo desde a abertura do app. O `/api/live` passou a usar `GetTickCount64`, então também não congela mais o valor no momento em que o app abriu.
+
+**Hardware e sistema (coluna esquerda)**
+
+| bloco | conteúdo |
+|---|---|
+| processador | modelo, fornecedor, socket, núcleos/threads, clock base, uso, clock e temperatura atuais, potência, máxima da sessão e caches L2/L3 |
+| placa-mãe | fabricante, modelo, versão e serial |
+| BIOS | fabricante, versão, data, tipo de firmware e Secure Boot |
+| vídeo | GPU(s), driver, uso, temperatura, hotspot, potência, VRAM usada/total, clock de núcleo e memória nos dados ao vivo |
+| memória | total, tipo, velocidade, slots ocupados, uso/livre e pentes identificados |
+| armazenamento | discos físicos (modelo, capacidade, mídia/barramento, letras, saúde, temperatura, horas ligadas e desgaste quando o sensor existe) e volumes com ocupação |
+| rede | interfaces, estado, link, IPv4, gateway, MAC, taxas atuais e interface ativa |
+| dispositivos | dispositivos USB/PnP com fornecedor, classe e estado; total lido e quantidade exibida |
+| sistema operacional | versão, build, instalação, boot, uptime, unidade do sistema, boot device, domínio, máquina e dados do app |
+
+- O inventário vem de WMI e é carregado sob demanda; a primeira leitura fica em cache. A tela reconsulta `/api/system` a cada 20 s, e essa rota devolve valores ao vivo (GPU, discos, volumes, interfaces e rede) junto com o inventário; CPU, GPU, RAM, disco e rede do painel vêm de `/api/live`.
+- O bloco de hardware rola independentemente da lista de processos, com preservação da posição ao atualizar. Campos sem sensor aparecem como `—`; não há valor inventado.
+
+**Processos (coluna direita)**
+
+- Tabela com **processo, PID, CPU %, memória usada, memória % e tempo de execução**. O tempo só aparece quando o Windows permite ler `StartTime`; caso contrário fica `—`.
+- **Busca** por nome ou PID, **filtros** todos / usuário / serviços / ativos e **ordenação** por qualquer uma das seis colunas (clique alterna crescente/decrescente). O padrão é CPU decrescente.
+- **Atualização automática a cada 2 s** enquanto a aba está aberta e a página visível; o backend enumera os processos a cada 1 s. A posição de rolagem é preservada entre atualizações.
+- **Maiores consumidores**: as três maiores cargas de CPU ficam destacadas em âmbar; o resumo no topo da tabela mostra o maior consumo de CPU e de RAM. A ordenação por memória também identifica o maior consumo de RAM.
+- **Somente leitura**: não existe botão, atalho ou endpoint de encerrar processo. Nenhum processo é finalizado automática ou manualmente por esta tela; o rodapé declara isso.
+- A lista é completa para a leitura atual (sem limite de linhas); processos duplicados por nome representam PIDs distintos.
+
+**Contrato e limites**
+
+- Novas rotas: `GET /api/system` e `GET /api/processes`; ambas somente leitura e sem autenticação, como o restante do servidor local.
+- `/api/processes` devolve `ts`, `total`, `readonly: true` e `items` com `pid`, `name`, `cpu`, `mem`, `memPct`, `runtime` e `session`. CPU e memória inacessíveis viram `-1`; a interface mostra `—`.
+- A CPU é normalizada por núcleo lógico (soma máxima de 100 %), calculada pelo intervalo real entre amostras. O primeiro sample após abrir o app pode não ter CPU para todos os PIDs.
+- Não há ação administrativa nesta etapa. Se uma ação vier a ser adicionada, ela deve exigir confirmação explícita, permissão adequada e nunca será automática.
+
 ## Compatibilidade
 
 - Alvo real: Chrome 81 no Android 4.4.2 (SM-T211). Sem `flex gap`, `inset`, `aspect-ratio`; desfoque limitado a 6 px (mesmo custo da v1); nenhuma fonte ou imagem externa.
-- Backend em .NET Framework 4.8.1; o JSON de `/api/live` só ganhou o campo aditivo `ts`, nenhum nome antigo foi removido. `/api/history` é uma rota nova, somente leitura, com séries filtradas por `series`.
-- A central técnica usa apenas CSS/JS já suportados pelo Chrome 81 (grid/flex sem `gap`, canvas 2D, `fetch`), sem biblioteca de gráficos.
+- Backend em .NET Framework 4.8.1; o JSON de `/api/live` só ganhou o campo aditivo `ts`, nenhum nome antigo foi removido. `/api/history` é uma rota nova, somente leitura, com séries filtradas por `series`; `/api/system` e `/api/processes` também são novas e somente leitura.
+- A central técnica usa apenas CSS/JS já suportados pelo Chrome 81 (grid/flex sem `gap`, canvas 2D, `fetch`), sem biblioteca de gráficos. A aba Sistema usa o mesmo conjunto: grid sem `gap` em flex, `fetch`, `Intl.NumberFormat`, sem biblioteca ou fonte externa.
 - `config.json` não é tocado: colunas, paleta, `proc` desligado e o layout largo atual continuam valendo. O painel lê `diskSel` antigo sem migração.
 
 ## Desempenho
 
 - Captura e testes em Chrome headless (SwiftShader): 5 abas sem erros de console, sem overflow em 1024×600, 1024×505 e 1024×480; fichas e expansões testadas nas três alturas. A central técnica foi validada em 1024×600 nas seis categorias e na seleção de séries, sem erro de console; o endpoint foi testado nos cinco intervalos e o botão 24 h fica bloqueado enquanto a cobertura é insuficiente.
+- A aba Sistema foi validada em 1024×600 com 220 processos: 9 blocos de hardware, tabela completa, busca, filtros, ordenação, destaque dos maiores consumidores, rolagem preservada e atualização automática, sem erro de console e sem overflow de página. O inventário também foi conferido rolando até o fim da coluna.
 - `/api/history` devolve só as séries pedidas e reduz o payload (alvo de 300–1440 pontos por série). O painel continua consultando `/api/live` a cada 1 s; o histórico é atualizado a cada 5 s (10 s em 1 h, 30 s em 24 h).
-- Amostra do backend estável em ~39 ms (máx. 51 ms em 10 leituras), com WMI/SMART em cache e ping em thread própria.
+- Amostra do backend estável em ~39 ms (máx. 51 ms em 10 leituras), com WMI/SMART em cache e ping em thread própria. Nesta máquina, `/api/system` respondeu em ~0,5 s na primeira leitura (WMI) e `/api/processes` devolveu ~23 KB para 220 processos. O app ficou em ~73 MB de working set e ~3,6 % de um núcleo durante 10 s de medição; a tela reconsulta `/api/system` a cada 20 s e os processos a cada 2 s, enquanto o backend amostra processos a cada 1 s.
 - O desfoque é o custo dominante; por isso o raio ficou em 6 px e existe o modo leve automático. Medir no tablet após o deploy: se o modo leve entrar, o layout continua legível (sem blur).
 
 ## Rollback
