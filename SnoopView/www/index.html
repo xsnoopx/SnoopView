@@ -1423,7 +1423,7 @@
       for (var di = 0; di < list.length; di++) {
         var x = list[di], used = x.total ? (x.total - x.free) * 100 / x.total : 0;
         h += '<div class="ddisk" style="--accent:' + pal().disk + '"><div class="dm"><b>' + esc(x.id) + '</b><span style="color:' + healthColor(x.health) + '">' + healthTxt(x.health) + '</span></div>' +
-          '<div class="dmodel">' + esc(x.model || x.label || '—') + '</div>' +
+          '<div class="dmodel">' + esc((x.vendor ? x.vendor + ' · ' : '') + (x.model || x.label || '—')) + '</div>' +
           '<div class="dbar2"><i style="width:' + Math.min(100, Math.max(1, used)) + '%"></i></div>' +
           '<div class="dr"><span>capacidade</span><b>' + bytesTxt(x.total) + '</b></div>' +
           '<div class="dr"><span>em uso</span><b>' + bytesTxt(x.total - x.free) + ' · ' + pctTxt(used) + '</b></div>' +
@@ -1444,7 +1444,7 @@
       for (var pi = 0; pi < drives.length; pi++) {
         var p = drives[pi];
         h += '<div class="ddisk"><div class="dm"><b>' + esc(p.letters || 'sem letra') + '</b><span style="color:' + healthColor(p.health) + '">' + healthTxt(p.health) + '</span></div>' +
-          '<div class="dmodel">' + esc(p.model || '—') + '</div>' +
+          '<div class="dmodel">' + esc((p.vendor ? p.vendor + ' · ' : '') + (p.model || '—')) + '</div>' +
           '<div class="dr"><span>mídia / barramento</span><b>' + esc(p.media || '—') + ' · ' + esc(p.bus || '—') + '</b></div>' +
           '<div class="dr"><span>capacidade</span><b>' + bytesTxt(p.size) + '</b></div>' +
           '<div class="dr"><span>temperatura</span><b>' + tC(p.temp) + '</b></div>' +
