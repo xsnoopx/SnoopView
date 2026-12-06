@@ -1,7 +1,7 @@
-# Snoop View 2.0 — Etapas 01 e 02
+# Snoop View 2.0 — Etapas 01, 02 e 03
 
 Redesenho completo da interface (glassmorphism premium / HUD) mantendo o contrato de dados e as cinco telas.
-A Etapa 01 foi 100% `www\index.html` (CSS + módulo `SV2`). A Etapa 02 estendeu o `App.cs` com sensores novos e ligou cada cartão a uma ficha de detalhes ao vivo.
+A Etapa 01 foi 100% `www\index.html` (CSS + módulo `SV2`). A Etapa 02 estendeu o `App.cs` com sensores novos e ligou cada cartão a uma ficha de detalhes ao vivo. A Etapa 03 transformou a aba Detalhes em uma central técnica com histórico real, estatísticas por intervalo e seleção de séries.
 
 ## Identidade
 
@@ -41,6 +41,11 @@ Todos vivem no `<style id="glass2">`, organizados por componente, e são usados 
 | CardDetail | `#detail`, `.dsec`, `.drow2`, `.dcoregrid` | ficha aberta ao tocar no cartão |
 | InlineExpand | `.morebtn`, `.more`, `.mrow` | expansão sem sair do painel |
 | DetailChart | `canvas.dspark` | histórico de 90 s na ficha |
+| TechnicalCenter | `#v2.tec`, `.tecbar`, `.tecwrap` | aba Detalhes (Etapa 03) |
+| RangePicker | `.tecranges` + `data-r` | 1 min / 5 min / 15 min / 1 h / 24 h |
+| SeriesSelector | `.tecrow` + `data-s` | liga/desliga cada série do gráfico |
+| HistoryChart | `.teccard canvas` | small multiples com eixo real do intervalo |
+| LiveStatRow | `.tecrow`, `.teval`, `.testats` | atual, mínimo, máximo, média, sensor e unidade |
 
 ## Comportamento
 
@@ -68,15 +73,40 @@ Cada cartão do painel reúne o essencial e abre uma ficha completa ao ser tocad
 - **Máximas**: temperatura e clock máximos são da sessão do app (zeram ao reiniciar), não médias históricas.
 - **Fallback**: se o PDH não entregar os clocks por núcleo, o app usa os clocks do LibreHardwareMonitor; sem LHM, os campos ficam `—`.
 
+## Etapa 03 — central técnica
+
+A aba Detalhes agora é organizada em seis categorias: **CPU, GPU, RAM, Armazenamento, Rede e Sensores**. Cada categoria mantém o valor atual, o gráfico histórico, mínimo, máximo, média, identificação do sensor, unidade e a hora da última leitura.
+
+| categoria | séries históricas |
+|---|---|
+| CPU | uso total, clock, temperatura, potência, voltagem |
+| GPU | uso, temperatura, hotspot, temperatura da VRAM, clock do núcleo, clock da memória, potência, voltagem, ventoinha em % e rpm, VRAM usada |
+| RAM | uso, usada, livre, cache, commit |
+| Armazenamento | leitura, escrita, ocupação máxima dos volumes, temperatura máxima |
+| Rede | download, upload, ping do gateway, perda |
+| Sensores | as mesmas grandezas físicas, reunidas para identificação das sondas |
+
+- **Intervalos**: 1 min, 5 min, 15 min, 1 h e 24 h. O backend guarda uma amostra por segundo em memória e mantém 24 h; o botão 24 h só habilita quando a cobertura chega a 23 h 59 min. Antes disso ele mostra quanto falta.
+- **Dados reais**: os gráficos usam exclusivamente os pontos de `/api/history`; não há ruído, interpolação inventada ou valores aleatórios. Quando não há amostra, a série aparece como “sem dados neste intervalo”.
+- **Seleção**: tocar em um indicador liga/desliga a série no gráfico. A seleção é por categoria, começa com três séries e nunca fica vazia. A ordem dos cartões segue a ordem de seleção.
+- **Estatísticas**: mínimo, máximo e média são calculados no intervalo escolhido, sobre as amostras reais; não são as máximas da sessão da Etapa 02.
+- **Amostragem**: o backend grava 1 s; para 1 h e 24 h o endpoint reduz os pontos por média de balde (6 s e 60 s respectivamente no teste), mantendo o formato `[timestamp, valor]` e o eixo de tempo real.
+- **Última leitura**: vem de `/api/live.ts` (novo campo aditivo) com fallback para o fim do histórico. O cabeçalho mostra hora e “agora / há N s”.
+- **Memória**: o histórico é em memória, começa quando o app inicia e não vai para o disco. Reiniciar o Snoop View zera o histórico; a tela informa isso no rodapé.
+- **Armazenamento**: as séries de leitura/escrita somam os volumes monitorados; ocupação e temperatura usam o maior valor entre os discos, coerente com o alerta da Etapa 02.
+- **Sem invenção**: VRAM sem sensor, ventoinha parada, perda ainda não medida e HDD sem desgaste continuam como `—`, `0` ou “medindo”, conforme o dado real.
+
 ## Compatibilidade
 
 - Alvo real: Chrome 81 no Android 4.4.2 (SM-T211). Sem `flex gap`, `inset`, `aspect-ratio`; desfoque limitado a 6 px (mesmo custo da v1); nenhuma fonte ou imagem externa.
-- Backend em .NET Framework 4.8.1; o CSV/JSON de `/api/live` só ganhou campos, nenhum nome antigo foi removido.
+- Backend em .NET Framework 4.8.1; o JSON de `/api/live` só ganhou o campo aditivo `ts`, nenhum nome antigo foi removido. `/api/history` é uma rota nova, somente leitura, com séries filtradas por `series`.
+- A central técnica usa apenas CSS/JS já suportados pelo Chrome 81 (grid/flex sem `gap`, canvas 2D, `fetch`), sem biblioteca de gráficos.
 - `config.json` não é tocado: colunas, paleta, `proc` desligado e o layout largo atual continuam valendo. O painel lê `diskSel` antigo sem migração.
 
 ## Desempenho
 
-- Captura e testes em Chrome headless (SwiftShader): 5 abas sem erros de console, sem overflow em 1024×600, 1024×505 e 1024×480; fichas e expansões testadas nas três alturas.
+- Captura e testes em Chrome headless (SwiftShader): 5 abas sem erros de console, sem overflow em 1024×600, 1024×505 e 1024×480; fichas e expansões testadas nas três alturas. A central técnica foi validada em 1024×600 nas seis categorias e na seleção de séries, sem erro de console; o endpoint foi testado nos cinco intervalos e o botão 24 h fica bloqueado enquanto a cobertura é insuficiente.
+- `/api/history` devolve só as séries pedidas e reduz o payload (alvo de 300–1440 pontos por série). O painel continua consultando `/api/live` a cada 1 s; o histórico é atualizado a cada 5 s (10 s em 1 h, 30 s em 24 h).
 - Amostra do backend estável em ~39 ms (máx. 51 ms em 10 leituras), com WMI/SMART em cache e ping em thread própria.
 - O desfoque é o custo dominante; por isso o raio ficou em 6 px e existe o modo leve automático. Medir no tablet após o deploy: se o modo leve entrar, o layout continua legível (sem blur).
 

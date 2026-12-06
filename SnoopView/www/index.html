@@ -697,6 +697,83 @@
   body.lite #detail { background:#060d19; }
   .card.tight .micro { display:none; }
 
+  /* ---------------- ETAPA 03 — central técnica ---------------- */
+  #v2.tec { grid-template-columns:minmax(0,1fr); grid-template-rows:36px minmax(0,1fr); gap:9px; }
+  .tecbar { display:flex; align-items:center; min-width:0; }
+  .teccats, .tecranges { display:flex; align-items:center; padding:3px; border-radius:10px;
+    background:rgba(255,255,255,.045); border:1px solid rgba(255,255,255,.075); }
+  .teccats button, .tecranges button { -webkit-appearance:none; appearance:none; border:0; background:transparent;
+    color:#8e99bb; font:700 10px/1 'Segoe UI',Roboto,sans-serif; letter-spacing:.3px; padding:8px 10px;
+    border-radius:7px; cursor:pointer; white-space:nowrap; }
+  .teccats button + button, .tecranges button + button { margin-left:2px; }
+  .teccats button.on, .tecranges button.on { color:#041018; background:linear-gradient(120deg,#22d3ee,#6f8cff); }
+  .tecranges button.off { opacity:.32; cursor:default; }
+  .tecbar2 { display:flex; align-items:center; margin-left:auto; }
+  .tecmeta { font-size:8.5px; color:#7786aa; letter-spacing:.25px; margin-right:8px; white-space:nowrap; }
+  .tecmeta b { color:#c9d8f4; font-weight:600; }
+  .tecwrap { display:grid; grid-template-columns:minmax(0,1.7fr) minmax(0,1fr); gap:9px; min-height:0; }
+  .tecchartpane, .tectablepane { min-height:0; border-radius:15px; padding:9px 11px 8px; overflow:hidden;
+    display:flex; flex-direction:column;
+    background:linear-gradient(160deg, rgba(255,255,255,.058), rgba(255,255,255,.014) 60%, rgba(255,255,255,.008));
+    border:1px solid rgba(255,255,255,.085); box-shadow:0 12px 30px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.05); }
+  .tecpanehead { display:flex; align-items:flex-start; flex:0 0 auto; }
+  .tecpanehead .tech { display:block; font-size:8px; letter-spacing:2px; text-transform:uppercase; color:#6f83a8; margin-bottom:2px; }
+  .tecpanehead h2 { margin:0; font-size:15px; line-height:1.15; font-weight:600; color:#edf5ff; letter-spacing:.1px; }
+  .teccov { margin-left:auto; text-align:right; font-size:8px; color:#7d8fb3; line-height:1.35; }
+  .teccov b { display:block; font-size:9px; color:#a9c6df; font-weight:600; }
+  .tecnow { flex:0 0 auto; margin-top:5px; padding:5px 7px 5px; border-radius:9px;
+    background:rgba(130,180,255,.045); border:1px solid rgba(130,180,255,.08); min-height:40px; }
+  .tecnowline { display:flex; align-items:baseline; min-width:0; }
+  .tecnowline b { min-width:0; flex:0 1 auto; font-size:9.5px; color:#e6f1ff; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .tecnowline span { font-size:8px; color:#7f93b7; margin-left:8px; white-space:nowrap; }
+  .tecnowline span + span { margin-left:8px; }
+  .tecnowline .sp { margin-left:auto; color:#9fc7e8; }
+  .teccores { display:flex; align-items:flex-end; height:28px; margin-top:2px; }
+  .tcore { flex:1 1 0; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%; margin-right:2px; }
+  .tcore:last-child { margin-right:0; }
+  .tcore i { display:block; width:72%; min-height:2px; border-radius:2px 2px 0 0; background:linear-gradient(180deg,#4f8bff,#22d3ee); }
+  .tcore span { font-size:7px; line-height:1.25; color:#9bb1d2; font-variant-numeric:tabular-nums; margin-top:1px; }
+  .tecchips { display:flex; flex-wrap:wrap; margin-top:2px; }
+  .tecchip { display:flex; align-items:baseline; margin:2px 6px 0 0; font-size:8px; color:#8195b9; }
+  .tecchip em { font-style:normal; color:#7083a7; margin-right:4px; }
+  .tecchip b { font-size:10px; color:#dcecff; font-weight:600; }
+  .tecdisc { border:1px solid rgba(138,182,255,.1); border-radius:7px; padding:2px 6px; margin:2px 4px 0 0; font-size:8px; color:#8498bc; }
+  .tecdisc b { color:#e2eeff; font-weight:600; }
+  .teccharts { flex:1 1 auto; min-height:0; overflow-y:auto; overflow-x:hidden; padding:4px 1px 0 0; -webkit-overflow-scrolling:touch;
+    display:flex; flex-direction:column; }
+  .teccharts::-webkit-scrollbar, .tecrows::-webkit-scrollbar { width:4px; }
+  .teccharts::-webkit-scrollbar-thumb, .tecrows::-webkit-scrollbar-thumb { background:rgba(138,182,255,.2); border-radius:4px; }
+  .teccard { position:relative; border-radius:9px; padding:4px 7px 3px; margin-bottom:5px;
+    background:rgba(8,17,33,.46); border:1px solid rgba(130,180,255,.08);
+    flex:1 1 0; min-height:78px; display:flex; flex-direction:column; }
+  .teccard .teccharthead { display:flex; align-items:baseline; }
+  .tecdot { width:6px; height:6px; border-radius:50%; flex:0 0 auto; margin-right:5px; position:relative; top:-1px; }
+  .teccard .teccharthead b { font-size:8.5px; color:#9fb5d6; font-weight:600; letter-spacing:.2px; }
+  .teccard .tcv { margin-left:auto; font-size:12.5px; color:#eaf5ff; font-weight:600; letter-spacing:-.1px; font-variant-numeric:tabular-nums; }
+  .teccard canvas { display:block; width:100%; flex:1 1 0; min-height:34px; height:0; }
+  .teccard .tecfoot { display:flex; justify-content:space-between; font-size:7px; color:#677c9f; line-height:1.25; white-space:nowrap; overflow:hidden; }
+  .teccard .tecfoot span { overflow:hidden; text-overflow:ellipsis; }
+  .teccard .tecfoot em { font-style:normal; color:#8ba2c4; }
+  .tecmsg { display:grid; place-items:center; height:100%; min-height:120px; font-size:10px; color:#7e90b2; text-align:center; padding:16px; }
+  .tectablehead { display:flex; align-items:baseline; flex:0 0 auto; padding:0 1px 5px; border-bottom:1px solid rgba(255,255,255,.06); }
+  .tectablehead span { font-size:8px; letter-spacing:1.5px; text-transform:uppercase; color:#7185a8; }
+  .tectablehead span + span { margin-left:auto; font-size:7.5px; letter-spacing:.3px; color:#8fa6c7; text-transform:none; }
+  .tecrows { flex:1 1 auto; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; }
+  .tecrow { display:grid; grid-template-columns:7px minmax(0,1fr) auto; grid-template-rows:auto auto auto; column-gap:6px;
+    padding:6px 2px 5px; border-bottom:1px solid rgba(255,255,255,.045); cursor:pointer; }
+  .tecrow .tdot { width:7px; height:7px; border-radius:50%; margin-top:4px; background:transparent; border:1px solid #607696; }
+  .tecrow.on .tdot { background:var(--sc,#22d3ee); border-color:var(--sc,#22d3ee); box-shadow:0 0 7px var(--sc,#22d3ee); }
+  .tecrow .tename { font-size:10px; color:#c8d7ef; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .tecrow .teval { font-size:14px; color:#edf6ff; font-weight:600; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .tecrow .teval em { font-style:normal; font-size:7.5px; color:#8ca0c2; font-weight:400; margin-left:2px; }
+  .tecrow .testats { grid-column:2 / -1; font-size:8px; color:#7b90b3; line-height:1.35; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .tecrow .tesensor { grid-column:2 / -1; font-size:7.5px; color:#5f7599; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .tecrow.off { opacity:.58; }
+  .tecrow.off .tdot { background:transparent; }
+  .tecfoot { flex:0 0 auto; padding-top:5px; font-size:7.5px; color:#63799d; line-height:1.3; }
+  .tecfoot b { color:#98b3d4; font-weight:600; }
+  .tecnodata { padding:14px 6px; font-size:9px; color:#7f92b4; text-align:center; }
+  body.lite .tecchartpane, body.lite .tectablepane { box-shadow:none; }
 </style>
 </head>
 <body>
@@ -833,38 +910,29 @@
     </section>
   </main>
 
-  <main id="v2" class="det hidden">
-    <section class="card" id="d-cores" style="--accent:#22d3ee">
-      <div class="head"><span class="label">Núcleos em tempo real</span><span class="tag" id="d-cputemp">—</span></div>
-      <div class="body" style="align-items:stretch">
-        <div class="stack9" style="width:100%; display:flex; flex-direction:column; justify-content:center">
-          <div class="coresGrid" id="coresGrid"></div>
+  <main id="v2" class="tec hidden">
+    <div class="tecbar">
+      <div class="teccats" id="tec-cats"></div>
+      <div class="tecbar2">
+        <div class="tecmeta" id="tec-meta">última leitura —</div>
+        <div class="tecranges" id="tec-ranges"></div>
+      </div>
+    </div>
+    <div class="tecwrap">
+      <section class="tecchartpane">
+        <div class="tecpanehead">
+          <div><span class="tech">central técnica</span><h2 id="tec-title">Processador</h2></div>
+          <div class="teccov" id="tec-cov">histórico —</div>
         </div>
-      </div>
-    </section>
-
-    <section class="card" style="--accent:#6f8cff; grid-column:2; grid-row:1 / span 2">
-      <div class="head"><span class="label">Processos</span><span class="tag">top 8 por cpu</span></div>
-      <div class="body" style="align-items:stretch; flex-direction:column">
-        <div class="phead"><span>processo</span><span>cpu · memória</span></div>
-        <div class="ptable" id="ptable"></div>
-      </div>
-    </section>
-
-    <section class="card" id="d-net" style="--accent:#4f8bff; grid-column:1; grid-row:2">
-      <div class="head"><span class="label">Rede e disco</span><span class="tag" id="d-net-tag">—</span></div>
-      <div class="body" style="align-items:stretch">
-        <div class="stack6" style="width:100%; display:flex; flex-direction:column">
-          <div class="duo">
-            <div class="mini"><span>download</span><b id="d-down" style="color:#2ee6c5">0</b></div>
-            <div class="mini"><span>upload</span><b id="d-up" style="color:#4f8bff">0</b></div>
-            <div class="mini"><span>leitura</span><b id="d-read" style="color:#22d3ee">0</b></div>
-            <div class="mini"><span>escrita</span><b id="d-write" style="color:#ffb545">0</b></div>
-          </div>
-          <canvas class="spark" id="d-spark" style="min-height:52px"></canvas>
-        </div>
-      </div>
-    </section>
+        <div class="tecnow" id="tec-now"></div>
+        <div class="teccharts" id="tec-charts"></div>
+      </section>
+      <aside class="tectablepane">
+        <div class="tectablehead"><span>indicadores</span><span id="tec-selcount">—</span></div>
+        <div class="tecrows" id="tec-rows"></div>
+        <div class="tecfoot">mín · máx · média do intervalo selecionado. <b>Toque no indicador</b> para mostrar ou ocultar no gráfico.<br><b>Histórico em memória desde que o app iniciou.</b></div>
+      </aside>
+    </div>
   </main>
 
   <main id="v3" class="sys hidden">
@@ -1633,6 +1701,7 @@
 
   function setCoresGrid(cores) {
     var host = el('coresGrid');
+    if (!host) return;
     if (host.children.length !== cores.length) {
       host.innerHTML = '';
       for (var i = 0; i < cores.length; i++) {
@@ -1662,6 +1731,7 @@
 
   function setPTable(list) {
     var host = el('ptable');
+    if (!host) return;
     list = mergeProcs(list).slice(0, 8);
     host.innerHTML = '';
     list.forEach(function (p) {
@@ -2120,6 +2190,7 @@
       offline.classList.remove('on');
       last = d;
       if (window.SV2) SV2.onData(d);
+      if (window.STEC) STEC.onData(d);
 
       el('host').textContent = d.host;
       el('uptime').textContent = 'ligado ' + upTime(d.uptime);
@@ -2156,11 +2227,6 @@
       el('net-down').textContent = sp.v; el('net-down-u').textContent = sp.u;
       el('net-up').textContent = sp2.v; el('net-up-u').textContent = sp2.u;
       el('net-tag').textContent = d.net.iface;
-      el('d-net-tag').textContent = d.net.iface;
-      el('d-down').textContent = sr(d.net.down);
-      el('d-up').textContent = sr(d.net.up);
-      el('d-read').textContent = sr(d.disk.read);
-      el('d-write').textContent = sr(d.disk.write);
 
       paintDisks(d);
       var srcEl = el('stSrc');
@@ -2170,7 +2236,6 @@
       setTemp('cpu-temp', tp.cpu, 'cpu-pw', tp.cpupw, 65, 80);
       setTemp('gpu-temp', tp.gpu, 'gpu-hot', tp.hot, 70, 85);
       el('mem-temp').innerHTML = tempInline(tp);
-      el('d-cputemp').textContent = tp.cpu > 0 ? 'cpu ' + nf.format(tp.cpu).replace(',0', '') + ' °C' : '—';
 
       setProcs(d.top);
       refreshInfo(d);
@@ -2180,7 +2245,6 @@
       drawSpark(el('mem-spark'), h.mem, pal().mem, 0);
       drawSpark(el('gpu-spark'), h.gpu, pal().gpu, 0);
       drawSpark(el('net-spark'), h.net, pal().net, 0);
-      drawSpark(el('d-spark'), h.net, pal().net, 0);
       drawTemp(dt, h.tcp || [], h.tgp || [], tp);
     } catch (e) {
       offline.classList.add('on');
@@ -2198,7 +2262,6 @@
     drawSpark(el('mem-spark'), last.history.mem, pal().mem, 0);
     drawSpark(el('gpu-spark'), last.history.gpu, pal().gpu, 0);
     drawSpark(el('net-spark'), last.history.net, pal().net, 0);
-    drawSpark(el('d-spark'), last.history.net, pal().net, 0);
   });
 
   var view = 0;
@@ -2212,8 +2275,8 @@
     for (var i = 0; i < kids.length; i++) kids[i].className = (i === view ? 'on' : '');
     for (var i = 0; i < 5; i++) el('v' + (i + 1)).classList.toggle('hidden', view !== i);
     if (window.SV2) SV2.onView(view);
+    if (window.STEC) STEC.onView(view);
     if (last) {
-      drawSpark(el('d-spark'), last.history.net, pal().net, 0);
       drawSpark(el('mem-spark'), last.history.mem, pal().mem, 100);
       drawSpark(el('gpu-spark'), last.history.gpu, pal().gpu, 100);
       drawSpark(el('net-spark'), last.history.net, pal().net, 0);
@@ -2467,6 +2530,662 @@
   }, 5000);
 
   window.SV2 = { onData: onData, offline: offline, onView: onView, rest: setRest, isRest: function () { return restOn; } };
+})();
+</script>
+<script>
+/* Snoop View 2.0 — ETAPA 03: central técnica, histórico real e seleção de séries */
+(function () {
+  var el = function (id) { return document.getElementById(id); };
+  var NF0 = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
+  var NF1 = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 });
+  var NF2 = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 });
+
+  var M = {
+    'cpu.total': ['CPU total', '%', '#22d3ee', 'PDH · Processor Information'],
+    'cpu.clock': ['Clock da CPU', 'MHz', '#6f8cff', 'PDH · % Processor Performance'],
+    'cpu.temp': ['Temperatura da CPU', '°C', '#ffb545', 'LHM/PawnIO · CPU Package'],
+    'cpu.power': ['Potência da CPU', 'W', '#ff9640', 'LHM/Afterburner · CPU Package'],
+    'cpu.volt': ['Voltagem da CPU', 'V', '#b388ff', 'LHM · CPU Core'],
+    'gpu.use': ['Uso da GPU', '%', '#4f8bff', 'PDH · GPU Engine'],
+    'gpu.temp': ['Temperatura da GPU', '°C', '#ff9640', 'LHM · GPU Core'],
+    'gpu.hot': ['Hotspot da GPU', '°C', '#ff5f6d', 'LHM · GPU Hot Spot'],
+    'gpu.memtemp': ['Temperatura da VRAM', '°C', '#f472b6', 'LHM · GPU Memory Junction'],
+    'gpu.core': ['Clock do núcleo', 'MHz', '#a78bfa', 'LHM · GPU Core Clock'],
+    'gpu.memclk': ['Clock da memória', 'MHz', '#8b5cf6', 'LHM · GPU Memory Clock'],
+    'gpu.power': ['Potência da GPU', 'W', '#ffb545', 'LHM/Afterburner · GPU Package'],
+    'gpu.volt': ['Voltagem da GPU', 'V', '#c084fc', 'LHM · GPU Core Voltage'],
+    'gpu.fan': ['Ventoinha da GPU', '%', '#2ee6a8', 'LHM · GPU Fan'],
+    'gpu.fanrpm': ['Ventoinha da GPU', 'rpm', '#5fd4ff', 'LHM · GPU Fan'],
+    'gpu.vram': ['VRAM usada', 'MB', '#38bdf8', 'LHM · GPU Memory Used'],
+    'mem.pct': ['Uso da RAM', '%', '#2ee6c5', 'GlobalMemoryStatusEx'],
+    'mem.used': ['RAM usada', 'MB', '#5fd4ff', 'GlobalMemoryStatusEx'],
+    'mem.free': ['RAM livre', 'MB', '#8ff3ff', 'GlobalMemoryStatusEx'],
+    'mem.cache': ['Cache', 'MB', '#a78bfa', 'PDH · Memory Cache Bytes'],
+    'mem.commit': ['Commit', 'MB', '#6f8cff', 'PDH · Memory Committed Bytes'],
+    'disk.read': ['Leitura dos discos', 'B/s', '#ffb545', 'PDH · LogicalDisk'],
+    'disk.write': ['Escrita dos discos', 'B/s', '#ff9640', 'PDH · LogicalDisk'],
+    'disk.fill': ['Ocupação máxima', '%', '#38bdf8', 'WMI · Win32_LogicalDisk'],
+    'disk.temp': ['Temperatura máxima', '°C', '#ff6b6b', 'LHM · Storage'],
+    'net.down': ['Download', 'B/s', '#4f8bff', 'NetworkInterface · IPv4'],
+    'net.up': ['Upload', 'B/s', '#22d3ee', 'NetworkInterface · IPv4'],
+    'net.ping': ['Ping do gateway', 'ms', '#2ee6a8', 'ICMP · gateway local'],
+    'net.loss': ['Perda de pacotes', '%', '#ff6b6b', 'ICMP · gateway local']
+  };
+  function meta(id) {
+    var a = M[id] || [id, '', '#22d3ee', '—'];
+    return { id: id, n: a[0], u: a[1], c: a[2], s: a[3] };
+  }
+
+  var CATS = [
+    { id: 'cpu', label: 'CPU', title: 'Processador', list: ['cpu.total', 'cpu.clock', 'cpu.temp', 'cpu.power', 'cpu.volt'], def: ['cpu.total', 'cpu.temp', 'cpu.clock'] },
+    { id: 'gpu', label: 'GPU', title: 'Placa de vídeo', list: ['gpu.use', 'gpu.temp', 'gpu.hot', 'gpu.memtemp', 'gpu.core', 'gpu.memclk', 'gpu.power', 'gpu.volt', 'gpu.fan', 'gpu.fanrpm', 'gpu.vram'], def: ['gpu.use', 'gpu.temp', 'gpu.core'] },
+    { id: 'ram', label: 'RAM', title: 'Memória', list: ['mem.pct', 'mem.used', 'mem.free', 'mem.cache', 'mem.commit'], def: ['mem.pct', 'mem.used', 'mem.cache'] },
+    { id: 'disk', label: 'Armazenamento', title: 'Armazenamento', list: ['disk.read', 'disk.write', 'disk.fill', 'disk.temp'], def: ['disk.read', 'disk.write', 'disk.temp'] },
+    { id: 'net', label: 'Rede', title: 'Rede', list: ['net.down', 'net.up', 'net.ping', 'net.loss'], def: ['net.down', 'net.up', 'net.ping'] },
+    { id: 'sens', label: 'Sensores', title: 'Sensores', list: ['cpu.temp', 'gpu.temp', 'gpu.hot', 'gpu.memtemp', 'disk.temp', 'cpu.power', 'gpu.power', 'cpu.volt', 'gpu.volt', 'gpu.fan', 'gpu.fanrpm'], def: ['cpu.temp', 'gpu.temp', 'disk.temp'] }
+  ];
+  var RANGES = [
+    { v: 60, l: '1m', t: 'último minuto' },
+    { v: 300, l: '5m', t: 'últimos 5 minutos' },
+    { v: 900, l: '15m', t: 'últimos 15 minutos' },
+    { v: 3600, l: '1h', t: 'última hora' },
+    { v: 86400, l: '24h', t: 'últimas 24 horas' }
+  ];
+
+  var state = {
+    cat: 'cpu', range: 60, data: null, last: null, open: false, built: null,
+    sel: {}, coverage: 0, loading: false, token: 0, lastFetch: 0,
+    chartEls: {}, rowEls: {}
+  };
+  for (var ci = 0; ci < CATS.length; ci++) state.sel[CATS[ci].id] = CATS[ci].def.slice();
+
+  function catById(id) {
+    for (var i = 0; i < CATS.length; i++) if (CATS[i].id === id) return CATS[i];
+    return CATS[0];
+  }
+  function selList() { return state.sel[state.cat] || []; }
+  function isSel(id) { return selList().indexOf(id) >= 0; }
+  function can24() { return state.coverage >= 86340; }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function speedTxt(v) {
+    if (!(v > 0)) return '0 B/s';
+    if (v < 1024) return NF0.format(v) + ' B/s';
+    if (v < 1048576) return NF1.format(v / 1024) + ' KB/s';
+    if (v < 1073741824) return NF1.format(v / 1048576) + ' MB/s';
+    return NF2.format(v / 1073741824) + ' GB/s';
+  }
+  function bytesTxt(v) {
+    if (!(v > 0)) return '0 B';
+    if (v < 1024) return NF0.format(v) + ' B';
+    if (v < 1048576) return NF1.format(v / 1024) + ' KB';
+    if (v < 1073741824) return NF1.format(v / 1048576) + ' MB';
+    return NF2.format(v / 1073741824) + ' GB';
+  }
+  function clockTxt(v) {
+    if (!(v > 0)) return '—';
+    return v >= 1000 ? NF2.format(v / 1000) + ' GHz' : NF0.format(v) + ' MHz';
+  }
+  function fmt(v, u) {
+    if (v == null || typeof v !== 'number' || !isFinite(v) || v < 0) return '—';
+    if (u === '%') return NF1.format(v) + ' %';
+    if (u === 'MHz') return NF0.format(v) + ' MHz';
+    if (u === '°C') return NF1.format(v) + ' °C';
+    if (u === 'W') return NF0.format(v) + ' W';
+    if (u === 'V') return NF2.format(v) + ' V';
+    if (u === 'MB') return NF0.format(v) + ' MB';
+    if (u === 'B/s') return speedTxt(v);
+    if (u === 'ms') return v < 1 ? '<1 ms' : NF1.format(v) + ' ms';
+    if (u === 'rpm') return NF0.format(v) + ' rpm';
+    return NF1.format(v) + ' ' + u;
+  }
+  function lossTxt(v) { return v == null || v < 0 ? '— (medindo)' : NF1.format(v) + ' %'; }
+  function srcTxt(s) {
+    if (s === 'lhm+afterburner') return 'LibreHardwareMonitor + Afterburner';
+    if (s === 'lhm') return 'LibreHardwareMonitor + PawnIO';
+    if (s === 'afterburner') return 'Afterburner';
+    return s ? s : 'nenhum sensor';
+  }
+  function covTxt(sec) {
+    if (!(sec > 0)) return '0 s';
+    if (sec < 60) return Math.round(sec) + ' s';
+    var m = Math.floor(sec / 60);
+    if (m < 60) return m + ' min';
+    var h = Math.floor(m / 60), r = m % 60;
+    return h + ' h' + (r ? ' ' + r + ' min' : '');
+  }
+  function timeFull(ms) {
+    if (!ms) return '—';
+    return new Date(ms).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  }
+  function timeShort(ms) {
+    var o = { hour: '2-digit', minute: '2-digit' };
+    if (state.range <= 900) o.second = '2-digit';
+    return new Date(ms).toLocaleTimeString('pt-BR', o);
+  }
+  function ago(ms) {
+    if (!ms) return '';
+    var s = Math.max(0, Math.round((Date.now() - ms) / 1000));
+    if (s < 3) return 'agora';
+    if (s < 60) return 'há ' + s + ' s';
+    var m = Math.floor(s / 60);
+    if (m < 60) return 'há ' + m + ' min';
+    return 'há ' + Math.floor(m / 60) + ' h';
+  }
+
+  function cur(d, id) {
+    if (!d) return -1;
+    var c = d.cpu || {}, g = d.gpu || {}, m = d.mem || {}, n = d.net || {}, t = d.temp || {};
+    var vram = g.vram || {};
+    switch (id) {
+      case 'cpu.total': return c.total;
+      case 'cpu.clock': return c.mhz;
+      case 'cpu.temp': return t.cpu;
+      case 'cpu.power': return c.power != null ? c.power : t.cpupw;
+      case 'cpu.volt': return c.voltage != null ? c.voltage : t.volt;
+      case 'gpu.use': return g.percent;
+      case 'gpu.temp': return t.gpu;
+      case 'gpu.hot': return t.hot;
+      case 'gpu.memtemp': return t.gpumem;
+      case 'gpu.core': return g.clock && g.clock.core;
+      case 'gpu.memclk': return g.clock && g.clock.mem;
+      case 'gpu.power': return g.power != null ? g.power : t.gpupw;
+      case 'gpu.volt': return g.voltage;
+      case 'gpu.fan': return g.fanPct;
+      case 'gpu.fanrpm': return g.fanRpm;
+      case 'gpu.vram': return vram.used;
+      case 'mem.pct': return m.percent;
+      case 'mem.used': return m.used != null ? m.used / 1048576 : -1;
+      case 'mem.free': return m.free != null ? m.free / 1048576 : -1;
+      case 'mem.cache': return m.cached != null ? m.cached / 1048576 : -1;
+      case 'mem.commit': return m.committed != null ? m.committed / 1048576 : -1;
+      case 'disk.read': return d.disk && d.disk.read;
+      case 'disk.write': return d.disk && d.disk.write;
+      case 'disk.fill': {
+        var ds = d.disks || [], fill = -1;
+        for (var i = 0; i < ds.length; i++) {
+          if (ds[i].total > 0) {
+            var f = (1 - ds[i].free / ds[i].total) * 100;
+            if (f > fill) fill = f;
+          }
+        }
+        return fill;
+      }
+      case 'disk.temp': {
+        var dl = d.disks || [], tm = -1;
+        for (var j = 0; j < dl.length; j++) if (dl[j].temp > tm) tm = dl[j].temp;
+        return tm;
+      }
+      case 'net.down': return n.down;
+      case 'net.up': return n.up;
+      case 'net.ping': return n.ping;
+      case 'net.loss': return n.loss;
+    }
+    return -1;
+  }
+  function st(id) {
+    return state.data && state.data.series ? state.data.series[id] : null;
+  }
+  function statsTxt(s, u) {
+    if (!s || !s.count) return 'sem dados neste intervalo';
+    return 'mín ' + fmt(s.min, u) + ' · máx ' + fmt(s.max, u) + ' · média ' + fmt(s.avg, u);
+  }
+
+  function buildTop() {
+    var h = '', i;
+    for (i = 0; i < CATS.length; i++) h += '<button type="button" data-c="' + CATS[i].id + '">' + esc(CATS[i].label) + '</button>';
+    el('tec-cats').innerHTML = h;
+    h = '';
+    for (i = 0; i < RANGES.length; i++) h += '<button type="button" data-r="' + RANGES[i].v + '" title="' + esc(RANGES[i].t) + '">' + RANGES[i].l + '</button>';
+    el('tec-ranges').innerHTML = h;
+    paintTop();
+  }
+  function paintTop() {
+    var i, b;
+    var cs = el('tec-cats').children;
+    for (i = 0; i < cs.length; i++) {
+      b = cs[i];
+      b.className = b.getAttribute('data-c') === state.cat ? 'on' : '';
+    }
+    var rs = el('tec-ranges').children;
+    for (i = 0; i < rs.length; i++) {
+      b = rs[i];
+      var v = +b.getAttribute('data-r');
+      b.className = v === state.range ? 'on' : '';
+      if (v === 86400 && !can24()) {
+        b.className += ' off';
+        b.disabled = true;
+        b.title = 'histórico insuficiente — ' + (state.coverage ? 'faltam ' + covTxt(86400 - state.coverage) : 'coletando');
+      } else {
+        b.disabled = false;
+        b.title = v === 86400 ? 'últimas 24 horas' : RANGES[i].t;
+      }
+    }
+    el('tec-title').textContent = catById(state.cat).title;
+  }
+
+  function buildNow() {
+    var box = el('tec-now');
+    if (!box) return;
+    if (state.cat === 'cpu') {
+      box.innerHTML = '<div class="tecnowline"><b id="tec-cpu-name">—</b><span id="tec-cpu-sub">—</span><span class="sp" id="tec-pico">—</span></div><div class="teccores" id="tec-cores"></div>';
+    } else {
+      box.innerHTML = '<div class="tecnowline"><b id="tec-now-name">—</b><span id="tec-now-sub">—</span></div><div class="tecchips" id="tec-chips"></div>';
+    }
+  }
+  function updateCpuCores(d) {
+    var host = el('tec-cores');
+    if (!host) return;
+    var cores = d && d.cpu && d.cpu.cores ? d.cpu.cores : [];
+    var clk = d && d.cpu && d.cpu.cmhz ? d.cpu.cmhz : [];
+    if (host.children.length !== cores.length) {
+      host.innerHTML = '';
+      for (var i = 0; i < cores.length; i++) {
+        var c = document.createElement('div'); c.className = 'tcore';
+        c.innerHTML = '<i></i><span>0</span>';
+        host.appendChild(c);
+      }
+    }
+    for (var k = 0; k < cores.length; k++) {
+      var cell = host.children[k], v = cores[k];
+      var bar = cell.querySelector('i'), lab = cell.querySelector('span');
+      bar.style.height = Math.max(2, Math.min(100, v)) + '%';
+      bar.style.background = v > 88 ? '#ff6b6b' : v > 70 ? '#ffb545' : '';
+      lab.textContent = NF0.format(v);
+      cell.title = 'C' + k + ' · ' + NF0.format(v) + '% · ' + clockTxt(clk[k] || 0);
+    }
+  }
+  function chip(label, value) {
+    return '<span class="tecchip"><em>' + esc(label) + '</em><b>' + esc(value) + '</b></span>';
+  }
+  function updateNow() {
+    var d = state.last, c = d ? (d.cpu || {}) : {}, i;
+    if (state.cat === 'cpu') {
+      var name = d && d.info && d.info.cpu ? d.info.cpu : 'Processador';
+      var sub = '—';
+      if (d && c.phys) sub = c.phys + ' núcleos · ' + c.threads + ' threads';
+      if (d && c.base) sub += ' · base ' + clockTxt(c.base);
+      if (el('tec-cpu-name')) el('tec-cpu-name').textContent = name;
+      if (el('tec-cpu-sub')) el('tec-cpu-sub').textContent = sub;
+      var cores = d && c.cores ? c.cores : [];
+      var peak = 0;
+      for (i = 0; i < cores.length; i++) if (cores[i] > peak) peak = cores[i];
+      if (el('tec-pico')) el('tec-pico').textContent = 'pico ' + NF0.format(peak) + '%';
+      updateCpuCores(d);
+      return;
+    }
+    var nm = '—', sb = '', chips = '';
+    if (!d) {
+      if (el('tec-now-name')) el('tec-now-name').textContent = '—';
+      if (el('tec-now-sub')) el('tec-now-sub').textContent = '';
+      if (el('tec-chips')) el('tec-chips').innerHTML = '';
+      return;
+    }
+    var g = d.gpu || {}, m = d.mem || {}, n = d.net || {}, t = d.temp || {}, ds = d.disks || [], dr = d.drives || [];
+    if (state.cat === 'gpu') {
+      nm = g.name || (d.info && d.info.gpu) || 'GPU';
+      var vr = g.vram || {};
+      sb = 'engine 3D' + (g.top ? ' · ' + g.top : '');
+      chips += chip('uso', fmt(g.percent, '%'));
+      chips += chip('VRAM', vr.used >= 0 ? NF0.format(vr.used) + ' / ' + NF0.format(vr.total) + ' MB' : '—');
+      chips += chip('temp', fmt(t.gpu, '°C'));
+      chips += chip('hotspot', fmt(t.hot, '°C'));
+      chips += chip('núcleo', clockTxt(g.clock && g.clock.core));
+      chips += chip('ventoinha', g.fanRpm > 0 ? NF0.format(g.fanRpm) + ' rpm' : fmt(g.fanPct, '%'));
+    } else if (state.cat === 'ram') {
+      nm = (m.type || 'RAM') + (m.speed ? ' · ' + m.speed + ' MT/s' : '');
+      sb = bytesTxt(m.total) + ' · ' + (m.usedSlots || 0) + '/' + (m.slots || 0) + ' slots';
+      chips += chip('uso', fmt(m.percent, '%'));
+      chips += chip('usada', bytesTxt(m.used));
+      chips += chip('livre', bytesTxt(m.free));
+      chips += chip('cache', bytesTxt(m.cached));
+      chips += chip('commit', bytesTxt(m.committed));
+    } else if (state.cat === 'disk') {
+      nm = ds.length + ' volumes · ' + dr.length + ' físicos';
+      sb = 'agregado dos discos';
+      chips += chip('leitura', speedTxt(d.disk && d.disk.read));
+      chips += chip('escrita', speedTxt(d.disk && d.disk.write));
+      for (i = 0; i < ds.length; i++) {
+        var f = ds[i].total > 0 ? (1 - ds[i].free / ds[i].total) * 100 : 0;
+        chips += '<span class="tecdisc"><b>' + esc(ds[i].id || '?') + '</b> ' + NF0.format(f) + '%' + (ds[i].temp > 0 ? ' · ' + NF1.format(ds[i].temp) + '°C' : '') + '</span>';
+      }
+    } else if (state.cat === 'net') {
+      nm = n.iface || 'Rede';
+      if (n.type && n.type !== n.iface) nm += ' · ' + n.type;
+      sb = (n.ip || '—') + (n.speed ? ' · ' + NF0.format(n.speed) + ' Mb/s' : '');
+      chips += chip('download', speedTxt(n.down));
+      chips += chip('upload', speedTxt(n.up));
+      chips += chip('ping', fmt(n.ping, 'ms'));
+      chips += chip('perda', lossTxt(n.loss));
+      chips += chip('recebido', bytesTxt(n.totalRx));
+      chips += chip('enviado', bytesTxt(n.totalTx));
+    } else {
+      nm = 'sondas do PC';
+      sb = srcTxt(t.src);
+      chips += chip('CPU', fmt(t.cpu, '°C'));
+      chips += chip('GPU', fmt(t.gpu, '°C'));
+      chips += chip('hotspot', fmt(t.hot, '°C'));
+      chips += chip('VRAM', fmt(t.gpumem, '°C'));
+      var dmax = -1;
+      for (i = 0; i < ds.length; i++) if (ds[i].temp > dmax) dmax = ds[i].temp;
+      chips += chip('disco', fmt(dmax, '°C'));
+      chips += chip('ventoinha', g.fanRpm > 0 ? NF0.format(g.fanRpm) + ' rpm' : fmt(g.fanPct, '%'));
+    }
+    if (el('tec-now-name')) el('tec-now-name').textContent = nm;
+    if (el('tec-now-sub')) el('tec-now-sub').textContent = sb;
+    if (el('tec-chips')) el('tec-chips').innerHTML = chips;
+  }
+
+  function buildTable() {
+    var host = el('tec-rows'), list = catById(state.cat).list;
+    host.innerHTML = '';
+    state.rowEls = {};
+    for (var i = 0; i < list.length; i++) {
+      (function (id) {
+        var m = meta(id);
+        var row = document.createElement('div');
+        row.className = 'tecrow ' + (isSel(id) ? 'on' : 'off');
+        row.setAttribute('data-s', id);
+        row.style.setProperty('--sc', m.c);
+        row.innerHTML = '<span class="tdot"></span><span class="tename">' + esc(m.n) + '</span><span class="teval">—</span><span class="testats">sem dados neste intervalo</span><span class="tesensor">' + esc(m.s) + '</span>';
+        row.addEventListener('click', function () { toggleSeries(id); });
+        host.appendChild(row);
+        state.rowEls[id] = { root: row, val: row.querySelector('.teval'), stats: row.querySelector('.testats'), sensor: row.querySelector('.tesensor') };
+      })(list[i]);
+    }
+    updateSelection();
+  }
+  function updateSelection() {
+    var list = catById(state.cat).list, count = 0;
+    for (var i = 0; i < list.length; i++) {
+      var s = isSel(list[i]);
+      if (s) count++;
+      if (state.rowEls[list[i]]) state.rowEls[list[i]].root.className = 'tecrow ' + (s ? 'on' : 'off');
+    }
+    el('tec-selcount').textContent = count + ' de ' + list.length + ' no gráfico';
+  }
+  function toggleSeries(id) {
+    var list = selList(), at = list.indexOf(id);
+    if (at >= 0) {
+      if (list.length <= 1) {
+        el('tec-selcount').textContent = 'mantenha ao menos 1 série';
+        setTimeout(function () { if (el('tec-selcount')) updateSelection(); }, 1500);
+        return;
+      }
+      list.splice(at, 1);
+    } else {
+      list.push(id);
+    }
+    updateSelection();
+    buildCharts();
+    updateCharts();
+  }
+  function updateRows() {
+    var d = state.last, list = catById(state.cat).list;
+    for (var i = 0; i < list.length; i++) {
+      var r = state.rowEls[list[i]];
+      if (!r) continue;
+      var m = meta(list[i]), s = st(list[i]);
+      r.val.textContent = fmt(cur(d, list[i]), m.u);
+      r.stats.textContent = statsTxt(s, m.u);
+      r.sensor.textContent = s && s.sensor ? s.sensor : m.s;
+    }
+  }
+
+  function buildCharts() {
+    var host = el('tec-charts'), list = selList();
+    host.innerHTML = '';
+    state.chartEls = {};
+    if (!list.length) {
+      host.innerHTML = '<div class="tecmsg">nenhuma série selecionada.<br>toque em um indicador ao lado.</div>';
+      return;
+    }
+    for (var i = 0; i < list.length; i++) {
+      (function (id) {
+        var m = meta(id);
+        var card = document.createElement('div');
+        card.className = 'teccard';
+        card.style.setProperty('--sc', m.c);
+        card.innerHTML = '<div class="teccharthead"><span class="tecdot" style="background:' + m.c + '"></span><b>' + esc(m.n) + '</b><span class="tcv">—</span></div><canvas></canvas><div class="tecfoot"><span class="tcf">—</span><span class="tcs">' + esc(m.s) + '</span></div>';
+        host.appendChild(card);
+        state.chartEls[id] = {
+          card: card,
+          cv: card.querySelector('canvas'),
+          val: card.querySelector('.tcv'),
+          foot: card.querySelector('.tcf'),
+          sensor: card.querySelector('.tcs')
+        };
+      })(list[i]);
+    }
+  }
+  function updateChartCurrent() {
+    for (var id in state.chartEls) {
+      if (!state.chartEls.hasOwnProperty(id)) continue;
+      var m = meta(id);
+      state.chartEls[id].val.textContent = fmt(cur(state.last, id), m.u);
+    }
+  }
+  function updateCharts() {
+    var d = state.data;
+    for (var id in state.chartEls) {
+      if (!state.chartEls.hasOwnProperty(id)) continue;
+      var c = state.chartEls[id], m = meta(id), s = st(id);
+      c.val.textContent = fmt(cur(state.last, id), m.u);
+      c.foot.textContent = statsTxt(s, m.u);
+      c.sensor.textContent = s && s.sensor ? s.sensor : m.s;
+      drawLine(c.cv, id, s);
+    }
+  }
+
+  function rgba(hex, a) {
+    var h = String(hex || '#22d3ee').replace('#', '');
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    var n = parseInt(h, 16);
+    return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+  }
+  function drawLine(cv, id, s) {
+    if (!cv) return;
+    var w = cv.clientWidth, h = cv.clientHeight;
+    if (w < 20 || h < 10) return;
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    var pw = Math.round(w * dpr), ph = Math.round(h * dpr);
+    if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
+    var ctx = cv.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    var m = meta(id);
+    if (!state.data || !s || !s.points || !s.points.length) {
+      ctx.fillStyle = '#60779a';
+      ctx.font = '8px Segoe UI,Roboto,sans-serif';
+      ctx.fillText(state.data ? 'sem dados neste intervalo' : 'carregando histórico…', 4, h / 2 + 3);
+      return;
+    }
+    var pts = s.points, from = state.data.from, to = state.data.to;
+    if (!(to > from)) return;
+    var min = s.min, max = s.max;
+    if (!(max > min)) { min -= 1; max += 1; }
+    var padL = 2, padR = 2, padT = 4, padB = 11;
+    var iw = Math.max(1, w - padL - padR), ih = Math.max(1, h - padT - padB);
+    function xOf(t) { return padL + (t - from) / (to - from) * iw; }
+    function yOf(v) { return padT + (1 - (v - min) / (max - min)) * ih; }
+    ctx.strokeStyle = 'rgba(155,190,235,.09)';
+    ctx.lineWidth = 1;
+    for (var g = 0; g < 3; g++) {
+      var gy = padT + ih * g / 2;
+      ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(w - padR, gy); ctx.stroke();
+    }
+    ctx.beginPath();
+    var first = true, prevT = 0, lastX = padL, lastY = padT;
+    for (var p = 0; p < pts.length; p++) {
+      var t = pts[p][0], v = pts[p][1];
+      var x = xOf(t), y = yOf(v);
+      if (first) { ctx.moveTo(x, y); first = false; }
+      else if (prevT && t - prevT > (state.data.bucket || 1000) * 3) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+      prevT = t; lastX = x; lastY = y;
+    }
+    ctx.lineTo(lastX, padT + ih); ctx.lineTo(xOf(pts[0][0]), padT + ih); ctx.closePath();
+    ctx.fillStyle = rgba(m.c, .09);
+    ctx.fill();
+    ctx.beginPath();
+    first = true; prevT = 0;
+    for (var q = 0; q < pts.length; q++) {
+      var t2 = pts[q][0], v2 = pts[q][1];
+      var x2 = xOf(t2), y2 = yOf(v2);
+      if (first) { ctx.moveTo(x2, y2); first = false; }
+      else if (prevT && t2 - prevT > (state.data.bucket || 1000) * 3) ctx.moveTo(x2, y2);
+      else ctx.lineTo(x2, y2);
+      prevT = t2;
+    }
+    ctx.strokeStyle = m.c; ctx.lineWidth = 1.4; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke();
+    if (s.avg != null && s.avg >= min && s.avg <= max) {
+      var ay = yOf(s.avg);
+      ctx.setLineDash([3, 3]); ctx.strokeStyle = rgba(m.c, .4); ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(padL, ay); ctx.lineTo(w - padR, ay); ctx.stroke(); ctx.setLineDash([]);
+    }
+    ctx.fillStyle = m.c;
+    ctx.beginPath(); ctx.arc(lastX, lastY, 1.8, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#61789b'; ctx.font = '7px Segoe UI,Roboto,sans-serif';
+    ctx.fillText(timeShort(from), padL, h - 1);
+    var end = timeShort(to);
+    ctx.textAlign = 'right'; ctx.fillText(end, w - padR, h - 1); ctx.textAlign = 'left';
+  }
+
+  function updateMeta() {
+    var ts = state.last && state.last.ts ? state.last.ts : (state.data && state.data.to ? state.data.to : 0);
+    el('tec-meta').innerHTML = ts ? 'última leitura <b>' + timeFull(ts) + '</b> · ' + ago(ts) : 'última leitura —';
+  }
+  function updateCoverage() {
+    var cov = el('tec-cov');
+    if (!state.data) { cov.innerHTML = '<b>coletando histórico</b><br>aguardando amostras'; return; }
+    var sec = state.data.coverage || 0;
+    cov.innerHTML = '<b>histórico ' + covTxt(sec) + '</b><br>' + NF0.format(state.data.samples || 0) + ' amostras · passo ' + NF0.format((state.data.bucket || 1000) / 1000) + ' s';
+  }
+
+  function build() {
+    buildTop();
+    buildNow();
+    buildTable();
+    buildCharts();
+    state.built = state.cat;
+    render();
+  }
+  function render() {
+    if (!el('tec-cats')) return;
+    state.built = state.cat;
+    el('tec-title').textContent = catById(state.cat).title;
+    paintTop();
+    updateMeta();
+    updateCoverage();
+    updateNow();
+    updateRows();
+    updateSelection();
+    updateCharts();
+  }
+
+  function load() {
+    if (!state.open) return;
+    var c = catById(state.cat), token = ++state.token;
+    state.loading = true;
+    el('tec-cov').innerHTML = '<b>carregando histórico…</b>';
+    var url = '/api/history?range=' + state.range + '&series=' + encodeURIComponent(c.list.join(','));
+    fetch(url, { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error('http ' + r.status);
+      return r.json();
+    }).then(function (j) {
+      if (token !== state.token) return;
+      state.loading = false;
+      state.lastFetch = Date.now();
+      state.data = j;
+      state.coverage = j.coverage || 0;
+      if (state.range === 86400 && !can24()) {
+        state.range = 3600;
+        paintTop();
+        load();
+        return;
+      }
+      if (state.built !== state.cat) build(); else render();
+    }).catch(function () {
+      if (token !== state.token) return;
+      state.loading = false;
+      state.lastFetch = Date.now();
+      state.data = null;
+      paintTop();
+      el('tec-cov').innerHTML = '<b>histórico indisponível</b><br>o painel ao vivo continua funcionando';
+      updateCharts();
+    });
+  }
+
+  function setCat(id) {
+    if (id === state.cat) return;
+    state.cat = id;
+    state.data = null;
+    state.built = null;
+    state.token++;
+    state.loading = false;
+    build();
+    if (state.open) load();
+  }
+  function setRange(r) {
+    if (r === state.range) return;
+    if (r === 86400 && !can24()) return;
+    state.range = r;
+    state.data = null;
+    state.loading = false;
+    state.token++;
+    paintTop();
+    if (state.open) { render(); load(); }
+  }
+
+  el('tec-cats').addEventListener('click', function (ev) {
+    var b = ev.target;
+    while (b && b.tagName !== 'BUTTON') b = b.parentNode;
+    if (!b) return;
+    setCat(b.getAttribute('data-c'));
+  });
+  el('tec-ranges').addEventListener('click', function (ev) {
+    var b = ev.target;
+    while (b && b.tagName !== 'BUTTON') b = b.parentNode;
+    if (!b || b.disabled) return;
+    setRange(+b.getAttribute('data-r'));
+  });
+
+  function onData(d) {
+    state.last = d;
+    if (!state.open) return;
+    if (state.built !== state.cat) build();
+    else {
+      updateMeta();
+      updateNow();
+      updateRows();
+      updateChartCurrent();
+    }
+  }
+  function onView(v) {
+    state.open = v === 1;
+    if (!state.open) return;
+    buildTop();
+    if (state.built !== state.cat) build(); else render();
+    if (!state.loading && (!state.data || Date.now() - state.lastFetch > 2500)) load();
+    setTimeout(updateCharts, 100);
+  }
+
+  window.STEC = { onData: onData, onView: onView };
+  buildTop();
+  build();
+  if (!el('v2').classList.contains('hidden')) {
+    state.open = true;
+    load();
+    setTimeout(updateCharts, 120);
+  }
+  setInterval(function () {
+    if (!state.open || state.loading || document.hidden) return;
+    var gap = state.range >= 86400 ? 30000 : state.range >= 3600 ? 10000 : 5000;
+    if (Date.now() - state.lastFetch >= gap) load();
+  }, 1000);
 })();
 </script>
 </body>

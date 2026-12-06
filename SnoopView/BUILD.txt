@@ -36,6 +36,8 @@ O firewall do Windows precisa liberar TCP 8090 de entrada.
 O QUE E GERADO EM TEMPO DE EXECUCAO
 - www\config.json  (layout, paleta, cartoes e discos escolhidos no studio)
 - %TEMP%\... nada; o app nao grava em outras pastas
+- o historico da central tecnica fica em memoria (1 amostra/s, ate 24 h) e zera ao fechar;
+  nao e gravado no disco
 
 VERSAO PORTATIL
 A pasta SnoopView-Portatil\ (e o zip) e a mesma coisa com o arquivo portatil.flag

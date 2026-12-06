@@ -1396,9 +1396,95 @@ namespace SnoopMon
         }
     }
 
+    public class HistPoint
+    {
+        public long T;
+        public double CpuPct, CpuMhz, CpuTemp, CpuPower, CpuVolt;
+        public double GpuPct, GpuTemp, GpuHot, GpuMemTemp, GpuCore, GpuMemClk, GpuPower, GpuVolt, GpuFanPct, GpuFanRpm, GpuVram;
+        public double MemPct, MemUsedMb, MemFreeMb, MemCacheMb, MemCommitMb;
+        public double DiskRead, DiskWrite, DiskFill, DiskTemp;
+        public double NetDown, NetUp, NetPing, NetLoss;
+    }
+
+    // Histórico bruto de 24 h, em memória, uma amostra por segundo.
+    public class HistoryStore
+    {
+        public const int KeepMs = 86400000;
+        readonly object sync = new object();
+        readonly List<HistPoint> pts = new List<HistPoint>();
+
+        public void Add(Metrics m, long t)
+        {
+            var p = new HistPoint();
+            p.T = t;
+            p.CpuPct = m.CpuTotal;
+            p.CpuMhz = m.CpuMhz;
+            p.CpuTemp = m.CpuTemp;
+            p.CpuPower = m.CpuPower;
+            p.CpuVolt = m.CpuVolt;
+            p.GpuPct = m.GpuPercent;
+            p.GpuTemp = m.GpuTemp;
+            p.GpuHot = m.GpuHot;
+            p.GpuMemTemp = m.GpuMemTemp;
+            p.GpuCore = m.GpuCoreMhz;
+            p.GpuMemClk = m.GpuMemMhz;
+            p.GpuPower = m.GpuPower;
+            p.GpuVolt = m.GpuVolt;
+            p.GpuFanPct = m.GpuFanPct;
+            p.GpuFanRpm = m.GpuFanRpm;
+            p.GpuVram = m.GpuMemUsed;
+            p.MemPct = m.MemPercent;
+            p.MemUsedMb = m.MemUsed / 1048576.0;
+            p.MemFreeMb = m.MemFree / 1048576.0;
+            p.MemCacheMb = m.MemCached / 1048576.0;
+            p.MemCommitMb = m.MemCommitted / 1048576.0;
+            p.DiskRead = m.DiskRead;
+            p.DiskWrite = m.DiskWrite;
+            p.NetDown = m.NetDown;
+            p.NetUp = m.NetUp;
+            p.NetPing = m.NetPing;
+            p.NetLoss = m.NetLoss;
+            double fill = 0, temp = 0;
+            if (m.Disks != null)
+            {
+                foreach (var d in m.Disks)
+                {
+                    if (d.Total > 0)
+                    {
+                        double f = (1.0 - (double)d.Free / d.Total) * 100.0;
+                        if (f > fill) fill = f;
+                    }
+                    if (d.Temp > temp) temp = d.Temp;
+                }
+            }
+            p.DiskFill = fill;
+            p.DiskTemp = temp > 0 ? temp : -1;
+
+            lock (sync)
+            {
+                if (pts.Count > 0 && p.T <= pts[pts.Count - 1].T) p.T = pts[pts.Count - 1].T + 1;
+                pts.Add(p);
+                long cut = p.T - KeepMs;
+                int drop = 0;
+                while (drop < pts.Count && pts[drop].T < cut) drop++;
+                if (drop > 0) pts.RemoveRange(0, drop);
+                while (pts.Count > 90000) pts.RemoveAt(0);
+            }
+        }
+
+        public HistPoint[] Snapshot()
+        {
+            lock (sync) return pts.ToArray();
+        }
+
+        public int Count { get { lock (sync) return pts.Count; } }
+    }
+
     public class Sampler
     {
         public Metrics Last = new Metrics();
+        public long LastAt;
+        public readonly HistoryStore History = new HistoryStore();
         public List<double> MemHist = new List<double>();
         public List<double> GpuHist = new List<double>();
         public List<double> NetHist = new List<double>();
@@ -1537,6 +1623,8 @@ namespace SnoopMon
 
             m.SampleMs = sw.Elapsed.TotalMilliseconds;
             Last = m;
+            LastAt = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            History.Add(m, LastAt);
             if (samples++ > 0)
             {
                 Push(CpuHist, m.CpuTotal); Push(MemHist, m.MemPercent);
@@ -1752,6 +1840,17 @@ namespace SnoopMon
                             ctx.Response.Headers["Cache-Control"] = "no-store";
                             ctx.Response.OutputStream.Write(data, 0, data.Length);
                         }
+                        else if (path == "/api/history")
+                        {
+                            int range = 60;
+                            int.TryParse(ctx.Request.QueryString["range"] ?? "", out range);
+                            range = HistoryApi.ClampRange(range);
+                            string series = ctx.Request.QueryString["series"] ?? "";
+                            byte[] data = Encoding.UTF8.GetBytes(HistoryApi.ToJson(sampler.History, range, series));
+                            ctx.Response.ContentType = "application/json; charset=utf-8";
+                            ctx.Response.Headers["Cache-Control"] = "no-store";
+                            ctx.Response.OutputStream.Write(data, 0, data.Length);
+                        }
                         else if (path == "/api/action")
                         {
                             string body;
@@ -1939,7 +2038,8 @@ namespace SnoopMon
         {
             var m = s.Last;
             var sb = new StringBuilder();
-            sb.Append("{\"host\":\"").Append(E(Environment.MachineName)).Append("\",\"uptime\":").Append(N(m.Uptime));
+            sb.Append("{\"host\":\"").Append(E(Environment.MachineName)).Append("\",\"uptime\":").Append(N(m.Uptime))
+              .Append(",\"ts\":").Append(s.LastAt);
             sb.Append(",\"cpu\":{\"total\":").Append(N(m.CpuTotal)).Append(",\"mhz\":").Append(N(m.CpuMhz)).Append(",\"cores\":[");
             for (int i = 0; i < m.Cores.Length; i++) { if (i > 0) sb.Append(','); sb.Append(N(m.Cores[i])); }
             sb.Append("],\"cmhz\":[");
@@ -2033,6 +2133,159 @@ namespace SnoopMon
               .Append(",\"gpu\":").Append(Arr(s.GpuHist)).Append(",\"net\":").Append(Arr(s.NetHist))
               .Append(",\"tcp\":").Append(Arr(s.CpuTempHist)).Append(",\"tgp\":").Append(Arr(s.GpuTempHist)).Append("}");
             sb.Append('}');
+            return sb.ToString();
+        }
+    }
+
+    public static class HistoryApi
+    {
+        class SeriesDef
+        {
+            public string Id, Name, Unit, Sensor;
+            public Func<HistPoint, double> Get;
+            public SeriesDef(string id, string name, string unit, string sensor, Func<HistPoint, double> get)
+            { Id = id; Name = name; Unit = unit; Sensor = sensor; Get = get; }
+        }
+
+        static readonly SeriesDef[] Defs = new SeriesDef[]
+        {
+            new SeriesDef("cpu.total", "CPU total", "%", "PDH · Processor Information", p => p.CpuPct),
+            new SeriesDef("cpu.clock", "Clock da CPU", "MHz", "PDH · % Processor Performance", p => p.CpuMhz),
+            new SeriesDef("cpu.temp", "Temperatura da CPU", "°C", "LHM/PawnIO · CPU Package", p => p.CpuTemp),
+            new SeriesDef("cpu.power", "Potência da CPU", "W", "LHM/Afterburner · CPU Package", p => p.CpuPower),
+            new SeriesDef("cpu.volt", "Voltagem da CPU", "V", "LHM · CPU Core", p => p.CpuVolt),
+            new SeriesDef("gpu.use", "Uso da GPU", "%", "PDH · GPU Engine", p => p.GpuPct),
+            new SeriesDef("gpu.temp", "Temperatura da GPU", "°C", "LHM · GPU Core", p => p.GpuTemp),
+            new SeriesDef("gpu.hot", "Hotspot da GPU", "°C", "LHM · GPU Hot Spot", p => p.GpuHot),
+            new SeriesDef("gpu.memtemp", "Temperatura da VRAM", "°C", "LHM · GPU Memory Junction", p => p.GpuMemTemp),
+            new SeriesDef("gpu.core", "Clock do núcleo", "MHz", "LHM · GPU Core Clock", p => p.GpuCore),
+            new SeriesDef("gpu.memclk", "Clock da memória", "MHz", "LHM · GPU Memory Clock", p => p.GpuMemClk),
+            new SeriesDef("gpu.power", "Potência da GPU", "W", "LHM/Afterburner · GPU Package", p => p.GpuPower),
+            new SeriesDef("gpu.volt", "Voltagem da GPU", "V", "LHM · GPU Core Voltage", p => p.GpuVolt),
+            new SeriesDef("gpu.fan", "Ventoinha da GPU", "%", "LHM · GPU Fan", p => p.GpuFanPct),
+            new SeriesDef("gpu.fanrpm", "Ventoinha da GPU", "rpm", "LHM · GPU Fan", p => p.GpuFanRpm),
+            new SeriesDef("gpu.vram", "VRAM usada", "MB", "LHM · GPU Memory Used", p => p.GpuVram),
+            new SeriesDef("mem.pct", "Uso da RAM", "%", "GlobalMemoryStatusEx", p => p.MemPct),
+            new SeriesDef("mem.used", "RAM usada", "MB", "GlobalMemoryStatusEx", p => p.MemUsedMb),
+            new SeriesDef("mem.free", "RAM livre", "MB", "GlobalMemoryStatusEx", p => p.MemFreeMb),
+            new SeriesDef("mem.cache", "Cache", "MB", "PDH · Memory Cache Bytes", p => p.MemCacheMb),
+            new SeriesDef("mem.commit", "Commit", "MB", "PDH · Memory Committed Bytes", p => p.MemCommitMb),
+            new SeriesDef("disk.read", "Leitura dos discos", "B/s", "PDH · LogicalDisk", p => p.DiskRead),
+            new SeriesDef("disk.write", "Escrita dos discos", "B/s", "PDH · LogicalDisk", p => p.DiskWrite),
+            new SeriesDef("disk.fill", "Ocupação máxima", "%", "WMI · Win32_LogicalDisk", p => p.DiskFill),
+            new SeriesDef("disk.temp", "Temperatura máxima", "°C", "LHM · Storage", p => p.DiskTemp),
+            new SeriesDef("net.down", "Download", "B/s", "NetworkInterface · IPv4", p => p.NetDown),
+            new SeriesDef("net.up", "Upload", "B/s", "NetworkInterface · IPv4", p => p.NetUp),
+            new SeriesDef("net.ping", "Ping do gateway", "ms", "ICMP · gateway local", p => p.NetPing),
+            new SeriesDef("net.loss", "Perda de pacotes", "%", "ICMP · gateway local", p => p.NetLoss)
+        };
+
+        static string Esc(string s)
+        {
+            if (s == null) return "";
+            var sb = new StringBuilder();
+            foreach (char c in s)
+            {
+                if (c == '"' || c == '\\') sb.Append('\\').Append(c);
+                else if (c == '\n') sb.Append("\\n");
+                else if (c == '\r') { }
+                else if (c < 32) { }
+                else sb.Append(c);
+            }
+            return sb.ToString();
+        }
+
+        static string N(double v)
+        {
+            if (double.IsNaN(v) || double.IsInfinity(v)) return "0";
+            return v.ToString("F2", System.Globalization.CultureInfo.InvariantCulture);
+        }
+
+        public static int ClampRange(int r)
+        {
+            if (r == 300 || r == 900 || r == 3600 || r == 86400) return r;
+            return 60;
+        }
+
+        static bool Wanted(string id, List<string> only)
+        {
+            if (only == null || only.Count == 0) return true;
+            for (int i = 0; i < only.Count; i++) if (only[i] == id) return true;
+            return false;
+        }
+
+        public static string ToJson(HistoryStore history, int rangeSec, string seriesCsv)
+        {
+            var only = new List<string>();
+            if (!string.IsNullOrEmpty(seriesCsv))
+                foreach (var s in seriesCsv.Split(',')) if (s.Trim().Length > 0) only.Add(s.Trim());
+
+            var all = history.Snapshot();
+            long now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            long to = all.Length > 0 ? all[all.Length - 1].T : now;
+            long from = to - rangeSec * 1000L;
+            long oldest = all.Length > 0 ? all[0].T : to;
+            long coverage = all.Length > 1 ? (to - oldest) / 1000 : 0;
+            int samples = 0;
+            for (int i = 0; i < all.Length; i++) if (all[i].T >= from && all[i].T <= to) samples++;
+
+            int maxPoints = rangeSec <= 300 ? 300 : rangeSec <= 900 ? 450 : rangeSec <= 3600 ? 600 : 1440;
+            long bucket = Math.Max(1000L, (long)rangeSec * 1000L / maxPoints);
+            int buckets = (int)((rangeSec * 1000L + bucket - 1) / bucket) + 1;
+
+            var sb = new StringBuilder();
+            sb.Append("{\"range\":").Append(rangeSec).Append(",\"from\":").Append(from)
+              .Append(",\"to\":").Append(to).Append(",\"now\":").Append(now)
+              .Append(",\"coverage\":").Append(coverage).Append(",\"samples\":").Append(samples)
+              .Append(",\"bucket\":").Append(bucket).Append(",\"series\":{");
+            bool firstSeries = true;
+            for (int d = 0; d < Defs.Length; d++)
+            {
+                var def = Defs[d];
+                if (!Wanted(def.Id, only)) continue;
+                double[] sum = new double[buckets];
+                long[] tsum = new long[buckets];
+                int[] cnt = new int[buckets];
+                double min = double.MaxValue, max = double.MinValue, total = 0, last = -1;
+                int n = 0;
+                for (int i = 0; i < all.Length; i++)
+                {
+                    var p = all[i];
+                    if (p.T < from || p.T > to) continue;
+                    double v = def.Get(p);
+                    if (v < 0) continue;
+                    if (v < min) min = v;
+                    if (v > max) max = v;
+                    total += v; n++; last = v;
+                    int b = (int)((p.T - from) / bucket);
+                    if (b < 0) b = 0;
+                    if (b >= buckets) b = buckets - 1;
+                    sum[b] += v; tsum[b] += p.T; cnt[b]++;
+                }
+                if (!firstSeries) sb.Append(',');
+                firstSeries = false;
+                sb.Append('"').Append(def.Id).Append("\":{\"name\":\"").Append(Esc(def.Name))
+                  .Append("\",\"unit\":\"").Append(Esc(def.Unit)).Append("\",\"sensor\":\"").Append(Esc(def.Sensor))
+                  .Append("\",\"count\":").Append(n).Append(",\"min\":");
+                if (n == 0) sb.Append("null"); else sb.Append(N(min));
+                sb.Append(",\"max\":");
+                if (n == 0) sb.Append("null"); else sb.Append(N(max));
+                sb.Append(",\"avg\":");
+                if (n == 0) sb.Append("null"); else sb.Append(N(total / n));
+                sb.Append(",\"last\":");
+                if (n == 0) sb.Append("null"); else sb.Append(N(last));
+                sb.Append(",\"points\":[");
+                bool firstPoint = true;
+                for (int b = 0; b < buckets; b++)
+                {
+                    if (cnt[b] <= 0) continue;
+                    if (!firstPoint) sb.Append(',');
+                    firstPoint = false;
+                    sb.Append('[').Append(tsum[b] / cnt[b]).Append(',').Append(N(sum[b] / cnt[b])).Append(']');
+                }
+                sb.Append("]}");
+            }
+            sb.Append("}}");
             return sb.ToString();
         }
     }
