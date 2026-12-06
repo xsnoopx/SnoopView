@@ -1,0 +1,292 @@
+# Galaxy Tab 3 7.0 (SM-T211) — ROM leve + Snoop View + PhoneBox
+
+> Guia preparado para o seu tablet. Leia a seção 1 antes de apagar qualquer coisa.
+
+## 0. Snoop View — o painel do PC que abre no tablet (pronto)
+
+Este é o app que substituiu o monitor antigo e o PhoneBox para o seu caso: um programa
+pequeno que roda no PC (bandeja do Windows) e publica um painel em tempo real na rede local.
+O tablet abre no Chrome e mostra **CPU, GPU, memória, rede, discos e processos** do PC,
+além das **temperaturas e potências** da CPU e da GPU e da **temperatura de cada disco**.
+
+| Item | Valor |
+|---|---|
+| Endereço no tablet | **http://192.168.1.240:8090** |
+| No PC | atalho **Snoop View** na área de trabalho (ou ícone na bandeja) |
+| Porta | 8090 (TCP, liberada no firewall do Windows) |
+| Inicia com o Windows | sim (chave HKCU\...\Run\SnoopView) |
+| Pasta | `Tab3-SM-T211\SnoopView` (exe + `www\index.html`); a versão portátil é `SnoopView-Portatil\` |
+| Aparência | marca Snoop View, tema azul/ciano/laranja, 5 telas |
+| Temperaturas | **CPU, GPU e discos: o app lê sozinho** (CPU pelo driver PawnIO). Afterburner é opcional |
+
+### Como usar no tablet
+1. Tablet na horizontal, Wi-Fi no mesmo roteador do PC.
+2. Abra o Chrome e digite `192.168.1.240:8090` (vale salvar como favorito).
+3. **Toque uma vez na tela** para entrar em tela cheia (some a barra do Chrome).
+4. Use as pílulas do topo: **painel**, **detalhes**, **sistema**, **studio** e **controles**.
+
+### O que tem em cada tela
+- **painel** — 6 cartões: processador (anel + 16 núcleos + GHz + **°C e watts**), memória
+  (com a faixa de temperatura CPU/GPU), placa de vídeo (uso 3D + app que mais usa + **°C**),
+  rede (↓/↑ + gráfico), armazenamento (anel + leitura/escrita) e os 5 processos que mais
+  consomem CPU.
+- **armazenamento** tem dois modos, escolhidos no **studio**: um disco só (anel, em uso,
+  livre, total, E/S e a temperatura dele) ou **todos** — uma linha por disco com letra,
+  barra, % e °C. Pendrive e HD externo entram na lista sozinhos quando você conecta.
+- **detalhes** — os 16 núcleos em grade com barras individuais (a temperatura da CPU aparece
+  no canto do cartão), top 8 processos com CPU e memória, e um cartão só de rede + disco.
+- **sistema** — nome da máquina, Windows, tempo ligado, modelo do processador e da GPU com
+  **temperatura, hot spot e potência**, memória total/em uso, disco e IP/MAC.
+- **studio** — o editor do painel: escolhe quais cartões aparecem, 3 ou 2 colunas, a paleta
+  de cores, os extras (gráficos, temperaturas, relógio) e **quais discos aparecem**. Salva no PC.
+- **controles** — o tablet como teclado do PC: 9 botões grandes (volume, mudo, mídia,
+  bloquear, apagar a tela e captura). Cada toque age no PC na hora.
+
+### Temperaturas (CPU, GPU e discos)
+O Snoop View lê os sensores **sozinho** — não precisa do Afterburner nem de outro programa
+aberto:
+
+- **CPU** — temperatura e watts, com o **LibreHardwareMonitor 0.9.6** embutido e o driver
+  **PawnIO** (instalado uma vez neste PC). É o driver assinado que o Windows aceita; sem ele
+  a CPU fica em “—” e todo o resto continua funcionando.
+- **Placa de vídeo** — temperatura, hot spot e potência, pela API da AMD.
+- **Discos** — temperatura de cada disco (SMART), atualizada a cada 30 s para não ficar
+  consultando o disco toda hora. CPU e GPU são lidas a cada 1 s.
+
+| Sensor | Sem Afterburner | Com Afterburner |
+|---|---|---|
+| CPU — °C | 40–48 °C | igual (quem lê é o app) |
+| CPU — watts | “—” | 35–50 W |
+| GPU — °C e hot spot | 50–56 °C (hot spot ~3 °C acima) | igual |
+| GPU — watts e ventoinha | “—” | 35 W · 0 rpm |
+| Discos — C:, D:, E:, pendrive | 39 / 37 / 40 °C | igual |
+
+Com o Afterburner aberto o app só **completa** o que falta (potência da CPU, potência e
+ventoinha da GPU); as temperaturas vêm sempre do app, então os números são os mesmos com ou
+sem ele. A temperatura da CPU é o **Tctl/Tdie** do Ryzen (a leitura real do processador).
+
+- O cartão **Aparência** do studio mostra a linha **sensores:** com as fontes ativas
+  (`lhm`, `lhm + afterburner`).
+- O app deixa o driver no **início automático** (senão a CPU sumiria depois de reiniciar).
+- O driver fica em `C:\Program Files\PawnIO` e pode ser removido por lá (`uninstall.exe`);
+  sem ele o app continua igual, só a CPU fica em “—”. Ele é gratuito e de código aberto
+  (GPL-2.0); o instalador vai junto na pasta `extras` da versão portátil.
+
+### Se algo não abrir
+- O ícone da bandeja mostra o endereço atual do PC (se o roteador trocar o IP, use o do menu).
+- PC dormindo/desligado = painel mostra “sem conexão com o PC”.
+- Firewall: a regra **Snoop View 8090** está liberada para todas as redes (o Windows
+  tratava a sua Ethernet como “Pública”, o que bloqueava o tablet).
+- Temperatura da **CPU** em “—”: menu da bandeja → **Instalar driver de sensores (PawnIO)**
+  e confirme o pedido de administrador (é o caso de uma cópia portátil em outro PC).
+- Para reiniciar o app: feche pelo menu da bandeja (**Sair**) e abra o atalho de novo.
+
+### Versão portátil (pasta + zip)
+A pasta **SnoopView-Portatil** (e o `SnoopView-Portatil.zip`) é o app inteiro, sem instalador:
+roda de qualquer pasta ou pendrive, não cria atalhos e não grava início automático no registro
+(é o arquivo `portatil.flag` que liga esse modo).
+
+- Copie a pasta, rode **SnoopView.exe** e use o menu da bandeja como sempre.
+- No primeiro uso em outro PC o Firewall pode pedir permissão (redes privadas); a porta é a
+  **TCP 8090**.
+- Se aparecer “porta ocupada”, feche a outra cópia (menu → **Sair**).
+- Sem permissão de administrador ele também abre: atende no IP da rede e em 127.0.0.1.
+- A única coisa que ele grava é `www\config.json` (layout, paleta, discos escolhidos).
+- Para a CPU aparecer em outro PC, use o menu **Instalar driver de sensores (PawnIO)** (o
+  instalador vai na subpasta `extras`).
+
+### Studio — montar o painel do seu jeito (arrastando)
+Toque na pílula **studio** no topo. O primeiro cartão é um **mini painel**: os 6 blocos
+aparecem na mesma posição em que vão ficar na tela grande e você monta o layout com o dedo
+(ou com o mouse, no PC). Tudo aparece na hora no **painel**; para gravar, toque em
+**salvar no PC**. A configuração fica em `SnoopView\www\config.json`, então o tablet (e
+qualquer navegador da casa) abre já do jeito que você deixou.
+
+| Gesto | O que faz |
+|---|---|
+| **arrastar um bloco** | move o cartão pela grade (12 colunas × 6 linhas). Ao soltar em cima de outro bloco do mesmo tamanho, os dois **trocam de lugar**. |
+| **puxar o canto** (quadradinho colorido) | redimensiona o cartão — o tamanho mínimo é 2×2 e o máximo é a grade inteira. |
+| **setas do teclado** (no PC) | empurram o bloco selecionado de célula em célula, para ajuste fino. |
+| **chips coloridas** | ligam/desliga cada cartão: processador, memória, placa de vídeo, rede, armazenamento e processos. |
+| **cada bloco** | mostra o nome e o tamanho em células (ex.: `4×3`). Bloco apagado (tracejado) é cartão desligado. |
+
+O mini painel usa a mesma grade do painel de verdade: **12 colunas por 6 linhas**. Arraste
+para um lugar vazio e solte — se o lugar estiver ocupado, o bloco volta (a etiqueta avisa
+“lugar ocupado”). Cartão baixinho (2 linhas) entra no modo compacto, com anel menor, para o
+conteúdo não cortar.
+
+| Outros controles | O que faz |
+|---|---|
+| **Colunas 3 / 2** | dois modelos prontos de layout (o 2 empilha em 2 colunas de cartões mais baixos). Mexer no modelo zera o que você arrastou. |
+| **Paleta** | neon (padrão), fogo, gelo ou roxo — troca as cores de anéis, barras e gráficos de uma vez. |
+| **Discos no painel** | uma pílula por disco (com a temperatura dele) e a pílula **todos**: `C:` mostra só o sistema, `D:`/`E:`/pendrive mostra o escolhido, **todos** mostra a lista com todos os discos e a % de cada um. |
+| **Extras do painel** | **gráficos e barras** (histórico), **temperaturas** (as faixas de °C) e **relógio do topo**. |
+| **salvar no PC** | grava a configuração (a etiqueta muda de “não salvo” para “salvo”). |
+| **padrão** | volta tudo ao original (6 cartões em 3×2, paleta neon). |
+
+Se apagar o `config.json`, o painel volta ao padrão. O estúdio não muda o que o app mede,
+só o que aparece na tela. A escolha dos discos também fica gravada ali (chave `diskSel`):
+`"*"` = todos, `"C:"`/`"D:"` = aquele disco, vazio = o disco do sistema.
+
+### Controles — o tablet vira um painel de botões
+Toque em **controles** e o tablet passa a agir no PC: cada botão manda um comando para o
+app (o mesmo servidor do painel) e ele executa no Windows. Funciona do PC e do tablet.
+
+| Botão | O que faz no PC |
+|---|---|
+| **volume −** / **volume +** | baixa e sobe o volume do sistema (as mesmas teclas do teclado) |
+| **mudo** | liga/desliga o som |
+| **anterior** / **play-pausa** / **próxima** | controla o que estiver tocando (Spotify, YouTube, player) |
+| **bloquear pc** | trava a sessão (volta com a senha) |
+| **tela apagada** | apaga o monitor sem suspender o PC; mexa no mouse para voltar |
+| **captura** | salva um PNG da tela em `Imagens\Snoop View\` |
+
+O botão pisca em verde quando o comando foi aceito e em vermelho quando falhou. A lista é
+**fechada**: o app só aceita esses comandos, nunca um comando livre vindo da rede — assim
+ninguém na rede local consegue executar programa no seu PC pelo painel.
+
+### Editar o visual
+O layout é um HTML só: `SnoopView\www\index.html`. Salve o arquivo e aperte F5 no
+navegador — não precisa recompilar. O executável só muda se você editar `App.cs`
+(aí recompile com o `csc.exe` do .NET 4).
+
+Na pasta do app ficam também o `LibreHardwareMonitorLib.dll` 0.9.6 e as DLLs que ele usa
+(leitura de CPU, GPU e discos), além do `LibreHardwareMonitor-NOTICE.txt` (licença MPL-2.0).
+Elas precisam ficar **junto do `SnoopView.exe`**: se forem apagadas, o app continua abrindo,
+mas sem as temperaturas.
+
+---
+
+## 1. O limite desse aparelho (importante)
+
+| Item | Situação |
+|---|---|
+| Modelo | SM-T211 (Galaxy Tab 3 7.0 3G), codename **lt023g** |
+| Hardware | Marvell PXA986 dual-core 1.2 GHz, 1 GB RAM, 8 GB, 1024x600 |
+| Android máximo oficial | **4.4.2 KitKat (API 19)** |
+| SIM Dashboard | roda (versão antiga do app; a atual pede Android 5+) |
+| PhoneBox (app Android) | exige **Android 5.0+ (API 21)** — não instala em 4.4.2 |
+| Única ROM 5+ para lt023g | LineageOS 14.1 não oficial (2017) — tópico no XDA marcado **ABANDONED / NOT BOOTING** |
+
+Resumo: **não existe ROM que faça o PhoneBox rodar nesse tablet.** A LineageOS 14.1 para
+lt023g nunca inicializou (o driver de GPU Galcore não sobe) e o projeto foi abandonado em 2017.
+O que dá para fazer com segurança é deixá-lo bem mais leve no 4.4.2 e continuar usando o
+SIM Dashboard. Para o PhoneBox, o caminho prático é um segundo aparelho Android 6+.
+
+O painel do PhoneBox **não abre no navegador** do tablet: o agente só serve `/panel/` na porta
+local (127.0.0.1) e no túnel do app pareado. Não é uma alternativa.
+
+---
+
+## 2. Caminho A (recomendado) — NoleKat 4.4.2, a ROM mais leve que realmente funciona
+
+NoleKat = stock 4.4.2 da Samsung sem KNOX, sem bloatware, já com root. É o máximo de
+leveza que esse tablet aceita sem perder estabilidade, Wi-Fi, 3G e câmera.
+
+### 2.1 Arquivos
+
+| Arquivo | Onde |
+|---|---|
+| `NoleKat_T211_v1.0.zip` (567 MB) | https://androidfilehost.com/?w=files&flid=22232 |
+| `NoleKat.T211.v1.1.update.zip` (5,5 MB) | mesma pasta acima (flashar depois do v1.0) |
+| `T211.TWRP.2.7.1.0.KK.tar.md5` | https://androidfilehost.com/?fid=5649633102268467901 |
+| Odin 3.13.3 | https://xdaforums.com/t/tutorial-how-to-use-odin-and-all-its-functions-explained-noob-friendly.4540331/ (link direto no 1º post; passe o antivírus antes) |
+| Driver USB Samsung | instale o Samsung Smart Switch (traz o driver) |
+| Firmware stock (plano B) | https://samfw.com/firmware/SM-T211 |
+
+Use o TWRP **2.7.1.0.KK**: ele se identifica como `lt023g`, então o instalador do NoleKat
+passa na verificação de modelo. O TWRP 3.x do twrp.me se identifica como `lt02` e pode
+recusar o zip com erro de `assert`.
+
+### 2.2 Antes de formatar: salve o SIM Dashboard
+
+O APK que funciona no 4.4.2 não está mais na Play Store para essa versão. Se você apagar
+sem guardar, perde o app. Com o tablet conectado e a depuração USB ligada:
+
+```powershell
+adb devices
+adb shell pm path de.stryder_it.simdashboard   # anote o caminho (pode haver split_*.apk)
+adb pull /data/app/de.stryder_it.simdashboard-1/base.apk  SimDashboard-base.apk
+adb backup -apk -shared -all -f backup-tab3.ab  # backup completo (funciona no 4.4)
+```
+
+Guarde também as fotos/documentos da memória interna (o format apaga tudo).
+
+### 2.3 Gravar o TWRP (Odin)
+
+1. Tablet desligado. Entre em **Download Mode**: `Vol-` + `Home` + `Power`, solte e confirme com `Vol+`.
+2. Abra o Odin, conecte o cabo USB (porta traseira, cabo de dados). O Odin deve mostrar `Added`.
+3. Em **AP** (ou PDA) selecione `T211.TWRP.2.7.1.0.KK.tar.md5`.
+4. Aba **Options**: deixe **Auto Reboot desmarcado** e **F. Reset Time marcado**.
+5. **Start** → espere `PASS`/`RES OK`.
+6. Desconecte, segure `Vol+` + `Home` + `Power` até entrar no **TWRP** (não deixe iniciar o Android,
+   senão a recovery stock volta).
+
+### 2.4 Gravar a ROM
+
+1. Copie `NoleKat_T211_v1.0.zip` para a memória interna (ou cartão SD) antes de entrar no TWRP.
+2. TWRP → **Wipe** → **Format Data** → digite `yes` (isso apaga tudo e remove criptografia).
+3. **Install** → selecione `NoleKat_T211_v1.0.zip` → deslize para flashar.
+4. Sem reiniciar, flash o `NoleKat.T211.v1.1.update.zip`.
+5. **Reboot System**. Primeiro boot leva de 5 a 10 minutos. Não desligue.
+
+### 2.5 Deixar ainda mais leve (opcional)
+
+```powershell
+adb shell pm list packages | findstr /i "samsung knox chat on video hub"
+adb shell pm uninstall --user 0 com.samsung.android.<pacote>
+```
+
+No tablet: Configurações → Opções do desenvolvedor → **Escala de animação = 0,5x** (as 3 opções),
+e desative apps que não usa em Configurações → Aplicativos.
+
+---
+
+## 3. Caminho B (só se quiser testar) — LineageOS 14.1
+
+**Expectativa realista: bootloop.** Todos os builds de 2017 foram marcados como NOT BOOTING.
+
+| Arquivo | Onde |
+|---|---|
+| `lineage-14.1-20170723-UNOFFICIAL-lt023g-build2.zip` | https://androidfilehost.com/?fid=889764386195918034 |
+| TWRP 3.7.0 / 3.6.2 para `lt02` | https://twrp.me/samsung/samsunggalaxytab370.html |
+
+Antes de começar, baixe o firmware stock em samfw.com e deixe o Odin pronto. Para voltar:
+Download Mode → Odin → **AP** = firmware `.tar.md5` → Start (marque Auto Reboot).
+
+Se o zip falhar com erro de modelo, edite `META-INF/com/google/android/updater-script`
+removendo a linha `assert(getprop("ro.product.device")...)`.
+
+---
+
+## 4. PhoneBox
+
+### No PC (agora)
+
+```powershell
+irm https://raw.githubusercontent.com/ersinkoc/phonebox/main/setup.ps1 | iex
+```
+
+Abre em `http://127.0.0.1:8765`. Depois: **General → Wi-Fi & Tailscale → "Let the phone connect
+without the USB cable" → Save → Restart to apply**. Em seguida **Pair a phone over Wi-Fi** e
+escaneie o QR com o app. Porta 8766 (libere no firewall do Windows).
+
+APK do app já está nesta pasta: `PhoneBox-0.10.13.apk` (3,3 MB).
+
+### Onde rodar o app
+
+- **Não** roda no SM-T211 (Android 4.4.2).
+- Qualquer celular/tablet **Android 6+** na mesma rede Wi-Fi serve; 7" a 10" fica melhor como painel.
+- Wi-Fi puro dispensa cabo e depuração USB; o pareamento é por QR.
+
+---
+
+## 5. Erros comuns
+
+| Sintoma | Causa / solução |
+|---|---|
+| Odin não mostra `Added` | cabo só de carga ou driver ausente → instale Smart Switch, troque a porta/cabo |
+| TWRP volta para a recovery stock | você deixou o Android iniciar; refaça com Auto Reboot desmarcado |
+| `assert failed: getprop("ro.product.device")` | TWRP 3.x (`lt02`) + zip que exige `lt023g` → use TWRP 2.7.1.0.KK |
+| Bootloop após a LineageOS | esperado nesse modelo → restaure o stock pelo Odin |
+| SIM Dashboard sumiu | reinstale o APK que você salvou (`adb install-multiple` se houver splits) |

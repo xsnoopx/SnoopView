@@ -1,0 +1,43 @@
+COMO COMPILAR O SNOOP VIEW
+
+Nao precisa de Visual Studio: usa o compilador que ja vem com o .NET Framework 4.x.
+Requisito: .NET Framework 4.8 instalado (Windows 10/11 ja tem).
+
+1. Feche o app que estiver rodando (icone na bandeja -> Sair).
+2. Abra o PowerShell na pasta SnoopView e rode:
+
+   & "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe ^
+     /out:SnoopView.new.exe /win32icon:icon.ico ^
+     /r:System.Drawing.dll /r:System.Windows.Forms.dll /r:System.Management.dll /r:System.Core.dll ^
+     App.cs
+
+3. Substitua o executavel:
+
+   Move-Item SnoopView.new.exe SnoopView.exe -Force
+
+4. Abra de novo: Start-Process SnoopView.exe
+
+O QUE PRECISA FICAR JUNTO DO EXE
+- www\                        a tela (index.html, config.json, imagens)
+- LibreHardwareMonitorLib.dll  leitura dos sensores
+- BlackSharp.Core.dll, DiskInfoToolkit.dll, HidSharp.dll, RAMSPDToolkit-NDD.dll,
+  System.*.dll                 dependencias da leitura de sensores
+- SnoopView.exe.config         binding redirects exigidos pelas DLLs
+- (opcional) extras\PawnIO_setup.exe   driver de sensores para a CPU
+
+Se as DLLs forem apagadas, o app abre e serve a tela, mas sem temperaturas.
+
+A PORTA
+O app abre um HttpListener na porta 8090. Para atender em qualquer IP ele precisa
+de administrador (prefixo http://+:8090/); sem administrador ele cai para
+http://127.0.0.1:8090/ + os IPs da rede local, o que funciona igual para o tablet.
+O firewall do Windows precisa liberar TCP 8090 de entrada.
+
+O QUE E GERADO EM TEMPO DE EXECUCAO
+- www\config.json  (layout, paleta, cartoes e discos escolhidos no studio)
+- %TEMP%\... nada; o app nao grava em outras pastas
+
+VERSAO PORTATIL
+A pasta SnoopView-Portatil\ (e o zip) e a mesma coisa com o arquivo portatil.flag
+ao lado do exe: desliga o inicio automatico com o Windows e deixa claro que pode
+rodar de qualquer pasta ou pendrive.

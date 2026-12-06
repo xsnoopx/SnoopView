@@ -1,0 +1,1 @@
+﻿{"cols":3,"pal":"gelo","sparks":1,"temps":1,"clock":1,"diskSel":"*","cards":{"cpu":1,"mem":1,"gpu":1,"net":1,"disk":1,"proc":0},"layout":{"cpu":[1,1,6,3],"mem":[5,4,4,3],"gpu":[7,1,6,3],"net":[1,4,4,3],"disk":[9,4,4,3],"proc":[9,4,4,3]}}

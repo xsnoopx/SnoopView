@@ -1,0 +1,16 @@
+Snoop View usa a biblioteca LibreHardwareMonitor para ler a temperatura e a
+potencia da CPU, da placa de video e dos discos (SSD/HD) sem depender do MSI
+Afterburner.
+
+LibreHardwareMonitor - https://github.com/LibreHardwareMonitor/LibreHardwareMonitor
+Licenca: Mozilla Public License 2.0 (MPL-2.0) - https://mozilla.org/MPL/2.0/
+Versao: LibreHardwareMonitorLib 0.9.6 (net472) e dependencias (HidSharp,
+DiskInfoToolkit, RAMSPDToolkit-NDD, BlackSharp.Core, System.Memory e outras
+DLLs System.*), redistribuidas sem modificacao.
+
+A CPU e lida pelo driver PawnIO (opcional, GPL-2.0, https://pawnio.eu), que o
+app instala pelo menu da bandeja quando necessario; o driver e de namazso e nao
+faz parte deste projeto.
+
+A biblioteca e carregada em tempo de execucao: se estes arquivos forem
+removidos, o Snoop View continua funcionando, so deixa de ler temperaturas.

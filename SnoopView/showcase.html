@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Snoop View</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--font-sans,system-ui,"Segoe UI",Roboto,sans-serif);color:var(--foreground,#e8eefc);background:transparent}
+.wrap{display:flex;flex-direction:column;gap:18px}
+.top{display:flex;align-items:center;gap:14px}
+.mark{width:56px;height:56px;border-radius:14px;object-fit:cover;box-shadow:0 0 0 1px rgba(34,224,255,.35),0 10px 28px rgba(21,92,255,.45)}
+.name{font-size:26px;font-weight:800;font-style:italic;letter-spacing:.3px;
+  background:linear-gradient(90deg,#ffffff,#bfe9ff 55%,#6fe4ff);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1}
+.sub{font-size:10.5px;letter-spacing:3px;text-transform:uppercase;color:#7f8db5;margin-top:6px}
+.pill{margin-left:auto;font-size:11px;letter-spacing:.6px;padding:7px 12px;border-radius:999px;
+  background:rgba(34,224,255,.1);border:1px solid rgba(34,224,255,.35);color:#9fefff;white-space:nowrap}
+.shot{position:relative;border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,.08);background:#05080f}
+.shot img{display:block;width:100%;height:auto}
+.tag{position:absolute;bottom:10px;right:12px;font-size:10px;letter-spacing:2px;text-transform:uppercase;
+  padding:5px 9px;border-radius:999px;background:rgba(5,8,15,.72);border:1px solid rgba(255,255,255,.14);color:#cfe6ff}
+.cap{font-size:12.5px;color:var(--muted-foreground,#93a1c4);margin-top:-6px;padding:0 2px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.feat{border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:11px 12px;background:rgba(255,255,255,.02)}
+.feat b{display:block;font-size:12px;color:#dfeaff;margin-bottom:3px}
+.feat span{font-size:11px;color:#8794b6;line-height:1.45}
+@media(max-width:640px){.grid{grid-template-columns:1fr 1fr}.name{font-size:22px}.mark{width:46px;height:46px}}
+</style></head><body><div class="wrap">
+<div class="top">
+  <img class="mark" src="C:\Users\xsnoo\OneDrive\Área de Trabalho\Tab3-SM-T211\SnoopView\www\logo-mark.png" alt="Snoop View">
+  <div><div class="name">Snoop View</div><div class="sub">painel de performance</div></div>
+  <div class="pill">192.168.1.240:8090</div>
+</div>
+<div class="shot"><span class="tag">painel</span><img src="C:\Users\xsnoo\OneDrive\Área de Trabalho\Tab3-SM-T211\SnoopView\v-painel.png" alt="Painel"></div>
+<div class="cap">Visão principal: CPU com anel e 16 núcleos, memória, GPU com app no topo, rede, todos os discos (com a temperatura de cada um) e os processos mais pesados.</div>
+<div class="shot"><span class="tag">studio</span><img src="C:\Users\xsnoo\OneDrive\Área de Trabalho\Tab3-SM-T211\SnoopView\v-studio.png" alt="Studio"></div>
+<div class="cap">Studio: arraste os cartões, puxe o canto para redimensionar e escolha a paleta, os extras e quais discos aparecem no painel.</div>
+<div class="shot"><span class="tag">detalhes</span><img src="C:\Users\xsnoo\OneDrive\Área de Trabalho\Tab3-SM-T211\SnoopView\v-detalhes.png" alt="Detalhes"></div>
+<div class="cap">Detalhes: cada núcleo em tempo real, top 8 processos com CPU e memória, e rede/disco com gráfico grande.</div>
+<div class="shot"><span class="tag">sistema</span><img src="C:\Users\xsnoo\OneDrive\Área de Trabalho\Tab3-SM-T211\SnoopView\v-sistema.png" alt="Sistema"></div>
+<div class="cap">Sistema: Windows, tempo ligado, Ryzen 7 5700X3D, RX 6750 XT, memória, disco e IP — lido via WMI no PC.</div>
+<div class="grid">
+  <div class="feat"><b>PC</b><span>App de bandeja, ~50 KB, sem instalação. Inicia com o Windows.</span></div>
+  <div class="feat"><b>Tablet</b><span>Chrome 81 do KitKat, toque na tela para tela cheia.</span></div>
+  <div class="feat"><b>Dados</b><span>CPU, GPU (3D), RAM, rede, discos e processos, 1 vez por segundo.</span></div>
+  <div class="feat"><b>Sensores</b><span>CPU, GPU e discos (SMART) lidos pelo próprio app — sem precisar de outro programa aberto.</span></div>
+  <div class="feat"><b>Portátil</b><span>Pasta ou zip: roda de qualquer lugar (até pendrive), sem instalar, com o driver de sensores junto.</span></div>
+</div>
+</div></body></html>

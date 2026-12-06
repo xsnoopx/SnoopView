@@ -1,0 +1,9 @@
+# artefatos gerados / backups
+Backups/
+*.zip
+*.apk
+SnoopView-Portatil/
+
+# sobras do Windows
+Thumbs.db
+desktop.ini
