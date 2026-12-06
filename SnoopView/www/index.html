@@ -1786,7 +1786,6 @@
   function check(name, value, w, c, unit) {
     var l = lvl(value, w, c), prev = level[name];
     if (l !== prev) {
-      dot(name, l);
       if (l === 'crit') {
         toast('crit', T[name][1], NF.format(value) + unit + ' · limite ' + c + unit);
       } else if (l === 'warn') {
@@ -1798,6 +1797,15 @@
       if (l !== 'ok') okRun[name] = 0;
       level[name] = l;
     }
+  }
+
+  var RANK = { none: 0, ok: 1, warn: 2, crit: 3 };
+  function syncDots() {
+    function worst(a, b) { return (RANK[b] || 0) > (RANK[a] || 0) ? b : a; }
+    dot('cpu', level.cputemp || 'none');
+    dot('gpu', level.gputemp || 'none');
+    dot('mem', level.mem || 'none');
+    dot('disk', worst(level.diskfill || 'none', level.disktemp || 'none'));
   }
 
   function onData(d) {
@@ -1818,8 +1826,7 @@
     }
     check('disktemp', worstT, LIM.disktemp[0], LIM.disktemp[1], ' °C');
     check('diskfill', fill, LIM.diskfill[0], LIM.diskfill[1], '%');
-    if (t.cpu <= 0) dot('cpu', 'none');
-    if (t.gpu <= 0) dot('gpu', 'none');
+    syncDots();
     if (restOn) paintRest();
   }
 
