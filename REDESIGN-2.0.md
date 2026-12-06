@@ -1,7 +1,7 @@
-# Snoop View 2.0 — Etapas 01, 02, 03 e 04
+# Snoop View 2.0 — Etapas 01, 02, 03, 04 e 05
 
 Redesenho completo da interface (glassmorphism premium / HUD) mantendo o contrato de dados e as cinco telas.
-A Etapa 01 foi 100% `www\index.html` (CSS + módulo `SV2`). A Etapa 02 estendeu o `App.cs` com sensores novos e ligou cada cartão a uma ficha de detalhes ao vivo. A Etapa 03 transformou a aba Detalhes em uma central técnica com histórico real, estatísticas por intervalo e seleção de séries. A Etapa 04 transformou a aba Sistema em uma central de inventário do computador e de processos, somente leitura.
+A Etapa 01 foi 100% `www\index.html` (CSS + módulo `SV2`). A Etapa 02 estendeu o `App.cs` com sensores novos e ligou cada cartão a uma ficha de detalhes ao vivo. A Etapa 03 transformou a aba Detalhes em uma central técnica com histórico real, estatísticas por intervalo e seleção de séries. A Etapa 04 transformou a aba Sistema em uma central de inventário do computador e de processos, somente leitura. A Etapa 05 acrescentou uma central de alertas configurável, com limites por sensor, histerese, silenciamento e histórico local.
 
 ## Identidade
 
@@ -32,6 +32,11 @@ Todos vivem no `<style id="glass2">`, organizados por componente, e são usados 
 | TemperatureIndicator | `.temp` + `.tpw` | CPU, GPU, memória |
 | StatusBadge | `.st[data-st]` (pontos) e `.tag` (chips) | cartões e cabeçalhos |
 | AlertNotification | `#alerts .alert` | global, canto superior direito |
+| AlertIndicator | `.live` + `.abadge` | cabeçalho, contagem de alertas ativos |
+| AlertCenter | `#alertCenter`, `.acbox`, `.acpane` | central modal, três abas |
+| AlertActiveCard | `.acactive` | ocorrência ativa, valor, pico e silenciamento |
+| AlertRuleCard | `.acrule` | limite, severidade, histerese, espera e repetição |
+| AlertHistoryRow | `.achist` | registro de ocorrências resolvidas |
 | HardwareHeader | `header` (marca, host, uptime, status, relógio) | topo |
 | MetricDisplay | `.rate`, `.big`, `.kv` | rede, máquina, processos |
 | NavigationBar | `#views` (pílula com indicador ativo) | topo |
@@ -54,7 +59,7 @@ Todos vivem no `<style id="glass2">`, organizados por componente, e são usados 
 
 ## Comportamento
 
-- **Alertas**: limites de CPU 88 °C, GPU 90 °C, RAM 93 %, disco 96 % e disco 60 °C; aviso em 78/80/85/90/50. Máximo de 2 avisos simultâneos, saída automática em 7 s, aviso de normalização após 8 amostras boas.
+- **Alertas**: a Etapa 05 substituiu os limites fixos por uma central configurável. Cada regra tem limite, severidade, histerese, espera e intervalo de repetição; o cabeçalho mostra a contagem ativa e o histórico fica no navegador. Avisos visuais usam no máximo 2 cartões por 7 s. Nenhum alerta altera hardware.
 - **Modo descanso**: botão de lua no cabeçalho (ou 15 min sem toque no painel) troca a tela por relógio grande + CPU/GPU/RAM. Qualquer toque volta. O painel só entra sozinho quando o painel está visível.
 - **Tela cheia**: botão no cabeçalho ou tecla `F`; `Esc` sai. O ícone muda de estado.
 - **Modo leve**: se o navegador ficar abaixo de 28 fps por 4 janelas (depois dos primeiros 9 s), `body.lite` remove o desfoque e sobe a opacidade — garante fluidez em GPUs fracas sem perder o layout.
@@ -98,7 +103,7 @@ A aba Detalhes agora é organizada em seis categorias: **CPU, GPU, RAM, Armazena
 - **Amostragem**: o backend grava 1 s; para 1 h e 24 h o endpoint reduz os pontos por média de balde (6 s e 60 s respectivamente no teste), mantendo o formato `[timestamp, valor]` e o eixo de tempo real.
 - **Última leitura**: vem de `/api/live.ts` (novo campo aditivo) com fallback para o fim do histórico. O cabeçalho mostra hora e “agora / há N s”.
 - **Memória**: o histórico é em memória, começa quando o app inicia e não vai para o disco. Reiniciar o Snoop View zera o histórico; a tela informa isso no rodapé.
-- **Armazenamento**: as séries de leitura/escrita somam os volumes monitorados; ocupação e temperatura usam o maior valor entre os discos, coerente com o alerta da Etapa 02.
+- **Armazenamento**: as séries de leitura/escrita somam os volumes monitorados; ocupação e temperatura usam o maior valor entre os discos, coerente com a central de alertas da Etapa 05.
 - **Sem invenção**: VRAM sem sensor, ventoinha parada, perda ainda não medida e HDD sem desgaste continuam como `—`, `0` ou “medindo”, conforme o dado real.
 
 ## Etapa 04 — central do sistema
@@ -143,11 +148,64 @@ A aba Sistema deixou de ser um resumo de seis cartões e passou a ser uma centra
 - A CPU é normalizada por núcleo lógico (soma máxima de 100 %), calculada pelo intervalo real entre amostras. O primeiro sample após abrir o app pode não ter CPU para todos os PIDs.
 - Não há ação administrativa nesta etapa. Se uma ação vier a ser adicionada, ela deve exigir confirmação explícita, permissão adequada e nunca será automática.
 
+## Etapa 05 — central de alertas
+
+A Etapa 05 é uma camada de interface, sem endpoint novo e sem alteração no contrato de `/api/live`. O indicador **AO VIVO** no cabeçalho virou um botão com a contagem de alertas ativos; ele abre uma central modal com três abas: **Ativos**, **Regras** e **Histórico**. As cinco abas originais continuam iguais.
+
+### Regras iniciais
+
+Todas as regras nascem ligadas, com severidade **atenção**, exceto a saúde SMART, que nasce **crítico**. Os valores são pontos de partida conservadores e podem ser alterados na própria central.
+
+| grupo | regra | padrão | histerese | espera | repetição |
+|---|---|---:|---:|---:|---:|
+| CPU | uso total acima do limite | 85 % | 3 p.p. | 10 s | 5 min |
+| GPU | uso da GPU acima do limite | 85 % | 3 p.p. | 10 s | 5 min |
+| GPU | VRAM acima do limite | 90 % | 3 p.p. | 10 s | 5 min |
+| RAM | RAM usada acima do limite | 85 % | 3 p.p. | 10 s | 5 min |
+| Temperatura | CPU acima do limite | 80 °C | 2 °C | 5 s | 5 min |
+| Temperatura | GPU acima do limite | 78 °C | 2 °C | 5 s | 5 min |
+| Temperatura | hotspot da GPU acima do limite | 92 °C | 2 °C | 5 s | 5 min |
+| Temperatura | disco acima do limite | 50 °C | 2 °C | 5 s | 5 min |
+| Armazenamento | volume com pouco espaço livre | 10 % | 2 p.p. | 30 s | 10 min |
+| Armazenamento | saúde SMART diferente de saudável | — | — | imediata | 15 min |
+| Processos | maior processo por CPU acima do limite | 60 % normalizado | 5 p.p. | 15 s | 5 min |
+| Processos | maior processo por memória acima do limite | 6 GB | 512 MB | 15 s | 5 min |
+
+- **Campos de cada regra**: nome, categoria, sensor relacionado, limite, severidade, histerese, espera, intervalo de repetição, estado ligado/desligado e silenciamento individual.
+- **Limites pessoais**: os valores de temperatura são pontos de atenção definidos pelo usuário, não uma afirmação de que o hardware está em faixa perigosa. A faixa segura varia conforme o modelo da CPU, GPU ou disco; consulte a especificação do fabricante. A central escreve “acima do limite configurado”, não “temperatura perigosa”.
+- **Processos**: a CPU do processo é normalizada pelo total de núcleos lógicos, como em `/api/processes`. A memória usa o maior working set da leitura atual. As regras de processo só consultam `/api/processes` enquanto pelo menos uma delas estiver ligada, mesmo com a aba Sistema fechada.
+- **Somente leitura**: a central não altera clocks, tensões, potência ou ventoinhas, não encerra processos e não executa ação administrativa. Um alerta é informação e registro, não um controle.
+
+### Como o estado é calculado
+
+1. Cada leitura de `/api/live` atualiza as regras de CPU, GPU, RAM, temperatura e armazenamento. A leitura de `/api/system` fornece os nomes de hardware exibidos no topo da central; os valores continuam vindo das rotas ao vivo.
+2. A condição precisa permanecer verdadeira por **espera** segundos antes de abrir uma ocorrência. Isso evita alertar em um pico isolado.
+3. Depois de aberta, a ocorrência só fecha quando o valor volta para dentro do limite **com a margem de histerese aplicada**. A histerese evita abrir e fechar a cada amostra quando o valor oscila exatamente no limite.
+4. Enquanto a ocorrência estiver ativa, o valor atual, o pico observado, a hora de início e a duração são atualizados. A repetição controla apenas um novo aviso visual; não duplica a ocorrência.
+5. O histórico guarda no máximo 120 ocorrências, com nome, sensor, limite, severidade, valor detectado, detalhe (processo ou volume), início, fim, duração, estado e observação. Ocorrências ativas ao recarregar a página são encerradas como “sessão encerrada”, sem inventar um valor de normalização.
+6. A severidade **crítico** usa a cor vermelha e o ponto crítico no cabeçalho; **atenção** usa âmbar. A saúde SMART é crítica por padrão, mas o texto não a trata como diagnóstico de falha.
+
+### Notificação, silenciamento e histórico
+
+- **Indicador**: o botão no cabeçalho mostra a contagem ativa, fica âmbar/vermelho conforme a pior severidade e lista os nomes no `title`. A contagem também aparece na aba Ativos.
+- **Aviso visual**: no máximo dois cartões empilhados no canto superior direito, com valor, limite e horário; cada um sai em 7 s. Quando a central está aberta, os avisos descem para não cobrir os controles de fechar e silenciar.
+- **Silenciar tudo**: desliga os avisos visuais de todas as regras; as ocorrências continuam sendo registradas e contabilizadas no cabeçalho. O botão muda para **silenciado**.
+- **Silenciar regra**: desliga apenas os avisos daquela regra; a ocorrência ativa continua visível e o estado “silenciado” aparece no cartão. Reativar o som não abre uma ocorrência nova.
+- **Repetição**: o aviso de uma ocorrência ativa volta a aparecer a cada intervalo configurado (30 s a 1 h), desde que não esteja silenciada. O intervalo não é um novo alerta e não altera o histórico.
+- **Histórico local**: a aba Histórico mostra as ocorrências mais recentes, com data/hora, nome, valor, limite, duração, detalhe e estado. O rodapé informa que o registro é local e se as notificações estão ativas.
+
+### Persistência e limites
+
+- Configuração e histórico ficam em `localStorage`, chave `sv.alerts.v1`, por navegador/perfil. Sobrevivem a recarregar a página, mas não a limpar os dados do site, trocar de navegador ou usar outro tablet.
+- Não há servidor de alertas, push, som ou notificação fora da página. O painel precisa estar aberto para avaliar as regras e mostrar o indicador.
+- O backend não mudou: `/api/live` continua com o mesmo contrato e não há rota de alertas. A central lê os dados existentes e mantém o histórico no navegador.
+- O teste não alterou `www\config.json`; a configuração do painel e o layout continuam sob responsabilidade do Estúdio.
+
 ## Compatibilidade
 
 - Alvo real: Chrome 81 no Android 4.4.2 (SM-T211). Sem `flex gap`, `inset`, `aspect-ratio`; desfoque limitado a 6 px (mesmo custo da v1); nenhuma fonte ou imagem externa.
 - Backend em .NET Framework 4.8.1; o JSON de `/api/live` só ganhou o campo aditivo `ts`, nenhum nome antigo foi removido. `/api/history` é uma rota nova, somente leitura, com séries filtradas por `series`; `/api/system` e `/api/processes` também são novas e somente leitura.
-- A central técnica usa apenas CSS/JS já suportados pelo Chrome 81 (grid/flex sem `gap`, canvas 2D, `fetch`), sem biblioteca de gráficos. A aba Sistema usa o mesmo conjunto: grid sem `gap` em flex, `fetch`, `Intl.NumberFormat`, sem biblioteca ou fonte externa.
+- A central técnica usa apenas CSS/JS já suportados pelo Chrome 81 (grid/flex sem `gap`, canvas 2D, `fetch`), sem biblioteca de gráficos. A aba Sistema usa o mesmo conjunto: grid sem `gap` em flex, `fetch`, `Intl.NumberFormat`, sem biblioteca ou fonte externa. A central de alertas usa o mesmo CSS/JS, `localStorage` e o polling de processos já existente; não adiciona dependência.
 - `config.json` não é tocado: colunas, paleta, `proc` desligado e o layout largo atual continuam valendo. O painel lê `diskSel` antigo sem migração.
 
 ## Desempenho
@@ -156,7 +214,8 @@ A aba Sistema deixou de ser um resumo de seis cartões e passou a ser uma centra
 - A aba Sistema foi validada em 1024×600 com 220 processos: 9 blocos de hardware, tabela completa, busca, filtros, ordenação, destaque dos maiores consumidores, rolagem preservada e atualização automática, sem erro de console e sem overflow de página. O inventário também foi conferido rolando até o fim da coluna.
 - `/api/history` devolve só as séries pedidas e reduz o payload (alvo de 300–1440 pontos por série). O painel continua consultando `/api/live` a cada 1 s; o histórico é atualizado a cada 5 s (10 s em 1 h, 30 s em 24 h).
 - Amostra do backend estável em ~39 ms (máx. 51 ms em 10 leituras), com WMI/SMART em cache e ping em thread própria. Nesta máquina, `/api/system` respondeu em ~0,5 s na primeira leitura (WMI) e `/api/processes` devolveu ~23 KB para 220 processos. O app ficou em ~73 MB de working set e ~3,6 % de um núcleo durante 10 s de medição; a tela reconsulta `/api/system` a cada 20 s e os processos a cada 2 s, enquanto o backend amostra processos a cada 1 s.
-- O desfoque é o custo dominante; por isso o raio ficou em 6 px e existe o modo leve automático. Medir no tablet após o deploy: se o modo leve entrar, o layout continua legível (sem blur).
+- O desfoque é o custo dominante; por isso o raio ficou em 6 px e existe o modo leve automático. A central de alertas usa painel opaco (sem blur) e rolagem interna para não competir com o restante da interface. Medir no tablet após o deploy: se o modo leve entrar, o layout continua legível (sem blur).
+- A central de alertas foi validada em 1024×600 e 1024×505: 12 regras, três abas, rolagem, filtros por categoria, silenciamento global e por regra, disparo e resolução de temperatura, histerese, repetição e restauração dos padrões, sem erro de console. O painel principal e as cinco abas continuam funcionando com a central fechada; a página não apresentou overflow.
 
 ## Rollback
 

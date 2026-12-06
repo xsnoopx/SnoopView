@@ -19,7 +19,7 @@ namespace SnoopMon
     static class Program
     {
         public const string AppVersion = "2.0.0";
-        public const string AppStage = "04";
+        public const string AppStage = "05";
         public static DateTime StartedAt = DateTime.Now;
 
         [STAThread]

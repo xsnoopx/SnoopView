@@ -40,6 +40,10 @@ O QUE E GERADO EM TEMPO DE EXECUCAO
   nao e gravado no disco
 - /api/system e /api/processes sao somente leitura; nenhum processo e encerrado pelo app
 - o uptime usa GetTickCount64 e avanca; os processos sao lidos a cada amostra de 1 s
+- a central de alertas (Etapa 05) e so frontend: configuracoes e historico ficam no
+  localStorage do navegador (chave sv.alerts.v1); nao ha rota nova nem gravacao no servidor
+- as regras de processo consultam /api/processes a cada 2,5 s enquanto estiverem ligadas;
+  nenhum alerta altera clocks, tensoes, potencia ou ventoinhas
 
 VERSAO PORTATIL
 A pasta SnoopView-Portatil\ (e o zip) e a mesma coisa com o arquivo portatil.flag

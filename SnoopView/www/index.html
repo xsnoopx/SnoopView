@@ -873,6 +873,146 @@
     color:#7d91b4; font-size:9px; text-align:center; line-height:1.45; }
   .sysprocfoot { flex:0 0 auto; padding-top:4px; font-size:6.8px; line-height:1.3; color:#607599; letter-spacing:.1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   body.lite .syshard, body.lite .sysproc, body.lite .sysos { box-shadow:none; }
+
+  /* ---------------- ETAPA 05 — central de alertas ---------------- */
+  .live { -webkit-appearance:none; appearance:none; border:0; background:transparent; padding:0; cursor:pointer; font-family:inherit; }
+  .live .abadge { min-width:16px; height:16px; padding:0 4px; margin-left:6px; border-radius:99px; display:inline-grid; place-items:center;
+    background:rgba(140,180,255,.08); border:1px solid rgba(140,180,255,.13); color:#8da4c8;
+    font:700 7.5px/1 'Segoe UI',Roboto,sans-serif; letter-spacing:0; font-variant-numeric:tabular-nums; }
+  .live.alarm { color:#ffd18a; }
+  .live.alarm .dot { background:#fbbf24; animation:pulseWarn 1.9s infinite; }
+  .live.alarm .abadge { background:rgba(251,191,36,.14); border-color:rgba(251,191,36,.28); color:#ffd68a; }
+  .live.crit { color:#ff9b9b; }
+  .live.crit .dot { background:#ff6b6b; animation:pulseCrit 1.4s infinite; }
+  .live.crit .abadge { background:rgba(255,107,107,.17); border-color:rgba(255,107,107,.34); color:#ffb7b7; }
+  .live.muted { opacity:.65; }
+  @keyframes pulseWarn { 0%{box-shadow:0 0 0 0 rgba(251,191,36,.55);} 70%{box-shadow:0 0 0 9px rgba(251,191,36,0);} 100%{box-shadow:0 0 0 0 rgba(251,191,36,0);} }
+  @keyframes pulseCrit { 0%{box-shadow:0 0 0 0 rgba(255,107,107,.55);} 70%{box-shadow:0 0 0 9px rgba(255,107,107,0);} 100%{box-shadow:0 0 0 0 rgba(255,107,107,0);} }
+  #alerts { z-index:75; }
+  body.almode #alerts { top:112px; }
+  #alertCenter { position:absolute; top:46px; left:13px; right:13px; bottom:11px; z-index:60; padding:8px; display:none;
+    border-radius:18px; background:rgba(2,7,15,.92);
+    border:1px solid rgba(140,180,255,.14); box-shadow:0 24px 70px rgba(0,0,0,.58); }
+  #alertCenter.on { display:block; }
+  .acbox { height:100%; min-height:0; display:flex; flex-direction:column; border-radius:13px; overflow:hidden;
+    border:1px solid rgba(160,200,255,.13); background:linear-gradient(155deg, rgba(13,25,45,.94), rgba(5,12,24,.97));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06); }
+  .achead { flex:0 0 auto; min-height:47px; padding:8px 11px; display:flex; align-items:center;
+    border-bottom:1px solid rgba(150,190,255,.09); background:rgba(8,18,34,.66); }
+  .actitle { display:flex; align-items:center; min-width:0; }
+  .acicon { flex:0 0 auto; width:29px; height:29px; margin-right:9px; border-radius:9px; display:grid; place-items:center;
+    color:#67e6f7; background:rgba(34,211,238,.09); border:1px solid rgba(34,211,238,.18); }
+  .acicon svg { width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+  .actitle b { display:block; font-size:12px; line-height:1.1; letter-spacing:1.5px; text-transform:uppercase; color:#e5f3ff; }
+  .actitle span { display:block; margin-top:3px; max-width:590px; font-size:8px; line-height:1.2; color:#87a0c2;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .acheadr { margin-left:auto; display:flex; align-items:center; flex:0 0 auto; }
+  .acheadr > * + * { margin-left:6px; }
+  .acmute { -webkit-appearance:none; appearance:none; border:1px solid rgba(138,182,255,.16); background:rgba(140,180,255,.055);
+    color:#a8bcdb; font:600 7.5px/1 'Segoe UI',Roboto,sans-serif; letter-spacing:.15px; padding:6px 8px; border-radius:7px; cursor:pointer; }
+  .acmute.on { color:#ffd68a; border-color:rgba(251,191,36,.3); background:rgba(251,191,36,.1); }
+  .acclose { -webkit-appearance:none; appearance:none; border:1px solid rgba(138,182,255,.14); background:rgba(140,180,255,.05);
+    color:#a8bcdb; width:25px; height:25px; border-radius:7px; font:400 17px/1 'Segoe UI',Roboto,sans-serif; cursor:pointer; padding:0; }
+  .acclose:active { background:rgba(255,107,107,.15); color:#ffb3b3; }
+  .actabs { flex:0 0 auto; display:flex; align-items:center; padding:5px 10px 0; border-bottom:1px solid rgba(150,190,255,.09); background:rgba(7,15,29,.55); transform:translateZ(0); }
+  .actabs button { -webkit-appearance:none; appearance:none; border:0; border-bottom:2px solid transparent; background:transparent; -webkit-tap-highlight-color:transparent; outline:none;
+    color:#7f94b5; font:700 9px/1 'Segoe UI',Roboto,sans-serif; letter-spacing:.8px; text-transform:uppercase; padding:8px 10px 7px; cursor:pointer; }
+  .actabs button + button { margin-left:2px; }
+  .actabs button.on { color:#a9f2ff; border-bottom-color:#22d3ee; }
+  .actabs b { display:inline-block; min-width:13px; padding:2px 3px; margin-left:4px; border-radius:99px; background:rgba(140,180,255,.08); color:#9eb5d8; font-size:7px; text-align:center; vertical-align:1px; }
+  .acbody { flex:1 1 auto; min-height:0; overflow:hidden; position:relative; }
+  .acpane { display:none; height:100%; overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; padding:8px 10px 10px; }
+  .acpane.on { display:block; }
+  .acpane::-webkit-scrollbar { width:5px; } .acpane::-webkit-scrollbar-thumb { background:rgba(130,180,255,.22); border-radius:99px; }
+  .acsechead { display:flex; align-items:baseline; min-height:18px; margin-bottom:5px; color:#c7dcf3; font-size:8.5px; letter-spacing:.5px; }
+  .acsechead b { font-size:9.5px; letter-spacing:1.2px; text-transform:uppercase; color:#9cb5d6; font-weight:700; }
+  .acsechead span { margin-left:auto; color:#7189ac; font-size:8px; }
+  .acempty { display:grid; place-items:center; min-height:190px; padding:25px; text-align:center; color:#7d91b4; font-size:9px; line-height:1.5; }
+  .acempty .big { display:block; color:#bfe9f7; font-size:13px; letter-spacing:.8px; margin-bottom:6px; }
+  .acempty .acbtns { display:flex; justify-content:center; margin-top:12px; }
+  .acempty .acbtns button + button { margin-left:6px; }
+  .acbtn { -webkit-appearance:none; appearance:none; border:1px solid rgba(34,211,238,.22); background:rgba(34,211,238,.08);
+    color:#a9f2ff; font:600 8px/1 'Segoe UI',Roboto,sans-serif; letter-spacing:.4px; padding:7px 9px; border-radius:7px; cursor:pointer; }
+  .acbtn:active { background:rgba(34,211,238,.18); }
+  .acactive { position:relative; border:1px solid rgba(251,191,36,.24); border-left:3px solid #fbbf24; border-radius:9px;
+    background:linear-gradient(100deg, rgba(251,191,36,.075), rgba(251,191,36,.018)); padding:8px 9px 7px; margin-bottom:6px; }
+  .acactive.crit { border-color:rgba(255,107,107,.27); border-left-color:#ff6b6b; background:linear-gradient(100deg, rgba(255,107,107,.09), rgba(255,107,107,.02)); }
+  .acactive.muted { opacity:.68; }
+  .acah { display:flex; align-items:center; min-width:0; }
+  .acasev { flex:0 0 auto; padding:3px 5px; border-radius:4px; background:rgba(251,191,36,.13); color:#ffd68a;
+    font:700 7.2px/1 'Segoe UI',Roboto,sans-serif; letter-spacing:.7px; text-transform:uppercase; }
+  .acactive.crit .acasev { background:rgba(255,107,107,.15); color:#ffb7b7; }
+  .acah b { margin-left:6px; min-width:0; color:#f0f5ff; font-size:10.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .acah time { margin-left:auto; padding-left:7px; color:#8ea6c8; font-size:7.7px; white-space:nowrap; }
+  .acaval { display:flex; align-items:baseline; margin-top:5px; }
+  .acaval strong { font-size:19px; line-height:1; color:#ffe5b5; font-variant-numeric:tabular-nums; }
+  .acactive.crit .acaval strong { color:#ffbcbc; }
+  .acaval em { font-style:normal; margin-left:3px; color:#b9cbe4; font-size:8px; }
+  .acaval span { margin-left:9px; color:#96aed0; font-size:8px; }
+  .acadetail { margin-top:4px; color:#9ab2d2; font-size:8px; line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .acaacts { display:flex; align-items:center; margin-top:5px; }
+  .acaacts button { -webkit-appearance:none; appearance:none; border:1px solid rgba(138,182,255,.16); background:rgba(140,180,255,.055);
+    color:#a8bcdb; font:600 7.4px/1 'Segoe UI',Roboto,sans-serif; padding:5px 7px; border-radius:6px; cursor:pointer; }
+  .acaacts button + button { margin-left:5px; }
+  .acaacts span { margin-left:auto; color:#7f97ba; font-size:7.3px; }
+  .achist { display:grid; grid-template-columns:84px 1fr auto; align-items:center; min-height:42px; padding:6px 8px; margin-bottom:4px;
+    border-radius:7px; border:1px solid rgba(150,190,255,.07); background:rgba(140,180,255,.025); }
+  .achist:nth-child(odd) { background:rgba(140,180,255,.04); }
+  .achdate { color:#8da5c7; font-size:7.8px; line-height:1.3; font-variant-numeric:tabular-nums; }
+  .achmain { min-width:0; }
+  .achmain b { display:block; color:#d8e7f8; font-size:8.7px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .achmain span { display:block; margin-top:3px; color:#87a0c2; font-size:7.7px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .achstate { margin-left:8px; padding:3px 5px; border-radius:4px; background:rgba(46,230,168,.08); color:#83d9bd;
+    font-size:7px; letter-spacing:.4px; text-transform:uppercase; white-space:nowrap; }
+  .achstate.crit { background:rgba(255,107,107,.1); color:#ffaaaa; }
+  .acfilters { display:flex; flex-wrap:wrap; margin:0 0 7px; }
+  .acfilters button { -webkit-appearance:none; appearance:none; border:1px solid rgba(138,182,255,.13); background:rgba(140,180,255,.045);
+    color:#8ea3c5; font:600 7px/1 'Segoe UI',Roboto,sans-serif; padding:6px 7px; border-radius:6px; margin:0 3px 3px 0; cursor:pointer; white-space:nowrap; }
+  .acfilters button.on { color:#03151d; background:linear-gradient(115deg,#22d3ee,#4f8bff); border-color:transparent; }
+  .acfilters button b { margin-left:3px; font-size:6.5px; opacity:.7; }
+  .acrules { display:grid; grid-template-columns:1fr 1fr; gap:7px; align-items:start; }
+  .acrule { min-width:0; padding:9px; border-radius:9px; border:1px solid rgba(150,190,255,.1);
+    background:linear-gradient(160deg, rgba(24,43,70,.62), rgba(10,20,37,.5)); }
+  .acrule.off { opacity:.58; }
+  .acrule.has { border-color:rgba(251,191,36,.22); }
+  .acrhead { display:flex; align-items:center; min-width:0; }
+  .acrtag { flex:0 0 auto; padding:2px 4px; border-radius:3px; background:rgba(34,211,238,.08); color:#78dce9;
+    font:700 6.8px/1 'Segoe UI',Roboto,sans-serif; letter-spacing:.4px; text-transform:uppercase; }
+  .acrhead b { margin-left:5px; min-width:0; color:#d9e8f7; font-size:9px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .acrsev { margin-left:auto; flex:0 0 auto; padding:2px 4px; border-radius:3px; background:rgba(251,191,36,.08); color:#e8c987; font-size:6.8px; text-transform:uppercase; }
+  .acrsev.crit { background:rgba(255,107,107,.1); color:#ffaaaa; }
+  .acrsub { margin-top:3px; color:#7d96ba; font-size:7.4px; line-height:1.25; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .acsmart { height:24px; display:flex; align-items:center; padding:0 5px; border:1px solid rgba(138,182,255,.12); border-radius:5px; background:rgba(4,10,21,.4); color:#a8bfe0; font-size:7.5px; white-space:nowrap; }
+  .acrcurline { display:flex; align-items:baseline; margin-top:4px; }
+  .acrcur { color:#bceaf2; font-size:12px; font-weight:600; font-variant-numeric:tabular-nums; }
+  .acrstate { margin-left:5px; color:#7b94b8; font-size:7px; text-transform:uppercase; }
+  .acrstate.on { color:#ffd68a; } .acrstate.crit { color:#ff9b9b; }
+  .acrctrl { display:grid; grid-template-columns:1fr 1fr; gap:5px; align-items:end; margin-top:5px; }
+  .acfield { min-width:0; }
+  .acfield > span { display:block; margin-bottom:3px; color:#839cbe; font-size:7px; letter-spacing:.35px; text-transform:uppercase; }
+  .acstep { display:flex; align-items:center; }
+  .acstep button { flex:0 0 auto; width:20px; height:24px; padding:0; border:1px solid rgba(138,182,255,.14); background:rgba(140,180,255,.06);
+    color:#a9bfe0; font:600 13px/1 'Segoe UI',Roboto,sans-serif; border-radius:5px; cursor:pointer; }
+  .acstep button + input { margin-left:3px; } .acstep input + button { margin-left:3px; }
+  .acstep input, .acfield select, .acradv input { min-width:0; width:100%; height:24px; border:1px solid rgba(138,182,255,.14); border-radius:5px;
+    background:rgba(4,10,21,.55); color:#d6e9fa; font:600 8.5px/1 'Segoe UI',Roboto,sans-serif; padding:0 4px; outline:none; }
+  .acstep input { text-align:center; -moz-appearance:textfield; }
+  .acstep input::-webkit-outer-spin-button, .acstep input::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
+  .acfield select { padding:0 3px; }
+  .acradv { display:grid; grid-template-columns:repeat(3,1fr); gap:4px; margin-top:5px; }
+  .acradv label { display:block; min-width:0; color:#7d96ba; font-size:6.8px; letter-spacing:.2px; text-transform:uppercase; }
+  .acradv input { margin-top:2px; height:22px; font-size:8px; }
+  .acrfoot { display:flex; align-items:center; margin-top:5px; }
+  .acmutebtn { -webkit-appearance:none; appearance:none; border:1px solid rgba(138,182,255,.14); background:rgba(140,180,255,.05);
+    color:#9eb4d4; font:600 7.2px/1 'Segoe UI',Roboto,sans-serif; padding:5px 7px; border-radius:5px; cursor:pointer; }
+  .acmutebtn.on { color:#ffd68a; border-color:rgba(251,191,36,.26); background:rgba(251,191,36,.08); }
+  .acswitch { margin-left:auto; display:flex; align-items:center; color:#9bb2d1; font-size:7.2px; cursor:pointer; }
+  .acswitch input { width:12px; height:12px; margin:0 3px 0 0; accent-color:#22d3ee; }
+  .acfoot { flex:0 0 auto; min-height:22px; padding:5px 11px; border-top:1px solid rgba(150,190,255,.08);
+    display:flex; align-items:center; color:#7189ac; font-size:7px; line-height:1.3; white-space:nowrap; overflow:hidden; }
+  .acfoot span + span { margin-left:auto; padding-left:10px; color:#5d7396; }
+  body.lite #alertCenter { -webkit-backdrop-filter:none; backdrop-filter:none; background:rgba(2,5,12,.9); }
+  body.lite .acbox { background:#07111f; }
 </style>
 </head>
 <body>
@@ -890,7 +1030,7 @@
     </div>
     <div class="status">
       <div class="views" id="views"><button data-v="0" class="on">painel</button><button data-v="1">detalhes</button><button data-v="2">sistema</button><button data-v="3">studio</button><button data-v="4">controles</button></div>
-      <span class="live"><span class="dot"></span>ao vivo</span>
+      <button class="live" id="alertOpen" type="button" title="central de alertas" aria-label="abrir central de alertas"><span class="dot"></span><span>ao vivo</span><b class="abadge" id="alertBadge">0</b></button>
       <span class="clock" id="clock">--:--</span>
       <button class="hbtn" id="btnFull" title="tela cheia" aria-label="tela cheia"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
       <button class="hbtn" id="btnRest" title="modo descanso" aria-label="modo descanso"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
@@ -898,6 +1038,32 @@
   </header>
 
   <div id="alerts"></div>
+
+  <div id="alertCenter" aria-hidden="true">
+    <div class="acbox" role="dialog" aria-modal="true" aria-label="central de alertas">
+      <div class="achead">
+        <div class="actitle">
+          <span class="acicon"><svg viewBox="0 0 24 24"><path d="M18 8.5a6 6 0 0 0-12 0c0 7-2.5 7-2.5 7h17S18 15.5 18 8.5z"/><path d="M10 19.5a2.2 2.2 0 0 0 4 0"/></svg></span>
+          <div><b>Central de alertas</b><span id="acHw">hardware — · limites definidos por você</span></div>
+        </div>
+        <div class="acheadr">
+          <button class="acmute" id="acMute" type="button" title="silenciar notificações">silenciar tudo</button>
+          <button class="acclose" id="acClose" type="button" aria-label="fechar central de alertas">×</button>
+        </div>
+      </div>
+      <div class="actabs">
+        <button type="button" data-atab="active" class="on">ativos <b id="acActiveCount">0</b></button>
+        <button type="button" data-atab="rules">regras</button>
+        <button type="button" data-atab="history">histórico <b id="acHistCount">0</b></button>
+      </div>
+      <div class="acbody">
+        <div class="acpane on" id="acActive"></div>
+        <div class="acpane" id="acRulesPane"><div class="acfilters" id="acFilters"></div><div class="acrules" id="acRules"></div></div>
+        <div class="acpane" id="acHistoryPane"><div id="acHistory"></div></div>
+      </div>
+      <div class="acfoot"><span id="acFoot">histórico local · sem ações automáticas</span><span>nada é alterado em clock, tensão, potência ou ventoinha</span></div>
+    </div>
+  </div>
 
   <div id="detail" style="--dc:#22d3ee">
     <div class="dhead"><span class="dic" id="dIcon">·</span><div class="dt"><b id="dTitle">Detalhes</b><span id="dKicker">monitoramento ao vivo</span></div><span class="dsub" id="dSub">—</span></div>
@@ -2372,23 +2538,19 @@
   var el = function (id) { return document.getElementById(id); };
   var NF = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
   var alerts = el('alerts'), rest = el('rest');
-  var last = null, level = {}, okRun = {}, restOn = false, seenSplash = false;
-  var LIM = { cputemp: [78, 88], gputemp: [80, 90], mem: [85, 93], diskfill: [90, 96], disktemp: [50, 60] };
-  var T = {
-    cputemp: ['CPU aquecendo', 'CPU superaquecido', 'CPU normalizou'],
-    gputemp: ['GPU aquecendo', 'GPU superaquecida', 'GPU normalizou'],
-    mem: ['memória em atenção', 'memória no limite', 'memória normalizou'],
-    diskfill: ['disco quase cheio', 'disco sem espaço', 'disco normalizou'],
-    disktemp: ['disco aquecendo', 'disco superaquecido', 'disco normalizou']
-  };
+  var last = null, restOn = false, seenSplash = false;
 
-  function lvl(v, w, c) { if (!(v > 0)) return 'none'; if (v >= c) return 'crit'; if (v >= w) return 'warn'; return 'ok'; }
   function dot(name, l) { var e = document.querySelector('.st[data-st="' + name + '"]'); if (e) e.setAttribute('data-l', l); }
 
   function toast(kind, title, text) {
-    var d = document.createElement('div');
+    var d = document.createElement('div'), ic = document.createElement('div'), body = document.createElement('div');
     d.className = 'alert ' + (kind || 'warn');
-    d.innerHTML = '<div class="aic">' + (kind === 'ok' ? '✓' : '!') + '</div><div><b>' + title + '</b><p>' + text + '</p></div>';
+    ic.className = 'aic';
+    ic.textContent = kind === 'ok' ? '✓' : '!';
+    var b = document.createElement('b'); b.textContent = title;
+    var p = document.createElement('p'); p.textContent = text;
+    body.appendChild(b); body.appendChild(p);
+    d.appendChild(ic); d.appendChild(body);
     alerts.appendChild(d);
     while (alerts.children.length > 2) alerts.removeChild(alerts.firstChild);
     setTimeout(function () {
@@ -2397,50 +2559,11 @@
     }, 7000);
   }
 
-  function check(name, value, w, c, unit) {
-    var l = lvl(value, w, c), prev = level[name];
-    if (l !== prev) {
-      if (l === 'crit') {
-        toast('crit', T[name][1], NF.format(value) + unit + ' · limite ' + c + unit);
-      } else if (l === 'warn') {
-        toast('warn', T[name][0], NF.format(value) + unit + ' · limite ' + c + unit);
-      } else if (l === 'ok' && (prev === 'warn' || prev === 'crit')) {
-        okRun[name] = (okRun[name] || 0) + 1;
-        if (okRun[name] >= 8) { toast('ok', T[name][2], NF.format(value) + unit + ' · dentro do esperado'); okRun[name] = 0; }
-      }
-      if (l !== 'ok') okRun[name] = 0;
-      level[name] = l;
-    }
-  }
-
-  var RANK = { none: 0, ok: 1, warn: 2, crit: 3 };
-  function syncDots() {
-    function worst(a, b) { return (RANK[b] || 0) > (RANK[a] || 0) ? b : a; }
-    dot('cpu', level.cputemp || 'none');
-    dot('gpu', level.gputemp || 'none');
-    dot('mem', level.mem || 'none');
-    dot('disk', worst(level.diskfill || 'none', level.disktemp || 'none'));
-  }
-
   function onData(d) {
     last = d;
     if (!seenSplash) { seenSplash = true; var s = el('splash'); if (s) s.className = 'gone'; }
     offline(false);
-    var t = d.temp || {};
-    check('cputemp', t.cpu, LIM.cputemp[0], LIM.cputemp[1], ' °C');
-    check('gputemp', t.gpu, LIM.gputemp[0], LIM.gputemp[1], ' °C');
-    check('mem', d.mem.percent, LIM.mem[0], LIM.mem[1], '%');
-    var worstT = 0, fill = 0, ds = d.disks || [];
-    for (var i = 0; i < ds.length; i++) {
-      if (ds[i].temp > worstT) worstT = ds[i].temp;
-      if (ds[i].total > 0) {
-        var f = (1 - ds[i].free / ds[i].total) * 100;
-        if (f > fill) fill = f;
-      }
-    }
-    check('disktemp', worstT, LIM.disktemp[0], LIM.disktemp[1], ' °C');
-    check('diskfill', fill, LIM.diskfill[0], LIM.diskfill[1], '%');
-    syncDots();
+    if (window.AL) AL.onLive(d);
     if (restOn) paintRest();
   }
 
@@ -2542,7 +2665,7 @@
     if (m && !seenSplash) m.textContent = 'ainda tentando conectar…';
   }, 5000);
 
-  window.SV2 = { onData: onData, offline: offline, onView: onView, rest: setRest, isRest: function () { return restOn; } };
+  window.SV2 = { onData: onData, offline: offline, onView: onView, rest: setRest, isRest: function () { return restOn; }, notify: toast, dot: dot };
 })();
 </script>
 <script>
@@ -3699,6 +3822,539 @@
   renderProcs();
   updateAges();
   if (!el('v3').classList.contains('hidden')) openSys();
+})();
+</script>
+<script>
+/* Snoop View 2.0 — etapa 05: central de alertas configurável, somente leitura */
+(function () {
+  var el = function (id) { return document.getElementById(id); };
+  var NF0 = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
+  var NF1 = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 });
+  var KEY = 'sv.alerts.v1', MAX_HISTORY = 120;
+  var CATS = ['CPU', 'GPU', 'RAM', 'Temperatura', 'Armazenamento', 'Processos'];
+  var RULES = [
+    { id: 'cpu.load', cat: 'CPU', name: 'CPU acima do limite', sensor: 'cpu.load', sensorLabel: 'uso total da CPU', unit: '%', dir: 'above', min: 10, max: 100, step: 1, def: 85, severity: 'warn', hysteresis: 3, hold: 10, repeat: 300, note: 'percentual de uso total do processador' },
+    { id: 'gpu.load', cat: 'GPU', name: 'GPU acima do limite', sensor: 'gpu.load', sensorLabel: 'uso total da GPU', unit: '%', dir: 'above', min: 10, max: 100, step: 1, def: 85, severity: 'warn', hysteresis: 3, hold: 10, repeat: 300, note: 'percentual de uso da placa de vídeo' },
+    { id: 'gpu.vram', cat: 'GPU', name: 'VRAM da GPU acima do limite', sensor: 'gpu.vram', sensorLabel: 'memória de vídeo usada', unit: '%', dir: 'above', min: 10, max: 100, step: 1, def: 90, severity: 'warn', hysteresis: 3, hold: 10, repeat: 300, note: 'percentual da VRAM em uso' },
+    { id: 'ram.used', cat: 'RAM', name: 'RAM acima do limite', sensor: 'ram.used', sensorLabel: 'memória RAM usada', unit: '%', dir: 'above', min: 10, max: 100, step: 1, def: 85, severity: 'warn', hysteresis: 3, hold: 10, repeat: 300, note: 'percentual da memória física em uso' },
+    { id: 'temp.cpu', cat: 'Temperatura', name: 'Temperatura da CPU acima do limite', sensor: 'temp.cpu', sensorLabel: 'sensor da CPU', unit: '°C', dir: 'above', min: 40, max: 105, step: 1, def: 80, severity: 'warn', hysteresis: 2, hold: 5, repeat: 300, note: 'limite pessoal; a faixa segura varia conforme o modelo da CPU' },
+    { id: 'temp.gpu', cat: 'Temperatura', name: 'Temperatura da GPU acima do limite', sensor: 'temp.gpu', sensorLabel: 'sensor da GPU', unit: '°C', dir: 'above', min: 40, max: 105, step: 1, def: 78, severity: 'warn', hysteresis: 2, hold: 5, repeat: 300, note: 'limite pessoal; a faixa segura varia conforme o modelo da GPU' },
+    { id: 'temp.hot', cat: 'Temperatura', name: 'Hotspot da GPU acima do limite', sensor: 'temp.hot', sensorLabel: 'sensor de hotspot da GPU', unit: '°C', dir: 'above', min: 50, max: 115, step: 1, def: 92, severity: 'warn', hysteresis: 2, hold: 5, repeat: 300, note: 'o hotspot é o ponto mais quente do chip; o limite varia por modelo' },
+    { id: 'temp.disk', cat: 'Temperatura', name: 'Temperatura do disco acima do limite', sensor: 'temp.disk', sensorLabel: 'maior temperatura de disco', unit: '°C', dir: 'above', min: 25, max: 80, step: 1, def: 50, severity: 'warn', hysteresis: 2, hold: 5, repeat: 300, note: 'limite pessoal; verifique a especificação do SSD ou HDD' },
+    { id: 'disk.free', cat: 'Armazenamento', name: 'Disco com pouco espaço', sensor: 'disk.free', sensorLabel: 'menor espaço livre', unit: '%', dir: 'below', min: 1, max: 50, step: 1, def: 10, severity: 'warn', hysteresis: 2, hold: 30, repeat: 600, note: 'dispara para o volume com menor percentual livre' },
+    { id: 'disk.smart', cat: 'Armazenamento', name: 'Saúde SMART irregular', sensor: 'disk.smart', sensorLabel: 'saúde dos discos', unit: '', dir: 'smart', min: 0, max: 0, step: 1, def: 0, severity: 'crit', hysteresis: 0, hold: 0, repeat: 900, note: 'dispara quando o SMART não estiver saudável; não é diagnóstico de falha' },
+    { id: 'proc.cpu', cat: 'Processos', name: 'Processo usando muita CPU', sensor: 'proc.cpu', sensorLabel: 'maior processo por CPU', unit: '%', dir: 'above', min: 5, max: 100, step: 1, def: 60, severity: 'warn', hysteresis: 5, hold: 15, repeat: 300, note: 'usa o maior processo normalizado pelo total de núcleos' },
+    { id: 'proc.mem', cat: 'Processos', name: 'Processo usando muita memória', sensor: 'proc.mem', sensorLabel: 'maior processo por memória', unit: 'MB', dir: 'above', min: 256, max: 65536, step: 256, def: 6144, severity: 'warn', hysteresis: 512, hold: 15, repeat: 300, note: 'usa o maior processo pela memória em uso (working set)' }
+  ];
+  var state = {
+    live: null, procs: null, procsAt: 0, procsBusy: false, procTimer: null,
+    cfg: null, history: [], active: {}, pending: {}, notified: {}, seq: 0,
+    tab: 'active', filter: 'todos', open: false, hw: null, hwBusy: false
+  };
+
+  function clamp(v, lo, hi) { v = Number(v); if (!isFinite(v)) return lo; return Math.max(lo, Math.min(hi, v)); }
+  function numOrNull(v) { return typeof v === 'number' && isFinite(v) && v >= 0 ? v : null; }
+  function ruleById(id) { for (var i = 0; i < RULES.length; i++) if (RULES[i].id === id) return RULES[i]; return null; }
+  function defaultCfg() {
+    var o = { v: 1, globalMuted: false, rules: {} };
+    for (var i = 0; i < RULES.length; i++) {
+      var r = RULES[i];
+      o.rules[r.id] = { enabled: true, threshold: r.def, severity: r.severity, muted: false, hysteresis: r.hysteresis, hold: r.hold, repeat: r.repeat };
+    }
+    return o;
+  }
+  function load() {
+    state.cfg = defaultCfg();
+    var raw = null;
+    try { raw = window.localStorage.getItem(KEY); } catch (e) { raw = null; }
+    if (raw) {
+      try {
+        var o = JSON.parse(raw);
+        if (o && o.v === 1) {
+          if (typeof o.globalMuted === 'boolean') state.cfg.globalMuted = o.globalMuted;
+          for (var i = 0; i < RULES.length; i++) {
+            var r = RULES[i], s = o.rules && o.rules[r.id];
+            if (!s) continue;
+            var cfg = state.cfg.rules[r.id];
+            cfg.enabled = s.enabled !== false;
+            cfg.muted = !!s.muted;
+            cfg.severity = s.severity === 'crit' ? 'crit' : 'warn';
+            cfg.threshold = r.dir === 'smart' ? 0 : clamp(s.threshold == null ? r.def : s.threshold, r.min, r.max);
+            cfg.hysteresis = clamp(s.hysteresis == null ? r.hysteresis : s.hysteresis, 0, 1000);
+            cfg.hold = clamp(s.hold == null ? r.hold : s.hold, 0, 120);
+            cfg.repeat = clamp(s.repeat == null ? r.repeat : s.repeat, 30, 3600);
+          }
+        }
+        if (o && o.history instanceof Array) {
+          for (var j = 0; j < o.history.length && j < MAX_HISTORY; j++) {
+            var e = o.history[j];
+            if (!e || !e.id || !e.ruleId) continue;
+            if (e.state === 'ativo') { e.state = 'resolvido'; e.end = e.end || e.last || e.start || Date.now(); e.note = 'sessão encerrada'; }
+            state.history.push(e);
+          }
+        }
+      } catch (err) { state.cfg = defaultCfg(); state.history = []; }
+    }
+    trimHistory();
+  }
+  function save() {
+    if (!state.cfg) return;
+    try { window.localStorage.setItem(KEY, JSON.stringify({ v: 1, globalMuted: state.cfg.globalMuted, rules: state.cfg.rules, history: state.history })); } catch (e) { }
+  }
+  function trimHistory() {
+    while (state.history.length > MAX_HISTORY) {
+      var cut = -1;
+      for (var i = state.history.length - 1; i >= 0; i--) if (state.history[i].state !== 'ativo') { cut = i; break; }
+      if (cut < 0) break;
+      state.history.splice(cut, 1);
+    }
+  }
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function fmt(v, unit) {
+    if (v == null || typeof v !== 'number' || !isFinite(v)) return '—';
+    if (unit === '%') return NF0.format(v) + '%';
+    if (unit === '°C') return NF1.format(v) + '°C';
+    if (unit === 'MB') return v >= 1024 ? NF1.format(v / 1024) + ' GB' : NF0.format(v) + ' MB';
+    return NF1.format(v) + (unit ? ' ' + unit : '');
+  }
+  function dateTime(ms) {
+    if (!ms) return '—';
+    var d = new Date(ms);
+    return d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ' ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  }
+  function timeOnly(ms) { return ms ? new Date(ms).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '—'; }
+  function dur(ms) {
+    if (!(ms > 0)) return '0 s';
+    var s = Math.round(ms / 1000);
+    if (s < 60) return s + ' s';
+    var m = Math.floor(s / 60), r = s % 60;
+    if (m < 60) return m + ' min' + (r ? ' ' + r + ' s' : '');
+    var h = Math.floor(m / 60), mm = m % 60;
+    return h + ' h' + (mm ? ' ' + mm + ' min' : '');
+  }
+  function severityLabel(s) { return s === 'crit' ? 'crítico' : 'atenção'; }
+  function dirLabel(rule, cfg) {
+    if (rule.dir === 'smart') return 'saúde diferente de saudável';
+    if (rule.dir === 'below') return 'abaixo de ' + fmt(cfg.threshold, rule.unit) + ' livre';
+    return 'acima de ' + fmt(cfg.threshold, rule.unit);
+  }
+  function thresholdLabel(rule, cfg) {
+    if (rule.dir === 'smart') return 'saúde ≠ saudável';
+    return (rule.dir === 'below' ? '< ' : '> ') + fmt(cfg.threshold, rule.unit);
+  }
+  function display(ev) {
+    if (!ev) return '—';
+    if (ev.ruleId === 'disk.smart') return ev.value === 1 ? 'irregular' : 'saudável';
+    return ev.text || fmt(ev.value, ev.unit);
+  }
+  function healthy(s) {
+    s = String(s || '').toLowerCase();
+    if (!s) return null;
+    if (/falh|fail|bad|ruim|risco|aten|warn|n[ãa]o|nao/.test(s)) return false;
+    if (/saud|good|ok|healthy|bom|normal/.test(s)) return true;
+    return null;
+  }
+
+  function read(rule) {
+    var d = state.live;
+    if (!d) return null;
+    var v = null, detail = '', subject = '', text = '';
+    if (rule.sensor === 'cpu.load') {
+      v = numOrNull(d.cpu && d.cpu.total);
+    } else if (rule.sensor === 'gpu.load') {
+      v = numOrNull(d.gpu && d.gpu.percent);
+    } else if (rule.sensor === 'gpu.vram') {
+      var vr = d.gpu && d.gpu.vram;
+      if (vr && vr.total > 0) {
+        v = vr.used * 100 / vr.total;
+        detail = fmt(vr.used, 'MB') + ' de ' + fmt(vr.total, 'MB');
+      }
+    } else if (rule.sensor === 'ram.used') {
+      v = numOrNull(d.mem && d.mem.percent);
+    } else if (rule.sensor === 'temp.cpu' || rule.sensor === 'temp.gpu' || rule.sensor === 'temp.hot') {
+      var tk = rule.sensor === 'temp.cpu' ? 'cpu' : (rule.sensor === 'temp.gpu' ? 'gpu' : 'hot');
+      v = numOrNull(d.temp && d.temp[tk]);
+      if (v === 0) v = null;
+    } else if (rule.sensor === 'temp.disk') {
+      var dr = d.drives || [];
+      var maxT = null, maxName = '';
+      for (var i = 0; i < dr.length; i++) {
+        var t = numOrNull(dr[i] && dr[i].temp);
+        if (t != null && t > 0 && (maxT == null || t > maxT)) { maxT = t; maxName = dr[i].model || dr[i].letters || 'disco'; }
+      }
+      if (maxT != null) { v = maxT; detail = maxName; subject = maxName; }
+    } else if (rule.sensor === 'disk.free') {
+      var ds = d.disks || [];
+      var minPct = null, minId = '';
+      for (var j = 0; j < ds.length; j++) {
+        if (!(ds[j].total > 0)) continue;
+        var pct = ds[j].free * 100 / ds[j].total;
+        if (minPct == null || pct < minPct) { minPct = pct; minId = ds[j].id || ds[j].label || 'disco'; }
+      }
+      if (minPct != null) { v = minPct; detail = minId + ' · ' + fmt(minPct, '%') + ' livre'; subject = minId; }
+    } else if (rule.sensor === 'disk.smart') {
+      var dd = (d.drives && d.drives.length ? d.drives : (d.disks || []));
+      var known = 0, bad = [], names = [];
+      for (var k = 0; k < dd.length; k++) {
+        var st = healthy(dd[k] && dd[k].health);
+        if (st == null) continue;
+        known++;
+        var nm = dd[k].model || dd[k].id || dd[k].letters || 'disco';
+        names.push(nm);
+        if (!st) bad.push(nm + ' (' + (dd[k].health || 'irregular') + ')');
+      }
+      if (!known) return null;
+      if (bad.length) { v = 1; detail = bad.join(' · '); subject = bad[0]; text = 'irregular'; }
+      else { v = 0; detail = 'todos os discos saudáveis'; text = 'saudável'; }
+      return { value: v, text: text, detail: detail, subject: subject };
+    } else if (rule.sensor === 'proc.cpu' || rule.sensor === 'proc.mem') {
+      if (!state.procs || !state.procsAt || Date.now() - state.procsAt > 20000) return null;
+      var best = null, bestVal = -1, bestText = '';
+      for (var n = 0; n < state.procs.length; n++) {
+        var p = state.procs[n];
+        if (!p) continue;
+        var pn = String(p.name || 'processo');
+        if (/^(idle|system idle process)$/i.test(pn)) continue;
+        var pv = rule.sensor === 'proc.cpu' ? numOrNull(p.cpu) : (numOrNull(p.mem) != null ? p.mem / 1048576 : null);
+        if (pv == null) continue;
+        if (pv > bestVal) { bestVal = pv; best = p; bestText = pn + ' · pid ' + p.pid; }
+      }
+      if (!best || bestVal < 0) return null;
+      v = bestVal; subject = bestText; detail = bestText;
+      if (rule.sensor === 'proc.mem') text = fmt(v, 'MB');
+    }
+    if (v == null) return null;
+    return { value: v, text: text || fmt(v, rule.unit), detail: detail, subject: subject };
+  }
+
+  function eventValue(ev) { return ev.ruleId === 'disk.smart' ? (ev.value === 1 ? 'irregular' : 'saudável') : (ev.text || fmt(ev.value, ev.unit)); }
+  function eventLimit(ev) {
+    if (ev.ruleId === 'disk.smart') return 'saúde ≠ saudável';
+    return (ev.dir === 'below' ? '< ' : '> ') + fmt(ev.threshold, ev.unit);
+  }
+
+  function notify(ev, rule, force) {
+    if (!state.cfg || state.cfg.globalMuted || state.cfg.rules[rule.id].muted) return;
+    var cfg = state.cfg.rules[rule.id];
+    var last = state.notified[ev.id] || 0, now = Date.now();
+    if (!force && now - last < cfg.repeat * 1000) return;
+    var text = eventValue(ev) + ' · limite ' + eventLimit(ev);
+    if (ev.detail) text += ' · ' + ev.detail;
+    if (window.SV2 && SV2.notify) SV2.notify(cfg.severity === 'crit' ? 'crit' : 'warn', ev.name, text);
+    state.notified[ev.id] = now;
+  }
+
+  function trigger(rule, cfg, cur, now) {
+    state.seq++;
+    var ev = {
+      id: rule.id + '-' + now + '-' + state.seq, ruleId: rule.id, name: rule.name, category: rule.cat,
+      sensor: rule.sensorLabel, unit: rule.unit, dir: rule.dir, severity: cfg.severity,
+      threshold: cfg.threshold, value: cur.value, text: cur.text, peak: cur.value,
+      detail: cur.detail || '', subject: cur.subject || '', started: 0, start: now, last: now, end: 0,
+      state: 'ativo', muted: !!cfg.muted, repeat: cfg.repeat
+    };
+    state.active[rule.id] = ev;
+    delete state.pending[rule.id];
+    state.history.unshift(ev);
+    trimHistory();
+    notify(ev, rule, true);
+    save();
+  }
+  function resolve(rule, ev, now, reason) {
+    delete state.active[rule.id];
+    delete state.pending[rule.id];
+    delete state.notified[ev.id];
+    ev.state = 'resolvido';
+    ev.end = now;
+    ev.last = now;
+    ev.note = reason || '';
+    ev.duration = now - ev.start;
+    save();
+  }
+
+  function evaluate() {
+    if (!state.cfg || !state.live) { paintHeader(); return; }
+    var now = Date.now(), changed = false;
+    for (var i = 0; i < RULES.length; i++) {
+      var r = RULES[i], cfg = state.cfg.rules[r.id], cur = read(r), act = state.active[r.id];
+      if (!cfg.enabled) {
+        if (act) { resolve(r, act, now, 'regra desativada'); changed = true; }
+        delete state.pending[r.id];
+        continue;
+      }
+      if (!cur) continue;
+      var bad = r.dir === 'smart' ? cur.value === 1 : (r.dir === 'below' ? cur.value <= cfg.threshold : cur.value >= cfg.threshold);
+      if (act) {
+        var stay = r.dir === 'smart' ? cur.value === 1 : (r.dir === 'below' ? cur.value <= cfg.threshold + cfg.hysteresis : cur.value >= cfg.threshold - cfg.hysteresis);
+        if (stay) {
+          act.last = now; act.value = cur.value; act.text = cur.text; act.detail = cur.detail || ''; act.subject = cur.subject || '';
+          if (cur.value > act.peak) act.peak = cur.value;
+          act.threshold = cfg.threshold; act.severity = cfg.severity; act.muted = !!cfg.muted; act.repeat = cfg.repeat;
+          notify(act, r, false);
+        } else {
+          resolve(r, act, now, 'voltou ao intervalo');
+          changed = true;
+        }
+      } else if (bad) {
+        var p = state.pending[r.id];
+        if (!p) { p = { since: now }; state.pending[r.id] = p; }
+        if (now - p.since >= cfg.hold * 1000) { trigger(r, cfg, cur, now); changed = true; }
+      } else {
+        delete state.pending[r.id];
+      }
+    }
+    if (changed) { refresh(); }
+    else { paintHeader(); paintDots(); if (state.open && state.tab === 'active') renderActive(); if (state.open && state.tab === 'rules') updateCurrents(); }
+  }
+
+  function paintHeader() {
+    var ids = [], n = 0, worst = '', names = [];
+    for (var k in state.active) if (state.active.hasOwnProperty(k)) { ids.push(state.active[k]); n++; if (state.active[k].severity === 'crit') worst = 'crit'; if (names.length < 3) names.push(state.active[k].name); }
+    var b = el('alertBadge'), o = el('alertOpen');
+    if (b) b.textContent = n > 99 ? '99+' : String(n);
+    if (o) {
+      o.className = 'live' + (n ? ' alarm' : '') + (worst === 'crit' ? ' crit' : '') + (state.cfg && state.cfg.globalMuted ? ' muted' : '');
+      o.title = n ? (n + ' alerta(s) ativo(s) · ' + names.join(' · ')) : 'central de alertas';
+    }
+    var ac = el('acActiveCount'); if (ac) ac.textContent = n;
+    var hc = el('acHistCount'); if (hc) hc.textContent = state.history.length;
+    var mb = el('acMute');
+    if (mb) { mb.className = 'acmute' + (state.cfg && state.cfg.globalMuted ? ' on' : ''); mb.textContent = state.cfg && state.cfg.globalMuted ? 'silenciado' : 'silenciar tudo'; }
+    var ft = el('acFoot'); if (ft) ft.textContent = 'histórico local · ' + (state.cfg && state.cfg.globalMuted ? 'notificações silenciadas' : 'notificações ativas');
+  }
+  function paintDots() {
+    var levels = { cpu: 'none', gpu: 'none', mem: 'none', disk: 'none' };
+    if (state.live) {
+      if (numOrNull(state.live.cpu && state.live.cpu.total) != null) levels.cpu = 'ok';
+      if (numOrNull(state.live.gpu && state.live.gpu.percent) != null) levels.gpu = 'ok';
+      if (numOrNull(state.live.mem && state.live.mem.percent) != null) levels.mem = 'ok';
+      if ((state.live.disks && state.live.disks.length) || (state.live.drives && state.live.drives.length)) levels.disk = 'ok';
+    }
+    for (var id in state.active) if (state.active.hasOwnProperty(id)) {
+      var r = ruleById(id), lv = state.active[id].severity === 'crit' ? 'crit' : 'warn';
+      var key = id === 'cpu.load' || id === 'temp.cpu' ? 'cpu' : (id === 'gpu.load' || id === 'gpu.vram' || id === 'temp.gpu' || id === 'temp.hot' ? 'gpu' : (id === 'ram.used' ? 'mem' : (id === 'temp.disk' || id === 'disk.free' || id === 'disk.smart' ? 'disk' : '')));
+      if (!key) continue;
+      if (levels[key] !== 'crit') levels[key] = lv;
+    }
+    if (window.SV2 && SV2.dot) { SV2.dot('cpu', levels.cpu); SV2.dot('gpu', levels.gpu); SV2.dot('mem', levels.mem); SV2.dot('disk', levels.disk); }
+  }
+  function paintHw() {
+    var e = el('acHw'); if (!e) return;
+    var cpu = state.hw && state.hw.cpu && state.hw.cpu.name ? state.hw.cpu.name : '';
+    var gpu = '';
+    if (state.hw) gpu = (state.hw.gpuNow && state.hw.gpuNow.name) || (state.hw.gpus && state.hw.gpus[0] && state.hw.gpus[0].name) || '';
+    var s = cpu || gpu ? 'hardware: ' + (cpu || 'CPU não identificada') + (gpu ? ' · ' + gpu : '') : 'hardware não identificado';
+    e.textContent = s + ' · limites definidos por você';
+  }
+  function fetchHw() {
+    if (state.hwBusy) return;
+    state.hwBusy = true;
+    fetch('/api/system', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); })
+      .then(function (j) { state.hw = j || null; state.hwBusy = false; paintHw(); })
+      .catch(function () { state.hwBusy = false; paintHw(); });
+  }
+
+  function renderFilters() {
+    var h = '', list = ['todos'].concat(CATS);
+    for (var i = 0; i < list.length; i++) {
+      var f = list[i], count = 0;
+      for (var id in state.active) if (state.active.hasOwnProperty(id)) { var rr = ruleById(id); if (rr && (f === 'todos' || rr.cat === f)) count++; }
+      h += '<button type="button" data-f="' + esc(f) + '" class="' + (state.filter === f ? 'on' : '') + '">' + esc(f === 'todos' ? 'todas' : f) + (count ? '<b>' + count + '</b>' : '') + '</button>';
+    }
+    el('acFilters').innerHTML = h;
+  }
+  function stateText(rule, cfg, active, cur) {
+    if (!cfg.enabled) return 'desativado';
+    if (active) return active.severity === 'crit' ? 'ativo crítico' : (cfg.muted ? 'ativo · silenciado' : 'ativo');
+    return cur ? 'normal' : 'sem leitura';
+  }
+  function renderRules() {
+    var h = '';
+    for (var i = 0; i < RULES.length; i++) {
+      var r = RULES[i];
+      if (state.filter !== 'todos' && r.cat !== state.filter) continue;
+      var cfg = state.cfg.rules[r.id], cur = read(r), act = state.active[r.id];
+      var off = cfg.enabled ? '' : ' off', has = act ? ' has' : '';
+      var curTxt = cur ? cur.text : '—';
+      var stCls = act ? ('acrstate on' + (act.severity === 'crit' ? ' crit' : '')) : 'acrstate';
+      var stTxt = stateText(r, cfg, act, cur);
+      h += '<div class="acrule' + off + has + '" data-rid="' + r.id + '">';
+      h += '<div class="acrhead"><span class="acrtag">' + esc(r.cat) + '</span><b>' + esc(r.name) + '</b><span class="acrsev' + (cfg.severity === 'crit' ? ' crit' : '') + '">' + severityLabel(cfg.severity) + '</span></div>';
+      h += '<div class="acrsub" title="' + esc(r.note) + '">' + esc(r.sensorLabel) + ' · ' + esc(dirLabel(r, cfg)) + '</div>';
+      h += '<div class="acrcurline"><span class="acrcur" data-cur="' + r.id + '">' + esc(curTxt) + '</span><span class="' + stCls + '" data-rstate="' + r.id + '">' + esc(stTxt) + '</span></div>';
+      h += '<div class="acrctrl">';
+      if (r.dir === 'smart') {
+        h += '<div class="acfield"><span>limite</span><div class="acsmart">saúde ≠ saudável</div></div>';
+      } else {
+        h += '<div class="acfield"><span>limite</span><div class="acstep"><button type="button" data-step="-1">−</button><input type="number" data-k="threshold" value="' + cfg.threshold + '" min="' + r.min + '" max="' + r.max + '" step="' + r.step + '"><button type="button" data-step="1">+</button></div></div>';
+      }
+      h += '<div class="acfield"><span>severidade</span><select data-k="severity"><option value="warn"' + (cfg.severity === 'warn' ? ' selected' : '') + '>atenção</option><option value="crit"' + (cfg.severity === 'crit' ? ' selected' : '') + '>crítico</option></select></div>';
+      h += '</div>';
+      h += '<div class="acradv">';
+      if (r.dir !== 'smart') h += '<label>histerese<input type="number" data-k="hysteresis" value="' + cfg.hysteresis + '" min="0" max="1000" step="1"></label>';
+      h += '<label>repetir (s)<input type="number" data-k="repeat" value="' + cfg.repeat + '" min="30" max="3600" step="30"></label>';
+      if (r.dir !== 'smart') h += '<label>espera (s)<input type="number" data-k="hold" value="' + cfg.hold + '" min="0" max="120" step="1"></label>';
+      h += '</div>';
+      h += '<div class="acrfoot"><button type="button" class="acmutebtn' + (cfg.muted ? ' on' : '') + '" data-mute="' + r.id + '">' + (cfg.muted ? 'silenciado' : 'silenciar') + '</button><label class="acswitch"><input type="checkbox" data-k="enabled"' + (cfg.enabled ? ' checked' : '') + '>ativo</label></div>';
+      h += '</div>';
+    }
+    el('acRules').innerHTML = h || '<div class="acempty">nenhuma regra nesta categoria.</div>';
+  }
+  function updateCurrents() {
+    for (var i = 0; i < RULES.length; i++) {
+      var r = RULES[i], cfg = state.cfg.rules[r.id], cur = read(r), act = state.active[r.id];
+      var slot = document.querySelector('[data-cur="' + r.id + '"]'); if (slot) slot.textContent = cur ? cur.text : '—';
+      var st = document.querySelector('[data-rstate="' + r.id + '"]');
+      if (st) { st.className = 'acrstate' + (act ? ' on' + (act.severity === 'crit' ? ' crit' : '') : ''); st.textContent = stateText(r, cfg, act, cur); }
+      var card = document.querySelector('[data-rid="' + r.id + '"]');
+      if (card) { card.className = 'acrule' + (cfg.enabled ? '' : ' off') + (act ? ' has' : ''); }
+    }
+  }
+  function renderActive() {
+    var list = [], h = '';
+    for (var id in state.active) if (state.active.hasOwnProperty(id)) list.push(state.active[id]);
+    list.sort(function (a, b) { if ((a.severity === 'crit') !== (b.severity === 'crit')) return a.severity === 'crit' ? -1 : 1; return b.start - a.start; });
+    h += '<div class="acsechead"><b>alertas ativos</b><span>' + list.length + ' · ' + (state.cfg && state.cfg.globalMuted ? 'notificações silenciadas' : 'notificações ativas') + '</span></div>';
+    if (!list.length) {
+      h += '<div class="acempty"><div><span class="big">tudo dentro dos limites</span>nenhum alerta ativo agora.<br>as regras continuam sendo verificadas a cada segundo.<div class="acbtns"><button type="button" class="acbtn" data-goto="rules">configurar regras</button><button type="button" class="acbtn" data-goto="history">ver histórico</button></div></div></div>';
+    } else {
+      for (var i = 0; i < list.length; i++) {
+        var e = list[i], cfg = state.cfg.rules[e.ruleId], muted = cfg && cfg.muted;
+        h += '<div class="acactive' + (e.severity === 'crit' ? ' crit' : '') + (muted ? ' muted' : '') + '" data-aid="' + e.id + '">';
+        h += '<div class="acah"><span class="acasev">' + severityLabel(e.severity) + '</span><b>' + esc(e.name) + '</b><time>desde ' + timeOnly(e.start) + '</time></div>';
+        h += '<div class="acaval"><strong>' + esc(eventValue(e)) + '</strong><em></em><span>limite ' + esc(eventLimit(e)) + ' · pico ' + esc(e.ruleId === 'disk.smart' ? (e.peak === 1 ? 'irregular' : 'saudável') : fmt(e.peak, e.unit)) + '</span></div>';
+        h += '<div class="acadetail">' + esc(e.sensor) + (e.detail ? ' · ' + esc(e.detail) : '') + '</div>';
+        h += '<div class="acaacts"><button type="button" data-mute="' + e.ruleId + '">' + (muted ? 'reativar som' : 'silenciar') + '</button><span>repete a cada ' + (cfg ? cfg.repeat : e.repeat) + ' s · ' + (muted ? 'silenciado' : 'notificação ativa') + '</span></div>';
+        h += '</div>';
+      }
+    }
+    el('acActive').innerHTML = h;
+  }
+  function renderHistory() {
+    var h = '', list = state.history.slice(0);
+    list.sort(function (a, b) { return (b.last || b.start) - (a.last || a.start); });
+    h += '<div class="acsechead"><b>registro de ocorrências</b><span>' + list.length + ' · histórico local</span></div>';
+    if (!list.length) h += '<div class="acempty"><div><span class="big">nenhuma ocorrência</span>quando um limite for atingido, o registro aparece aqui.</div></div>';
+    for (var i = 0; i < list.length; i++) {
+      var e = list[i], active = e.state === 'ativo';
+      var val = e.ruleId === 'disk.smart' ? (e.value === 1 ? 'irregular' : 'saudável') : (e.text || fmt(e.value, e.unit));
+      var lim = e.ruleId === 'disk.smart' ? 'saúde ≠ saudável' : (e.dir === 'below' ? '< ' : '> ') + fmt(e.threshold, e.unit);
+      var when = active ? 'em andamento' : dur((e.end || e.last) - e.start);
+      h += '<div class="achist"><div class="achdate">' + dateTime(e.start) + '</div><div class="achmain"><b>' + esc(e.name) + '</b><span>' + esc(val) + ' · limite ' + esc(lim) + ' · ' + esc(when) + (e.detail ? ' · ' + esc(e.detail) : '') + '</span></div><span class="achstate' + (active && e.severity === 'crit' ? ' crit' : '') + '">' + (active ? 'ativo' : 'resolvido') + '</span></div>';
+    }
+    el('acHistory').innerHTML = h;
+  }
+  function refresh() {
+    paintHeader(); paintDots();
+    if (!state.open) return;
+    renderFilters();
+    if (state.tab === 'active') renderActive();
+    else if (state.tab === 'rules') renderRules();
+    else renderHistory();
+  }
+
+  function open(tab) {
+    state.open = true;
+    document.body.classList.add('almode');
+    el('alertCenter').className = 'on';
+    el('alertCenter').setAttribute('aria-hidden', 'false');
+    if (tab) switchTab(tab); else switchTab(state.tab);
+    fetchHw();
+  }
+  function close() {
+    state.open = false;
+    document.body.classList.remove('almode');
+    el('alertCenter').className = '';
+    el('alertCenter').setAttribute('aria-hidden', 'true');
+  }
+  function switchTab(tab) {
+    state.tab = tab || 'active';
+    var tabs = el('alertCenter').querySelectorAll('.actabs button'), panes = el('alertCenter').querySelectorAll('.acpane');
+    for (var i = 0; i < tabs.length; i++) tabs[i].className = tabs[i].getAttribute('data-atab') === state.tab ? 'on' : '';
+    for (var j = 0; j < panes.length; j++) panes[j].className = 'acpane' + (panes[j].id === 'ac' + (state.tab === 'active' ? 'Active' : state.tab === 'rules' ? 'RulesPane' : 'HistoryPane') ? ' on' : '');
+    if (state.tab === 'active') renderActive();
+    else if (state.tab === 'rules') { renderFilters(); renderRules(); }
+    else renderHistory();
+  }
+  function findRule(node) {
+    while (node && node !== document) { if (node.getAttribute && node.getAttribute('data-rid')) return ruleById(node.getAttribute('data-rid')); node = node.parentNode; }
+    return null;
+  }
+  function syncProcPoll() {
+    var need = false;
+    for (var i = 0; i < RULES.length; i++) if (RULES[i].cat === 'Processos' && state.cfg.rules[RULES[i].id].enabled) need = true;
+    if (need && !state.procTimer) { loadProcs(); state.procTimer = setInterval(loadProcs, 2500); }
+    if (!need && state.procTimer) { clearInterval(state.procTimer); state.procTimer = null; }
+  }
+  function loadProcs() {
+    if (!state.cfg || state.procsBusy) return;
+    var need = false; for (var i = 0; i < RULES.length; i++) if (RULES[i].cat === 'Processos' && state.cfg.rules[RULES[i].id].enabled) need = true;
+    if (!need) return;
+    state.procsBusy = true;
+    fetch('/api/processes', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); })
+      .then(function (j) { state.procs = j && j.items ? j.items : []; state.procsAt = Date.now(); state.procsBusy = false; evaluate(); })
+      .catch(function () { state.procsBusy = false; });
+  }
+  function saveRuleChange(rule, key, value) {
+    var cfg = state.cfg.rules[rule.id];
+    if (key === 'threshold') { if (rule.dir === 'smart') value = 0; else value = clamp(value, rule.min, rule.max); cfg.threshold = value; }
+    else if (key === 'severity') cfg.severity = value === 'crit' ? 'crit' : 'warn';
+    else if (key === 'enabled') cfg.enabled = !!value;
+    else if (key === 'muted') cfg.muted = !!value;
+    else if (key === 'hysteresis') { if (rule.dir !== 'smart') cfg.hysteresis = clamp(value, 0, 1000); }
+    else if (key === 'hold') { if (rule.dir !== 'smart') cfg.hold = clamp(value, 0, 120); }
+    else if (key === 'repeat') cfg.repeat = clamp(value, 30, 3600);
+    save();
+    if (key === 'enabled') syncProcPoll();
+    evaluate();
+    refresh();
+  }
+
+  function bind() {
+    var openBtn = el('alertOpen'); if (openBtn) openBtn.addEventListener('click', function () { open('active'); });
+    var closeBtn = el('acClose'); if (closeBtn) closeBtn.addEventListener('click', close);
+    var muteBtn = el('acMute'); if (muteBtn) muteBtn.addEventListener('click', function () { state.cfg.globalMuted = !state.cfg.globalMuted; save(); refresh(); });
+    var center = el('alertCenter'); if (center) center.addEventListener('click', function (e) { if (e.target === center) close(); });
+    var tabs = center && center.querySelector('.actabs');
+    if (tabs) tabs.addEventListener('click', function (e) { var t = e.target; while (t && t !== tabs && !t.getAttribute('data-atab')) t = t.parentNode; if (t && t.getAttribute) switchTab(t.getAttribute('data-atab')); });
+    var filters = el('acFilters');
+    if (filters) filters.addEventListener('click', function (e) { var t = e.target; while (t && t !== filters && !t.getAttribute('data-f')) t = t.parentNode; if (t && t.getAttribute) { state.filter = t.getAttribute('data-f'); renderFilters(); renderRules(); } });
+    var rules = el('acRules');
+    if (rules) {
+      rules.addEventListener('click', function (e) {
+        var t = e.target; while (t && t !== rules && !t.getAttribute('data-step') && !t.getAttribute('data-mute')) t = t.parentNode;
+        if (!t || !t.getAttribute) return;
+        var rid = t.getAttribute('data-mute');
+        if (rid) { var rr = ruleById(rid); if (rr) saveRuleChange(rr, 'muted', !state.cfg.rules[rid].muted); return; }
+        var step = t.getAttribute('data-step');
+        if (step) { var card = t; while (card && !card.getAttribute('data-rid')) card = card.parentNode; var r = card && ruleById(card.getAttribute('data-rid')); if (r) saveRuleChange(r, 'threshold', state.cfg.rules[r.id].threshold + Number(step)); }
+      });
+      rules.addEventListener('change', function (e) {
+        var t = e.target; if (!t || !t.getAttribute) return; var key = t.getAttribute('data-k'); if (!key) return; var r = findRule(t); if (!r) return;
+        var val = key === 'enabled' ? t.checked : t.value; saveRuleChange(r, key, val);
+      });
+    }
+    var active = el('acActive');
+    if (active) active.addEventListener('click', function (e) {
+      var t = e.target; while (t && t !== active && !t.getAttribute('data-mute') && !t.getAttribute('data-goto')) t = t.parentNode;
+      if (!t || !t.getAttribute) return;
+      var go = t.getAttribute('data-goto'); if (go) { switchTab(go); return; }
+      var rid = t.getAttribute('data-mute'); if (rid) { var r = ruleById(rid); if (r) saveRuleChange(r, 'muted', !state.cfg.rules[rid].muted); }
+    });
+    document.addEventListener('keydown', function (e) { if (state.open && (e.key === 'Escape' || e.keyCode === 27)) close(); });
+    window.addEventListener('beforeunload', save);
+    document.addEventListener('visibilitychange', function () { if (document.hidden) save(); });
+  }
+
+  function boot() {
+    load();
+    bind();
+    paintHeader(); paintDots();
+    syncProcPoll();
+    fetchHw();
+  }
+  window.AL = { onLive: function (d) { state.live = d; evaluate(); }, onProcs: function (j) { state.procs = j && j.items ? j.items : []; state.procsAt = Date.now(); evaluate(); } };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })();
 </script>
 </body>
