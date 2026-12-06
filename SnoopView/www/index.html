@@ -595,6 +595,107 @@
     .hbtn:hover { background:rgba(34,211,238,.12); color:#d7f8ff; border-color:rgba(34,211,238,.3); }
     .views button:hover:not(.on) { color:#c9d8f5; }
   }
+
+  /* ---------------- ETAPA 02 — centro de monitoramento ---------------- */
+  #v1 > .card { cursor:pointer; }
+  #v1 > .card .head { padding-right:16px; }
+  #v1 > .card .head .tag { margin-right:22px; }
+  .morebtn { position:absolute; top:2px; right:4px; z-index:7; width:25px; height:25px; padding:0;
+    display:flex; align-items:center; justify-content:center; border-radius:8px; cursor:pointer;
+    color:#91a5c9; background:rgba(140,180,255,.06); border:1px solid rgba(138,182,255,.14);
+    font:700 14px/1 'Segoe UI',Roboto,sans-serif; }
+  .morebtn:active { background:rgba(34,211,238,.16); color:#dffaff; }
+  .card.exp .morebtn { color:#dffaff; background:rgba(34,211,238,.18); border-color:rgba(34,211,238,.4); }
+  .micro { margin-top:2px; font-size:9.5px; line-height:1.4; color:#8496bb; white-space:nowrap;
+    overflow:hidden; text-overflow:ellipsis; flex:0 0 auto; }
+  .micro b { color:#dfe9ff; font-weight:600; }
+  .micro i { font-style:normal; color:#5f7196; margin:0 4px; }
+  .micro .warn { color:#ffcb6b; }
+  .micro .crit { color:#ff8f8f; }
+
+  .more { display:none; position:absolute; top:31px; left:7px; right:7px; bottom:7px; z-index:5;
+    border-radius:12px; padding:7px 9px 8px; overflow-y:auto; -webkit-overflow-scrolling:touch;
+    background:linear-gradient(160deg,rgba(11,23,41,.985),rgba(4,10,19,.995));
+    border:1px solid rgba(34,211,238,.2); box-shadow:0 12px 28px rgba(0,0,0,.45); }
+  .card.exp .more { display:block; }
+  .more .mh { display:flex; align-items:center; justify-content:space-between; margin-bottom:4px; }
+  .more .mh span { font-size:8.5px; letter-spacing:1.5px; text-transform:uppercase; color:#7d92ba; }
+  .more .mh button { width:18px; height:18px; border-radius:6px; border:1px solid rgba(138,182,255,.16);
+    background:rgba(140,180,255,.06); color:#a9bddd; font:700 12px/1 'Segoe UI',sans-serif; cursor:pointer; }
+  .mrow { display:flex; justify-content:space-between; align-items:baseline; padding:2.5px 0;
+    border-bottom:1px solid rgba(138,182,255,.06); font-size:9.5px; color:#8496bb; }
+  .mrow:last-child { border-bottom:0; }
+  .mrow b { color:#e6efff; font-weight:600; font-variant-numeric:tabular-nums; text-align:right; margin-left:8px;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .mrow b small { font-size:8px; color:#6f81a6; font-weight:500; margin-left:2px; }
+  .msplit { height:5px; }
+  .mcoregrid { display:grid; grid-template-columns:repeat(4,1fr); grid-gap:4px; margin-top:4px; }
+  .mcore { border-radius:6px; padding:3px 4px; background:rgba(140,180,255,.055); border:1px solid rgba(138,182,255,.08); }
+  .mcore span { display:flex; justify-content:space-between; font-size:8px; color:#9aacd0; }
+  .mcore span b { color:#e7f1ff; font-weight:600; }
+  .mcore .mb { height:2px; margin-top:2px; border-radius:2px; background:rgba(255,255,255,.08); overflow:hidden; }
+  .mcore .mb i { display:block; height:100%; border-radius:2px; }
+
+  #detail { position:absolute; top:53px; left:14px; right:14px; bottom:13px; z-index:58;
+    display:none; flex-direction:column; overflow:hidden; border-radius:16px;
+    background:linear-gradient(158deg,rgba(10,21,38,.99),rgba(4,9,17,.998));
+    border:1px solid rgba(34,211,238,.2); box-shadow:0 26px 70px rgba(0,0,0,.7), inset 0 1px 0 rgba(255,255,255,.06); }
+  #detail.on { display:flex; animation:detailIn .18s ease both; }
+  @keyframes detailIn { from { opacity:0; transform:translateY(5px) scale(.995); } to { opacity:1; transform:none; } }
+  .dhead { flex:0 0 auto; height:40px; display:flex; align-items:center; padding:0 11px;
+    border-bottom:1px solid rgba(138,182,255,.1); background:rgba(255,255,255,.018); }
+  .dhead .dic { width:25px; height:25px; border-radius:8px; display:flex; align-items:center; justify-content:center;
+    font:700 12px/1 'Segoe UI',sans-serif; color:var(--dc,#22d3ee); background:rgba(34,211,238,.09);
+    border:1px solid rgba(34,211,238,.2); margin-right:9px; }
+  .dhead .dt { display:flex; flex-direction:column; min-width:0; }
+  .dhead .dt b { font-size:13px; font-weight:600; color:#f1f7ff; letter-spacing:.2px; }
+  .dhead .dt span { font-size:8.5px; letter-spacing:1.3px; text-transform:uppercase; color:#7c8fb4; margin-top:1px; }
+  .dhead .dsub { margin-left:auto; margin-right:34px; font-size:9px; color:#8ea2c7; white-space:nowrap; }
+  .dclose { position:absolute; top:7px; right:8px; z-index:2; width:25px; height:25px; border-radius:8px;
+    border:1px solid rgba(138,182,255,.18); background:rgba(140,180,255,.07); color:#c3d4f0;
+    font:400 17px/1 'Segoe UI',sans-serif; cursor:pointer; }
+  .dclose:active { background:rgba(34,211,238,.16); }
+  #detailBody { flex:1 1 auto; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch;
+    padding:9px 11px 11px; display:grid; grid-template-columns:repeat(2,1fr); grid-gap:8px; align-content:start; }
+  .dsec { min-width:0; border-radius:11px; padding:7px 9px 8px; background:rgba(140,180,255,.038);
+    border:1px solid rgba(138,182,255,.1); }
+  .dsec.wide { grid-column:1 / -1; }
+  .dsec h5 { font-size:8.5px; letter-spacing:1.35px; text-transform:uppercase; color:#7f92b8;
+    font-weight:600; margin-bottom:3px; }
+  .drow2 { display:flex; align-items:baseline; justify-content:space-between; padding:2px 0;
+    border-bottom:1px solid rgba(138,182,255,.055); font-size:10px; color:#8fa2c7; }
+  .drow2:last-child { border-bottom:0; }
+  .drow2 b { color:#e9f2ff; font-weight:600; text-align:right; margin-left:10px; font-variant-numeric:tabular-nums;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .drow2 b small { color:#7588ad; font-size:8.5px; font-weight:500; margin-left:3px; }
+  .dcoregrid { display:grid; grid-template-columns:repeat(8,1fr); grid-gap:5px; }
+  .dcore { border-radius:7px; padding:4px 5px 5px; background:rgba(140,180,255,.05);
+    border:1px solid rgba(138,182,255,.08); min-width:0; }
+  .dcore .dh { display:flex; justify-content:space-between; align-items:baseline; }
+  .dcore .dh span { font-size:8px; color:#8296bb; }
+  .dcore .dh b { font-size:9.5px; color:#eaf3ff; font-weight:600; }
+  .dcore .df { font-size:7.5px; color:#6f83a9; margin-top:1px; white-space:nowrap; }
+  .dcore .db { height:3px; border-radius:3px; background:rgba(255,255,255,.075); margin-top:3px; overflow:hidden; }
+  .dcore .db i { display:block; height:100%; border-radius:3px; }
+  .ddisks { display:grid; grid-template-columns:repeat(3,1fr); grid-gap:7px; }
+  .ddisk { border-radius:10px; padding:7px 8px; background:rgba(140,180,255,.04); border:1px solid rgba(138,182,255,.09); min-width:0; }
+  .ddisk .dm { display:flex; align-items:center; justify-content:space-between; margin-bottom:3px; }
+  .ddisk .dm b { font-size:11px; color:#f0f6ff; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .ddisk .dm span { font-size:8px; color:#7f93b8; margin-left:6px; white-space:nowrap; }
+  .ddisk .dmodel { font-size:8.5px; color:#869abf; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-bottom:3px; }
+  .ddisk .dbar2 { height:4px; border-radius:4px; background:rgba(255,255,255,.07); overflow:hidden; margin:3px 0 4px; }
+  .ddisk .dbar2 i { display:block; height:100%; border-radius:4px; background:var(--accent,#22d3ee); }
+  .ddisk .dr { display:flex; justify-content:space-between; font-size:8.5px; color:#8397bc; padding:1px 0; }
+  .ddisk .dr b { color:#dce8ff; font-weight:600; }
+  .dnote { grid-column:1 / -1; font-size:8.5px; color:#667a9f; letter-spacing:.2px; }
+  .dspark { width:100%; height:82px; display:block; border-radius:8px; }
+  #cpu-mini, #gpu-mini, #mem-mini, #net-mini { white-space:normal; line-height:1.42; }
+  #v1 .drow .dh { width:7px; height:7px; flex:0 0 auto; border-radius:50%; margin-right:5px; background:#7f8db5; }
+  #detailBody::-webkit-scrollbar, .more::-webkit-scrollbar { width:5px; }
+  #detailBody::-webkit-scrollbar-thumb, .more::-webkit-scrollbar-thumb { background:rgba(138,182,255,.22); border-radius:4px; }
+  body.lite #detail { background:#060d19; }
+  .card.tight .micro { display:none; }
+
 </style>
 </head>
 <body>
@@ -621,6 +722,12 @@
 
   <div id="alerts"></div>
 
+  <div id="detail" style="--dc:#22d3ee">
+    <div class="dhead"><span class="dic" id="dIcon">·</span><div class="dt"><b id="dTitle">Detalhes</b><span id="dKicker">monitoramento ao vivo</span></div><span class="dsub" id="dSub">—</span></div>
+    <button class="dclose" id="dClose" aria-label="fechar detalhes">×</button>
+    <div id="detailBody"></div>
+  </div>
+
   <main id="v1">
     <section class="card" id="c-cpu" style="--accent:#22d3ee">
       <div class="head"><span class="label">Processador</span><em class="st" data-st="cpu"></em><span class="tag" id="cpu-tag">—</span></div>
@@ -634,6 +741,7 @@
           <div class="cores" id="cores"></div>
           <div class="kv"><span id="cpu-freq">—</span><span id="cpu-peak">—</span></div>
           <div class="temp"><span class="ticon">T</span><b id="cpu-temp">—</b><i>°C</i><span class="tpw" id="cpu-pw"></span></div>
+          <div class="micro" id="cpu-mini">—</div>
         </div>
       </div>
     </section>
@@ -653,6 +761,7 @@
           <div class="kv"><span>livre</span><b id="mem-free">—</b></div>
           <canvas class="spark thin" id="temp-spark"></canvas>
           <div class="kv temprow"><span>temp</span><b id="mem-temp">—</b></div>
+          <div class="micro" id="mem-mini">—</div>
         </div>
       </div>
     </section>
@@ -669,6 +778,7 @@
           <canvas class="spark" id="gpu-spark"></canvas>
           <div class="kv"><span>engine 3D</span><b id="gpu-model">—</b></div>
           <div class="temp hot"><span class="ticon">T</span><b id="gpu-temp">—</b><i>°C</i><span class="tpw" id="gpu-hot"></span></div>
+          <div class="micro" id="gpu-mini">—</div>
         </div>
       </div>
     </section>
@@ -682,6 +792,7 @@
             <div class="rate up"><span class="arrow">↑</span><span class="v" id="net-up">0</span><span class="u" id="net-up-u">B/s</span></div>
           </div>
           <canvas class="spark" id="net-spark"></canvas>
+          <div class="micro" id="net-mini">—</div>
         </div>
       </div>
     </section>
@@ -709,6 +820,7 @@
         <div id="disk-all" style="display:none; flex-direction:column; flex:1 1 auto; min-height:0">
           <div class="dlist" id="disk-list"></div>
         </div>
+        <div class="micro" id="disk-mini">—</div>
       </div>
     </section>
 
@@ -863,7 +975,7 @@
             <div class="seg" id="stPal"><button data-p="neon" class="on">neon</button><button data-p="fogo">fogo</button><button data-p="gelo">gelo</button><button data-p="roxo">roxo</button></div>
           </div>
           <div class="chiphint">as cores valem para anéis, barras e brilho</div>
-          <div class="chiphint" id="stDisksCap" style="margin-top:12px">discos no painel</div>
+          <div class="chiphint" id="stDisksCap" style="margin-top:12px">discos no painel · toque para combinar</div>
           <div class="stchips" id="stDisks" style="margin-top:6px"></div>
           <div class="chiphint" id="stSrc">sensores: —</div>
         </div>
@@ -1120,6 +1232,404 @@
     return (mhz / 1000).toFixed(2).replace('.', ',') + ' GHz';
   }
 
+  // ---------------- ETAPA 02 — indicadores, expansão e detalhes ----------------
+  var dKey = null;
+  var infoHold = 0;
+  function holdInfo() { infoHold = Date.now() + 1800; }
+  var INFO = {
+    cpu: { t:'Processador', k:'núcleos, clocks, térmicas e energia', i:'CPU' },
+    mem: { t:'Memória', k:'capacidade, cache e módulos', i:'RAM' },
+    gpu: { t:'Placa de vídeo', k:'temperaturas, VRAM, clocks e ventoinha', i:'GPU' },
+    net: { t:'Rede', k:'tráfego, latência e interface', i:'NET' },
+    disk: { t:'Armazenamento', k:'volumes, SMART e desgaste', i:'SSD' }
+  };
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+  function num(v) { return typeof v === 'number' && isFinite(v) && v >= 0; }
+  function tC(v) { return num(v) && v > 0 ? nf.format(v) + ' °C' : '—'; }
+  function clockTxt(v) {
+    if (!num(v) || v <= 0) return '—';
+    if (v < 1000) return ni.format(v) + ' MHz';
+    return (v / 1000).toFixed(2).replace('.', ',') + ' GHz';
+  }
+  function pctTxt(v) { return num(v) ? nf.format(v) + '%' : '—'; }
+  function watt(v) { return num(v) ? nf.format(v) + ' W' : '—'; }
+  function volt(v) { return num(v) ? (Math.round(v * 100) / 100).toString().replace('.', ',') + ' V' : '—'; }
+  function rpmTxt(v) { return num(v) ? ni.format(v) + ' rpm' : '—'; }
+  function bytesTxt(v) { return num(v) ? size(v) : '—'; }
+  function lossTxt(v) { return num(v) ? nf.format(v) + '%' : '— (medindo)'; }
+  function linkTxt(v) {
+    if (!num(v) || v <= 0) return '—';
+    if (v >= 1000) return (v / 1000).toFixed(v % 1000 ? 1 : 0).replace('.', ',') + ' Gb/s';
+    return ni.format(v) + ' Mb/s';
+  }
+  function healthTxt(h) {
+    var s = String(h || '').toLowerCase();
+    if (s.indexOf('saud') >= 0 || s.indexOf('healthy') >= 0) return 'saudável';
+    if (s.indexOf('aten') >= 0 || s.indexOf('warn') >= 0) return 'atenção';
+    if (s.indexOf('falh') >= 0 || s.indexOf('fail') >= 0) return 'falha';
+    return '—';
+  }
+  function healthColor(h) {
+    var s = healthTxt(h);
+    if (s === 'saudável') return '#2ee6a8';
+    if (s === 'atenção') return '#fbbf24';
+    if (s === 'falha') return '#ff6b6b';
+    return '#7f8db5';
+  }
+  function row2(l, v) { return '<div class="drow2"><span>' + l + '</span><b>' + v + '</b></div>'; }
+  function chartSec(name, color) {
+    return '<section class="dsec wide"><h5>Histórico — ' + name + ' · últimos 90 s</h5>' +
+      '<canvas class="dspark" id="dspark" data-c="' + color + '"></canvas></section>';
+  }
+  function sec(title, rows, wide) {
+    var h = '<section class="dsec' + (wide ? ' wide' : '') + '"><h5>' + title + '</h5>';
+    for (var i = 0; i < rows.length; i++) h += row2(rows[i][0], rows[i][1]);
+    return h + '</section>';
+  }
+  function coreGrid(c) {
+    var h = '<div class="dcoregrid">', cl = c.cmhz || [], n = (c.cores || []).length;
+    for (var i = 0; i < n; i++) {
+      var load = c.cores[i] || 0, col = load > 88 ? '#ff6b6b' : load > 70 ? '#fbbf24' : pal().cpu;
+      h += '<div class="dcore"><div class="dh"><span>C' + i + '</span><b>' + ni.format(load) + '%</b></div>' +
+        '<div class="df">' + clockTxt(cl[i]) + '</div><div class="db"><i style="width:' +
+        Math.max(2, Math.min(100, load)) + '%;background:' + col + '"></i></div></div>';
+    }
+    return h + '</div>';
+  }
+  function detailHTML(k, d) {
+    var c = d.cpu || {}, g = d.gpu || {}, m = d.mem || {}, n = d.net || {}, info = d.info || {}, h = '';
+    if (k === 'cpu') {
+      h += '<section class="dsec wide"><h5>Núcleos — carga e frequência por thread</h5>' + coreGrid(c) + '</section>';
+      h += sec('Processador', [
+        ['Modelo', esc(info.cpu || '—')],
+        ['Núcleos / threads', (c.phys || (c.cores || []).length) + ' / ' + (c.threads || (c.cores || []).length)],
+        ['Uso total', pctTxt(c.total)],
+        ['Clock atual', clockTxt(c.mhz)],
+        ['Clock mín / máx', clockTxt(c.min) + ' / ' + clockTxt(c.max)],
+        ['Clock base', clockTxt(c.base)]
+      ]);
+      h += sec('Térmicas e energia', [
+        ['Temperatura', tC(d.temp && d.temp.cpu)],
+        ['Temp. máxima', tC(c.maxtemp)],
+        ['Consumo', watt(c.power)],
+        ['Voltagem', volt(c.voltage)],
+        ['Fonte dos sensores', esc((d.temp && d.temp.src) || '—')]
+      ]);
+      h += chartSec('CPU', pal().cpu);
+      return h;
+    }
+    if (k === 'gpu') {
+      var v = g.vram || {}, gv = g.clock || {};
+      h += sec('Identificação', [
+        ['GPU', esc(g.name || info.gpu || '—')],
+        ['Engine em destaque', esc(g.top || '—') + (g.top ? ' · ' + nf.format(g.topval) + '%' : '')],
+        ['Uso total', pctTxt(g.percent)],
+        ['Instâncias 3D', num(g.items) ? g.items : '—']
+      ]);
+      h += sec('Temperaturas', [
+        ['GPU', tC(d.temp && d.temp.gpu)],
+        ['Hotspot', tC(d.temp && d.temp.hot)],
+        ['Memória', tC(d.temp && d.temp.gpumem)],
+        ['Máxima registrada', tC(d.temp && d.temp.maxgpu)]
+      ]);
+      h += sec('Memória de vídeo', [
+        ['Usada', bytesTxt(v.used * 1048576)],
+        ['Livre', bytesTxt(v.free * 1048576)],
+        ['Total', bytesTxt(v.total * 1048576)],
+        ['Ocupação', v.total > 0 ? pctTxt(v.used * 100 / v.total) : '—']
+      ]);
+      h += sec('Clocks e energia', [
+        ['Clock do núcleo', clockTxt(gv.core)],
+        ['Clock da memória', clockTxt(gv.mem)],
+        ['Consumo', watt(g.power)],
+        ['Voltagem', volt(g.voltage)]
+      ]);
+      h += sec('Ventoinha', [
+        ['Velocidade', rpmTxt(g.fanRpm)],
+        ['Duty', pctTxt(g.fanPct)]
+      ]);
+      h += chartSec('GPU', pal().gpu);
+      h += '<div class="dnote">Sensores ausentes aparecem como —. Nem toda GPU expõe temperatura da memória ou hotspot.</div>';
+      return h;
+    }
+    if (k === 'mem') {
+      var mods = m.modules || [], mh = '<div class="ddisks">';
+      if (mods.length) {
+        for (var mi = 0; mi < mods.length; mi++) {
+          var md = mods[mi];
+          mh += '<div class="ddisk"><div class="dm"><b>' + esc(md.slot || 'módulo') + '</b><span>' + esc(md.type || '') + '</span></div>' +
+            '<div class="dmodel">' + esc(md.vendor || md.part || '—') + '</div>' +
+            '<div class="dr"><span>capacidade</span><b>' + nf.format(md.size || 0) + ' GB</b></div>' +
+            '<div class="dr"><span>velocidade</span><b>' + (num(md.speed) ? ni.format(md.speed) + ' MT/s' : '—') + '</b></div>' +
+            '<div class="dr"><span>tipo</span><b>' + esc(md.type || '—') + '</b></div></div>';
+        }
+      } else { mh += '<div class="dnote">Nenhum pente identificado pelo SMBIOS.</div>'; }
+      mh += '</div>';
+      h += sec('Capacidade', [
+        ['Total', bytesTxt(m.total)],
+        ['Em uso', bytesTxt(m.used)],
+        ['Livre', bytesTxt(m.free)],
+        ['Percentual', pctTxt(m.percent)]
+      ]);
+      h += sec('Cache e commit', [
+        ['Cache', bytesTxt(m.cached)],
+        ['Commit', bytesTxt(m.committed)],
+        ['Limite de commit', bytesTxt(m.limit)],
+        ['Uso do limite', m.limit > 0 ? pctTxt(m.committed * 100 / m.limit) : '—']
+      ]);
+      h += sec('Especificação', [
+        ['Tipo', esc(m.type || '—')],
+        ['Velocidade', m.speed ? esc(m.speed) + ' MT/s' : '—'],
+        ['Slots', (m.usedSlots || 0) + ' de ' + (m.slots || 0) + ' em uso'],
+        ['Módulos', mods.length ? mods.length : '—']
+      ]);
+      h += '<section class="dsec wide"><h5>Pentes instalados</h5>' + mh + '</section>';
+      h += chartSec('RAM', pal().mem);
+      return h;
+    }
+    if (k === 'net') {
+      h += sec('Tráfego agora', [
+        ['Download', sr(n.down)],
+        ['Upload', sr(n.up)],
+        ['Pico de download', sr(n.maxDown)],
+        ['Pico de upload', sr(n.maxUp)]
+      ]);
+      h += sec('Latência', [
+        ['Ping (gateway)', num(n.ping) && n.ping > 0 ? nf.format(n.ping) + ' ms' : (num(n.ping) ? '< 1 ms' : '—')],
+        ['Perda de pacotes', lossTxt(n.loss)],
+        ['Gateway', esc(n.gateway || '—')],
+        ['Janela', '15 amostras · a cada 4 s']
+      ]);
+      h += sec('Interface', [
+        ['Nome', esc(n.iface || '—')],
+        ['Tipo', esc(n.type || '—')],
+        ['Link', linkTxt(n.speed)],
+        ['IP local', esc(n.ip || '—')],
+        ['MAC', esc(n.mac || '—')]
+      ]);
+      h += sec('Tráfego acumulado', [
+        ['Recebido', bytesTxt(n.totalRx)],
+        ['Enviado', bytesTxt(n.totalTx)],
+        ['Total', bytesTxt((n.totalRx || 0) + (n.totalTx || 0))]
+      ]);
+      h += chartSec('Rede', pal().net);
+      h += '<div class="dnote">Sem teste de velocidade externo: o ping vai apenas ao gateway local da rede.</div>';
+      return h;
+    }
+    if (k === 'disk') {
+      var list = d.disks || [], drives = d.drives || [];
+      h += '<section class="dsec wide"><h5>Volumes detectados</h5><div class="ddisks">';
+      for (var di = 0; di < list.length; di++) {
+        var x = list[di], used = x.total ? (x.total - x.free) * 100 / x.total : 0;
+        h += '<div class="ddisk" style="--accent:' + pal().disk + '"><div class="dm"><b>' + esc(x.id) + '</b><span style="color:' + healthColor(x.health) + '">' + healthTxt(x.health) + '</span></div>' +
+          '<div class="dmodel">' + esc(x.model || x.label || '—') + '</div>' +
+          '<div class="dbar2"><i style="width:' + Math.min(100, Math.max(1, used)) + '%"></i></div>' +
+          '<div class="dr"><span>capacidade</span><b>' + bytesTxt(x.total) + '</b></div>' +
+          '<div class="dr"><span>em uso</span><b>' + bytesTxt(x.total - x.free) + ' · ' + pctTxt(used) + '</b></div>' +
+          '<div class="dr"><span>livre</span><b>' + bytesTxt(x.free) + '</b></div>' +
+          '<div class="dr"><span>temperatura</span><b>' + tC(x.temp) + '</b></div>' +
+          '<div class="dr"><span>leitura</span><b>' + srx(x.r) + '</b></div>' +
+          '<div class="dr"><span>escrita</span><b>' + srx(x.w) + '</b></div>' +
+          '<div class="dr"><span>vida / desgaste</span><b>' + (num(x.life) ? ni.format(x.life) + '%' : '—') + (num(x.wear) ? ' · ' + ni.format(x.wear) + '%' : '') + '</b></div>' +
+          '<div class="dr"><span>horas ligado</span><b>' + (num(x.poweron) ? ni.format(x.poweron) + ' h' : '—') + '</b></div>' +
+          '<div class="dr"><span>dados lidos</span><b>' + (num(x.dataRead) ? nf.format(x.dataRead) + ' GB' : '—') + '</b></div>' +
+          '<div class="dr"><span>dados escritos</span><b>' + (num(x.dataWritten) ? nf.format(x.dataWritten) + ' GB' : '—') + '</b></div>' +
+          '<div class="dr"><span>erros r / w</span><b>' + (num(x.rerr) ? ni.format(x.rerr) : '—') + ' / ' + (num(x.werr) ? ni.format(x.werr) : '—') + '</b></div>' +
+          '<div class="dr"><span>serial</span><b>' + esc(x.serial || '—') + '</b></div></div>';
+      }
+      if (!list.length) h += '<div class="dnote">Nenhum volume detectado.</div>';
+      h += '</div></section>';
+      h += '<section class="dsec wide"><h5>Discos físicos</h5><div class="ddisks">';
+      for (var pi = 0; pi < drives.length; pi++) {
+        var p = drives[pi];
+        h += '<div class="ddisk"><div class="dm"><b>' + esc(p.letters || 'sem letra') + '</b><span style="color:' + healthColor(p.health) + '">' + healthTxt(p.health) + '</span></div>' +
+          '<div class="dmodel">' + esc(p.model || '—') + '</div>' +
+          '<div class="dr"><span>mídia / barramento</span><b>' + esc(p.media || '—') + ' · ' + esc(p.bus || '—') + '</b></div>' +
+          '<div class="dr"><span>capacidade</span><b>' + bytesTxt(p.size) + '</b></div>' +
+          '<div class="dr"><span>temperatura</span><b>' + tC(p.temp) + '</b></div>' +
+          '<div class="dr"><span>vida</span><b>' + (num(p.life) ? ni.format(p.life) + '%' : '—') + '</b></div>' +
+          '<div class="dr"><span>horas ligado</span><b>' + (num(p.poweron) ? ni.format(p.poweron) + ' h' : '—') + '</b></div>' +
+          '<div class="dr"><span>serial</span><b>' + esc(p.serial || '—') + '</b></div></div>';
+      }
+      if (!drives.length) h += '<div class="dnote">SMART físico indisponível.</div>';
+      h += '</div></section>';
+      h += '<div class="dnote">Saúde e vida vêm do SMART quando o disco oferece suporte; HDDs podem não informar desgaste.</div>';
+      return h;
+    }
+    return '';
+  }
+  function openDetail(k) {
+    if (!last || !INFO[k]) return;
+    closeAllMore();
+    dKey = k;
+    var card = el('c-' + k), ac = card ? getComputedStyle(card).getPropertyValue('--accent') : '';
+    el('detail').style.setProperty('--dc', (ac || '#22d3ee').trim());
+    el('dIcon').textContent = INFO[k].i;
+    el('dTitle').textContent = INFO[k].t;
+    el('dKicker').textContent = INFO[k].k;
+    el('detail').classList.add('on');
+    var body = el('detailBody'); body.scrollTop = 0;
+    renderDetail(last);
+  }
+  function closeDetail() { dKey = null; el('detail').classList.remove('on'); }
+  function detailSub(k, d) {
+    var c = d.cpu || {}, g = d.gpu || {}, m = d.mem || {}, n = d.net || {};
+    if (k === 'cpu') return ((c.phys || 0) + 'c/' + (c.threads || 0) + 't · ' + clockTxt(c.mhz));
+    if (k === 'gpu') return (g.name || 'GPU') + ' · ' + pctTxt(g.percent);
+    if (k === 'mem') return bytesTxt(m.total) + ' · ' + pctTxt(m.percent);
+    if (k === 'net') return (n.iface || 'rede') + ' · ' + sr(n.down);
+    if (k === 'disk') return (d.disks || []).length + ' volumes · ' + (d.drives || []).length + ' físicos';
+    return '';
+  }
+  function renderDetail(d) {
+    if (!dKey) return;
+    el('dSub').textContent = detailSub(dKey, d);
+    var body = el('detailBody'), st = body.scrollTop;
+    body.innerHTML = detailHTML(dKey, d);
+    var cv = el('dspark');
+    if (cv) {
+      var hist = (d.history || {})[dKey === 'cpu' ? 'cpu' : dKey === 'gpu' ? 'gpu' : dKey === 'mem' ? 'mem' : 'net'] || [];
+      drawSpark(cv, hist, cv.getAttribute('data-c') || pal().cpu, dKey === 'mem' ? 100 : 0);
+    }
+    body.scrollTop = st;
+  }
+  function moreHTML(k, d) {
+    var c = d.cpu || {}, g = d.gpu || {}, m = d.mem || {}, n = d.net || {}, h = '';
+    if (k === 'cpu') {
+      h += '<div class="mrow"><span>uso total</span><b>' + pctTxt(c.total) + '</b></div>';
+      h += '<div class="mrow"><span>clock atual</span><b>' + clockTxt(c.mhz) + '</b></div>';
+      h += '<div class="mrow"><span>clock mín / máx</span><b>' + clockTxt(c.min) + ' / ' + clockTxt(c.max) + '</b></div>';
+      h += '<div class="mrow"><span>temperatura / máxima</span><b>' + tC(d.temp && d.temp.cpu) + ' / ' + tC(c.maxtemp) + '</b></div>';
+      h += '<div class="mrow"><span>consumo / voltagem</span><b>' + watt(c.power) + ' / ' + volt(c.voltage) + '</b></div>';
+      h += '<div class="mrow"><span>núcleos / threads</span><b>' + (c.phys || '—') + ' / ' + (c.threads || '—') + '</b></div>';
+      h += '<div class="mcoregrid">';
+      var cl = c.cmhz || [], cores = c.cores || [];
+      for (var i = 0; i < cores.length; i++) {
+        var col = cores[i] > 88 ? '#ff6b6b' : cores[i] > 70 ? '#fbbf24' : pal().cpu;
+        h += '<div class="mcore"><span>C' + i + '<b>' + ni.format(cores[i]) + '%</b></span><div class="mb"><i style="width:' + Math.max(2, Math.min(100, cores[i])) + '%;background:' + col + '"></i></div></div>';
+      }
+      return h + '</div>';
+    }
+    if (k === 'gpu') {
+      var v = g.vram || {}, gv = g.clock || {};
+      h += '<div class="mrow"><span>temperatura</span><b>' + tC(d.temp && d.temp.gpu) + ' · hot ' + tC(d.temp && d.temp.hot) + '</b></div>';
+      h += '<div class="mrow"><span>memória</span><b>' + tC(d.temp && d.temp.gpumem) + '</b></div>';
+      h += '<div class="mrow"><span>VRAM</span><b>' + bytesTxt(v.used * 1048576) + ' / ' + bytesTxt(v.total * 1048576) + '</b></div>';
+      h += '<div class="mrow"><span>clock núcleo / memória</span><b>' + clockTxt(gv.core) + ' / ' + clockTxt(gv.mem) + '</b></div>';
+      h += '<div class="mrow"><span>consumo / voltagem</span><b>' + watt(g.power) + ' / ' + volt(g.voltage) + '</b></div>';
+      h += '<div class="mrow"><span>ventoinha</span><b>' + rpmTxt(g.fanRpm) + ' · ' + pctTxt(g.fanPct) + '</b></div>';
+      return h;
+    }
+    if (k === 'mem') {
+      h += '<div class="mrow"><span>em uso</span><b>' + bytesTxt(m.used) + ' · ' + pctTxt(m.percent) + '</b></div>';
+      h += '<div class="mrow"><span>livre</span><b>' + bytesTxt(m.free) + '</b></div>';
+      h += '<div class="mrow"><span>cache</span><b>' + bytesTxt(m.cached) + '</b></div>';
+      h += '<div class="mrow"><span>commit / limite</span><b>' + bytesTxt(m.committed) + ' / ' + bytesTxt(m.limit) + '</b></div>';
+      h += '<div class="mrow"><span>tipo / velocidade</span><b>' + esc(m.type || '—') + ' · ' + (m.speed ? esc(m.speed) + ' MT/s' : '—') + '</b></div>';
+      h += '<div class="mrow"><span>slots</span><b>' + (m.usedSlots || 0) + ' de ' + (m.slots || 0) + '</b></div>';
+      return h;
+    }
+    if (k === 'net') {
+      h += '<div class="mrow"><span>agora</span><b>↓' + sr(n.down) + ' · ↑' + sr(n.up) + '</b></div>';
+      h += '<div class="mrow"><span>picos</span><b>↓' + sr(n.maxDown) + ' · ↑' + sr(n.maxUp) + '</b></div>';
+      h += '<div class="mrow"><span>ping / perda</span><b>' + (num(n.ping) ? (n.ping > 0 ? nf.format(n.ping) + ' ms' : '< 1 ms') : '—') + ' · ' + lossTxt(n.loss) + '</b></div>';
+      h += '<div class="mrow"><span>interface</span><b>' + esc(n.iface || '—') + ' · ' + linkTxt(n.speed) + '</b></div>';
+      h += '<div class="mrow"><span>IP</span><b>' + esc(n.ip || '—') + '</b></div>';
+      h += '<div class="mrow"><span>acumulado</span><b>↓' + bytesTxt(n.totalRx) + ' · ↑' + bytesTxt(n.totalTx) + '</b></div>';
+      return h;
+    }
+    if (k === 'disk') {
+      var list = d.disks || [];
+      for (var i = 0; i < list.length; i++) {
+        var x = list[i], used = x.total ? (x.total - x.free) * 100 / x.total : 0;
+        h += '<div class="mrow"><span>' + esc(x.id) + ' · ' + healthTxt(x.health) + '</span><b>' + pctTxt(used) + ' · ' + tC(x.temp) + '</b></div>';
+        h += '<div class="mrow"><span>' + esc(x.model || '') + '</span><b>' + (num(x.life) ? ni.format(x.life) + '% vida' : '—') + '</b></div>';
+      }
+      h += '<div class="mrow"><span>volumes</span><b>' + list.length + '</b></div>';
+      return h;
+    }
+    return h;
+  }
+  function renderMore(k, d) {
+    var box = el('more-' + k);
+    if (!box || !d) return;
+    var st = box.scrollTop;
+    box.innerHTML = '<div class="mh"><span>' + INFO[k].t + ' · indicadores</span><button data-mclose="1" aria-label="fechar">×</button></div>' + moreHTML(k, d);
+    box.scrollTop = st;
+  }
+  function toggleMore(k) {
+    var card = el('c-' + k);
+    if (!card) return;
+    if (card.classList.contains('exp')) { card.classList.remove('exp'); return; }
+    closeAllMore();
+    card.classList.add('exp');
+    renderMore(k, last);
+  }
+  function closeAllMore() {
+    var cards = document.querySelectorAll('#v1 > .card.exp');
+    for (var i = 0; i < cards.length; i++) cards[i].classList.remove('exp');
+  }
+  function refreshInfo(d) {
+    if (!d) return;
+    var c = d.cpu || {}, g = d.gpu || {}, m = d.mem || {}, n = d.net || {};
+    if (el('cpu-mini')) el('cpu-mini').innerHTML = '<b>' + clockTxt(c.mhz) + '</b><i>·</i>' + clockTxt(c.min) + '–' + clockTxt(c.max) + '<br>máx <b>' + tC(c.maxtemp) + '</b><i>·</i>' + watt(c.power) + '<i>·</i>' + volt(c.voltage);
+    if (el('gpu-mini')) el('gpu-mini').innerHTML = 'VRAM <b>' + bytesTxt(g.vram && g.vram.used * 1048576) + '</b> / ' + bytesTxt(g.vram && g.vram.total * 1048576) + '<br>hot ' + tC(d.temp && d.temp.hot) + '<i>·</i>' + clockTxt(g.clock && g.clock.core) + '<i>·</i>' + watt(g.power);
+    if (el('mem-mini')) el('mem-mini').innerHTML = esc(m.type || 'RAM') + ' <b>' + (m.speed ? esc(m.speed) + ' MT/s' : '') + '</b><br>cache ' + bytesTxt(m.cached) + '<i>·</i>commit ' + bytesTxt(m.committed);
+    if (el('net-mini')) el('net-mini').innerHTML = 'ping <b>' + (num(n.ping) ? (n.ping > 0 ? nf.format(n.ping) + ' ms' : '< 1 ms') : '—') + '</b><i>·</i>perda ' + lossTxt(n.loss) + '<br>↓' + bytesTxt(n.totalRx) + '<i>·</i>↑' + bytesTxt(n.totalTx);
+    if (el('disk-mini')) {
+      var list = d.disks || [], ok = 0, totalDisk = 0;
+      for (var i = 0; i < list.length; i++) { if (healthTxt(list[i].health) === 'saudável') ok++; totalDisk += list[i].total || 0; }
+      el('disk-mini').innerHTML = 'SMART <b>' + ok + '/' + list.length + '</b><i>·</i>' + (d.drives || []).length + ' físicos<i>·</i>' + bytesTxt(totalDisk);
+    }
+    if (Date.now() < infoHold) return;
+    if (dKey) renderDetail(d);
+    var exp = document.querySelectorAll('#v1 > .card.exp');
+    for (var e = 0; e < exp.length; e++) renderMore(exp[e].id.replace('c-', ''), d);
+  }
+  function initInfoCards() {
+    var cards = document.querySelectorAll('#v1 > .card');
+    for (var i = 0; i < cards.length; i++) {
+      (function (card) {
+        var k = card.id.replace('c-', '');
+        if (!INFO[k]) return;
+        card.setAttribute('data-k', k);
+        var head = card.querySelector('.head');
+        var more = document.createElement('div');
+        more.className = 'more'; more.id = 'more-' + k;
+        if (head) {
+          var btn = document.createElement('button');
+          btn.className = 'morebtn'; btn.type = 'button';
+          btn.setAttribute('data-exp', k); btn.setAttribute('aria-label', 'expandir indicadores');
+          btn.innerHTML = '⌄';
+          btn.addEventListener('click', function (ev) {
+            ev.stopPropagation(); toggleMore(k);
+          });
+          head.appendChild(btn);
+        }
+        card.appendChild(more);
+        more.addEventListener('scroll', holdInfo);
+        more.addEventListener('touchstart', holdInfo);
+        more.addEventListener('click', function (ev) {
+          ev.stopPropagation();
+          var t = ev.target;
+          if (t && t.getAttribute && t.getAttribute('data-mclose')) toggleMore(k);
+        });
+        card.addEventListener('click', function (ev) {
+          var t = ev.target;
+          if (t && t.closest && (t.closest('.morebtn') || t.closest('.more'))) return;
+          openDetail(k);
+        });
+      })(cards[i]);
+    }
+    el('dClose').addEventListener('click', closeDetail);
+    el('detailBody').addEventListener('scroll', holdInfo);
+    el('detail').addEventListener('touchstart', holdInfo);
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Escape') { closeDetail(); closeAllMore(); }
+    });
+  }
+
+
   function setCoresGrid(cores) {
     var host = el('coresGrid');
     if (host.children.length !== cores.length) {
@@ -1212,12 +1722,28 @@
   }
   // ---------------- discos: um disco escolhido ou a lista de todos ----------------
   var diskRowRefs = {};
-  function diskAll() { return cfg.diskSel === '*'; }
+  function diskAll() { return cfg.diskSel === '*' || String(cfg.diskSel).indexOf(',') >= 0; }
+  function diskIds() {
+    if (!cfg.diskSel || cfg.diskSel === '*') return [];
+    return String(cfg.diskSel).split(',');
+  }
+  function diskSelected(id) {
+    if (cfg.diskSel === '*') return true;
+    var ids = diskIds();
+    for (var i = 0; i < ids.length; i++) if (ids[i] === id) return true;
+    return false;
+  }
   function diskList() { return (last && last.disks) || []; }
+  function diskShown(list) {
+    list = list || diskList();
+    if (cfg.diskSel === '*') return list;
+    var ids = diskIds(), out = [];
+    for (var i = 0; i < list.length; i++) if (ids.indexOf(list[i].id) >= 0) out.push(list[i]);
+    return out.length ? out : list;
+  }
   function selDisk() {
-    var list = diskList();
+    var list = diskShown(diskList());
     if (!list.length) return null;
-    for (var i = 0; i < list.length; i++) if (list[i].id === cfg.diskSel) return list[i];
     var nm = (last && last.disk && last.disk.name) || '';
     for (var j = 0; j < list.length; j++) if (nm.indexOf(list[j].id) === 0) return list[j];
     return list[0];
@@ -1236,18 +1762,19 @@
       var d = list[j], row = document.createElement('div');
       row.className = 'drow';
       var b = document.createElement('b'); b.textContent = d.id;
+      var dh = document.createElement('span'); dh.className = 'dh';
       var bar = document.createElement('span'); bar.className = 'dbar';
       var fill = document.createElement('i');
       var pct = document.createElement('span'); pct.className = 'dp';
       var tmp = document.createElement('span'); tmp.className = 'dt temp';
       bar.appendChild(fill);
-      row.appendChild(b); row.appendChild(bar); row.appendChild(pct); row.appendChild(tmp);
+      row.appendChild(b); row.appendChild(dh); row.appendChild(bar); row.appendChild(pct); row.appendChild(tmp);
       box.appendChild(row);
-      diskRowRefs[d.id] = { fill: fill, pct: pct, tmp: tmp };
+      diskRowRefs[d.id] = { fill: fill, pct: pct, tmp: tmp, h: dh };
     }
   }
   function paintDisks(d) {
-    var list = d.disks || [], p = pal().disk;
+    var allDisks = d.disks || [], list = diskShown(allDisks), p = pal().disk;
     var one = el('disk-one'), all = el('disk-all');
     var isAll = diskAll();
     if (one) one.style.display = isAll ? 'none' : 'flex';
@@ -1264,8 +1791,9 @@
         var t = x.temp > 0 ? Math.round(x.temp) + '°' : '';
         r.tmp.textContent = t;
         r.tmp.style.display = t ? '' : 'none';
+        if (r.h) { r.h.style.background = healthColor(x.health); r.h.title = healthTxt(x.health); }
       }
-      el('disk-tag').textContent = list.length + (list.length === 1 ? ' disco' : ' discos');
+      el('disk-tag').textContent = list.length === allDisks.length ? (list.length + (list.length === 1 ? ' disco' : ' discos')) : (list.length + '/' + allDisks.length + ' discos');
       el('disk-io').textContent = '↓' + srx(d.disk.read) + ' ↑' + srx(d.disk.write);
       buildDiskChips();
       return;
@@ -1301,13 +1829,13 @@
     var p = pal().disk, cur = selDisk();
     for (var j = 0; j < list.length; j++) {
       var x = list[j], b = document.createElement('button');
-      b.className = 'stchip sm' + (!diskAll() && cur && cur.id === x.id ? ' on' : '');
+      b.className = 'stchip sm' + (diskSelected(x.id) ? ' on' : '');
       b.setAttribute('data-d', x.id);
       b.innerHTML = '<b style="--c:' + p + '"></b>' + x.id + (x.temp > 0 ? ' · ' + Math.round(x.temp) + '°' : '');
       box.appendChild(b);
     }
     var a = document.createElement('button');
-    a.className = 'stchip sm' + (diskAll() ? ' on' : '');
+    a.className = 'stchip sm' + (cfg.diskSel === '*' ? ' on' : '');
     a.setAttribute('data-d', '*');
     a.innerHTML = '<b style="--c:' + p + '"></b>todos';
     box.appendChild(a);
@@ -1509,7 +2037,13 @@
     if (!b) return;
     var k = b.getAttribute('data-d');
     if (!k) return;
-    cfg.diskSel = k;
+    if (k === '*') cfg.diskSel = '*';
+    else if (cfg.diskSel === '*') cfg.diskSel = k;
+    else {
+      var ids = diskIds(), at = ids.indexOf(k);
+      if (at >= 0) ids.splice(at, 1); else ids.push(k);
+      cfg.diskSel = ids.length ? ids.join(',') : '*';
+    }
     buildDiskChips(); syncStudio();
     if (last) paintDisks(last);
     el('st-msg').textContent = 'não salvo';
@@ -1597,6 +2131,7 @@
       meter('c-cpu', pal().cpu, cpu, 'cpu-val');
       meter('c-mem', pal().mem, mem, 'mem-val');
       setCores(d.cpu.cores);
+      el('cpu-tag').textContent = (d.cpu.phys || d.cpu.cores.length) + 'c / ' + (d.cpu.threads || d.cpu.cores.length) + 't';
       el('cpu-freq').textContent = fmtMhz(d.cpu.mhz);
       setCoresGrid(d.cpu.cores);
       setPTable(d.top);
@@ -1637,6 +2172,7 @@
       el('d-cputemp').textContent = tp.cpu > 0 ? 'cpu ' + nf.format(tp.cpu).replace(',0', '') + ' °C' : '—';
 
       setProcs(d.top);
+      refreshInfo(d);
       setSistema(d);
 
       var h = d.history;
@@ -1670,6 +2206,7 @@
     while (b && b.tagName !== 'BUTTON') b = b.parentNode;
     if (!b) return;
     view = +b.getAttribute('data-v');
+    closeDetail(); closeAllMore();
     var kids = el('views').children;
     for (var i = 0; i < kids.length; i++) kids[i].className = (i === view ? 'on' : '');
     for (var i = 0; i < 5; i++) el('v' + (i + 1)).classList.toggle('hidden', view !== i);
@@ -1699,7 +2236,7 @@
   if (location.hash === '#sistema') { var sb = el('views').children[2]; sb.click(); }
   if (location.hash === '#studio') { var tb = el('views').children[3]; tb.click(); }
   if (location.hash === '#controles') { var kb = el('views').children[4]; kb.click(); }
-  buildCanvas(); loadCfg();
+  buildCanvas(); initInfoCards(); loadCfg();
 
   function setSistema(d) {
     var i = d.info || {};

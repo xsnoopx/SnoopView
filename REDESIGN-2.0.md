@@ -1,7 +1,7 @@
-# Snoop View 2.0 — Etapa 01: redesenho visual
+# Snoop View 2.0 — Etapas 01 e 02
 
 Redesenho completo da interface (glassmorphism premium / HUD) mantendo o contrato de dados e as cinco telas.
-O `App.cs` não foi alterado: a entrega é 100% `www\index.html` (CSS + um módulo `SV2` de comportamento).
+A Etapa 01 foi 100% `www\index.html` (CSS + módulo `SV2`). A Etapa 02 estendeu o `App.cs` com sensores novos e ligou cada cartão a uma ficha de detalhes ao vivo.
 
 ## Identidade
 
@@ -37,6 +37,10 @@ Todos vivem no `<style id="glass2">`, organizados por componente, e são usados 
 | NavigationBar | `#views` (pílula com indicador ativo) | topo |
 | EmptyState | `.empty` | processos sem atividade |
 | LoadingState | `#splash` e `.spin` | abertura e tela offline |
+| MicroIndicator | `.micro` | linha condensada no rodapé de cada cartão |
+| CardDetail | `#detail`, `.dsec`, `.drow2`, `.dcoregrid` | ficha aberta ao tocar no cartão |
+| InlineExpand | `.morebtn`, `.more`, `.mrow` | expansão sem sair do painel |
+| DetailChart | `canvas.dspark` | histórico de 90 s na ficha |
 
 ## Comportamento
 
@@ -46,14 +50,34 @@ Todos vivem no `<style id="glass2">`, organizados por componente, e são usados 
 - **Modo leve**: se o navegador ficar abaixo de 28 fps por 4 janelas (depois dos primeiros 9 s), `body.lite` remove o desfoque e sobe a opacidade — garante fluidez em GPUs fracas sem perder o layout.
 - **Sem conexão**: tela opaca com ícone, mensagem e indicador girando; a última leitura continua congelada por baixo.
 
+## Etapa 02 — painel de monitoramento
+
+Cada cartão do painel reúne o essencial e abre uma ficha completa ao ser tocado. Os indicadores continuam atualizando a cada segundo, mesmo com a ficha aberta.
+
+| cartão | no painel | na expansão / ficha |
+|---|---|---|
+| Processador | uso total, clock atual, faixa mín–máx, maior temperatura, watts e volts | 16 threads com carga e clock, modelo, núcleos/threads, clock base, temperatura e máxima da sessão, fonte dos sensores, histórico |
+| Placa de vídeo | uso, temperatura, hotspot, VRAM usada/total, clock e watts | núcleo, hotspot, memória (quando existe), VRAM livre, clocks de núcleo/memória, ventoinha em rpm e duty, volts, histórico |
+| Memória | total, uso, livre, percentual, tipo/velocidade, cache e commit | limite de commit, slots usados, pentes (slot, fornecedor, capacidade, tipo e velocidade), histórico |
+| Rede | taxas atuais, ping, perda, interface, tráfego acumulado | picos observados, gateway, link, IP/MAC, janela do ping, histórico |
+| Armazenamento | todos os discos escolhidos, uso, temperatura e saúde | modelo, mídia/barramento, capacidade, livre, leitura/escrita, SMART, vida/desgaste, horas ligado, dados lidos/escritos, serial e erros |
+
+- **Seleção de discos**: o Estúdio agora combina discos. `diskSel` aceita `"*"`, um id (`"C:"`) ou uma lista (`"C:,E:"`); o formato antigo continua válido e o painel mostra todos por padrão.
+- **Sem inventar sensor**: GPU sem sensor de memória mostra `—`; ventoinha parada mostra `0 rpm`; HDD sem desgaste mostra saúde e horas, não `0%`.
+- **Rede honesta**: não há teste de velocidade externo. O ping vai ao gateway local a cada 4 s; a perda só aparece depois de 3 amostras. Os picos são da sessão atual.
+- **Máximas**: temperatura e clock máximos são da sessão do app (zeram ao reiniciar), não médias históricas.
+- **Fallback**: se o PDH não entregar os clocks por núcleo, o app usa os clocks do LibreHardwareMonitor; sem LHM, os campos ficam `—`.
+
 ## Compatibilidade
 
 - Alvo real: Chrome 81 no Android 4.4.2 (SM-T211). Sem `flex gap`, `inset`, `aspect-ratio`; desfoque limitado a 6 px (mesmo custo da v1); nenhuma fonte ou imagem externa.
-- `config.json` não é tocado: colunas, paleta, `proc` desligado e o layout largo atual continuam valendo.
+- Backend em .NET Framework 4.8.1; o CSV/JSON de `/api/live` só ganhou campos, nenhum nome antigo foi removido.
+- `config.json` não é tocado: colunas, paleta, `proc` desligado e o layout largo atual continuam valendo. O painel lê `diskSel` antigo sem migração.
 
 ## Desempenho
 
-- Captura e testes em Chrome headless (SwiftShader): 5 abas sem erros de console, sem overflow em 1024×600, 1024×505 e 1024×480.
+- Captura e testes em Chrome headless (SwiftShader): 5 abas sem erros de console, sem overflow em 1024×600, 1024×505 e 1024×480; fichas e expansões testadas nas três alturas.
+- Amostra do backend estável em ~39 ms (máx. 51 ms em 10 leituras), com WMI/SMART em cache e ping em thread própria.
 - O desfoque é o custo dominante; por isso o raio ficou em 6 px e existe o modo leve automático. Medir no tablet após o deploy: se o modo leve entrar, o layout continua legível (sem blur).
 
 ## Rollback

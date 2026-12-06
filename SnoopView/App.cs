@@ -35,14 +35,22 @@ namespace SnoopMon
     {
         public double CpuTotal;
         public double[] Cores = new double[0];
+        public double[] CoreMhz = new double[0];
+        public double CpuMhz, CpuMhzMin, CpuMhzMax, CpuBaseMhz;
+        public int CpuPhys, CpuThreads;
         public double MemPercent, MemUsed, MemTotal;
+        public double MemFree, MemCached = -1, MemCommitted = -1, MemCommitLimit = -1;
+        public string MemType = "", MemSpeed = "";
+        public int MemSlots = -1, MemUsedSlots = -1;
+        public List<RamModule> MemModules = new List<RamModule>();
         public double GpuPercent = -1;
         public string GpuName = "";
-        public double NetDown, NetUp;
-        public string NetIface = "-";
+        public double NetDown, NetUp, NetMaxDown, NetMaxUp, NetPing = -1, NetLoss = -1, NetLink;
+        public string NetIface = "-", NetType = "", NetIp = "", NetMac = "", NetGateway = "";
+        public ulong NetTotalRx, NetTotalTx;
         public double DiskUsed, DiskTotal, DiskRead, DiskWrite;
         public List<DiskStat> Disks = new List<DiskStat>();
-        public double CpuMhz;
+        public List<DriveStat> Drives = new List<DriveStat>();
         public string DiskName = "-";
         public double Uptime;
         public int GpuItems;
@@ -50,6 +58,11 @@ namespace SnoopMon
         public double GpuTopValue;
         public double SampleMs;
         public double CpuTemp = -1, GpuTemp = -1, GpuHot = -1, CpuPower = -1, GpuPower = -1;
+        public double CpuTempMax = -1, GpuTempMax = -1;
+        public double CpuVolt = -1, GpuVolt = -1, GpuMemTemp = -1;
+        public double GpuCoreMhz = -1, GpuMemMhz = -1;
+        public double GpuMemUsed = -1, GpuMemFree = -1, GpuMemTotal = -1;
+        public double GpuFanRpm = -1, GpuFanPct = -1;
         public int GpuFan = -1;
         public string TempSrc = "";
         public List<string[]> Top = new List<string[]>();
@@ -63,7 +76,34 @@ namespace SnoopMon
         public long Total, Free;
         public double Read, Write;
         public double Temp = -1;
-        public string Model = "";
+        public string Model = "";        // nome usado pelo LHM
+        public string Vendor = "", Serial = "", Media = "", Bus = "", Health = "";
+        public double Life = -1, Wear = -1, PowerOn = -1, DataRead = -1, DataWritten = -1;
+        public double SmartTemp = -1, ReadErrors = -1, WriteErrors = -1;
+        public int Phys = -1;
+    }
+
+    public class DriveStat
+    {
+        public int Index = -1;
+        public string Model = "", Vendor = "", Serial = "", Media = "", Bus = "", Health = "", Letters = "";
+        public long Size;
+        public double Temp = -1, Wear = -1, Life = -1, PowerOn = -1, ReadErrors = -1, WriteErrors = -1;
+    }
+
+    public class RamModule
+    {
+        public string Slot = "", Vendor = "", Part = "", Type = "";
+        public double SizeGB, Speed;
+    }
+
+    public class StorageLhm
+    {
+        public double Temp = -1, Life = -1, UsedPct = -1;
+        public double DataRead = -1, DataWritten = -1;
+        public double PowerOn = -1, PowerOnCount = -1;
+        public double FreeGB = -1, TotalGB = -1;
+        public double ReadActivity = -1, WriteActivity = -1;
     }
 
     // Enumeracao dos discos (fixos e removiveis) + temperatura por disco via LHM.
@@ -158,19 +198,114 @@ namespace SnoopMon
         {
             try
             {
-                if (Temps.DiskTemps.Count == 0) { foreach (var st in list) st.Temp = -1; return; }
+                DiskSmart.RefreshIfDue();
+                var drives = DiskSmart.Snapshot();
                 foreach (var st in list)
                 {
                     st.Temp = -1;
-                    foreach (var kv in modelToId)
+                    DriveStat drive = null;
+                    foreach (var d in drives)
                     {
-                        if (!string.Equals(kv.Value, st.Id, StringComparison.OrdinalIgnoreCase)) continue;
-                        double t;
-                        if (Temps.DiskTemps.TryGetValue(kv.Key, out t) && t > 0) { st.Temp = t; st.Model = kv.Key; break; }
+                        if (HasLetter(d.Letters, st.Id)) { drive = d; break; }
                     }
+                    if (drive != null)
+                    {
+                        st.Phys = drive.Index;
+                        st.Vendor = CleanVendor(drive.Vendor);
+                        st.Model = drive.Model;
+                        st.Serial = drive.Serial;
+                        st.Media = drive.Media;
+                        st.Bus = drive.Bus;
+                        st.Health = drive.Health;
+                        st.Wear = drive.Wear;
+                        st.Life = drive.Life;
+                        st.PowerOn = drive.PowerOn;
+                        st.ReadErrors = drive.ReadErrors;
+                        st.WriteErrors = drive.WriteErrors;
+                        st.SmartTemp = drive.Temp;
+                        if (drive.Temp > 0) st.Temp = drive.Temp;
+                    }
+                    string key = FindStorageKey(drive != null ? drive.Model : "");
+                    if (key == null)
+                    {
+                        foreach (var kv in modelToId)
+                        {
+                            if (!string.Equals(kv.Value, st.Id, StringComparison.OrdinalIgnoreCase)) continue;
+                            key = FindStorageKey(kv.Key);
+                            if (key != null) break;
+                        }
+                    }
+                    StorageLhm sd;
+                    if (key != null && Temps.StorageData.TryGetValue(key, out sd))
+                    {
+                        st.Model = key;
+                        if (sd.Temp > 0) st.Temp = sd.Temp;
+                        if (sd.Life >= 0) st.Life = sd.Life;
+                        if (st.Media == "SSD" && st.Life >= 0) st.Wear = Math.Max(0, 100 - st.Life);
+                        if (sd.DataRead >= 0) st.DataRead = sd.DataRead;
+                        if (sd.DataWritten >= 0) st.DataWritten = sd.DataWritten;
+                        if (sd.PowerOn > 0) st.PowerOn = sd.PowerOn;
+                    }
+                    if (st.Temp <= 0)
+                    {
+                        double t;
+                        if (Temps.DiskTemps.TryGetValue(st.Model, out t) && t > 0) st.Temp = t;
+                    }
+                    if (st.Health.Length == 0 && st.Life >= 0 && st.Life <= 10) st.Health = "atenção";
                 }
             }
             catch { }
+        }
+
+        public static void FillDrives(List<DriveStat> list)
+        {
+            try
+            {
+                foreach (var d in list)
+                {
+                    d.Vendor = CleanVendor(d.Vendor);
+                    string key = FindStorageKey(d.Model);
+                    StorageLhm sd;
+                    if (key != null && Temps.StorageData.TryGetValue(key, out sd))
+                    {
+                        if (sd.Temp > 0) d.Temp = sd.Temp;
+                        if (sd.Life >= 0) d.Life = sd.Life;
+                        if (sd.PowerOn > 0) d.PowerOn = sd.PowerOn;
+                    }
+                    if (d.Media == "SSD" && d.Life >= 0) d.Wear = Math.Max(0, 100 - d.Life);
+                    if (d.Health.Length == 0 && d.Life >= 0 && d.Life <= 10) d.Health = "atenção";
+                }
+            }
+            catch { }
+        }
+
+        static string FindStorageKey(string model)
+        {
+            if (string.IsNullOrEmpty(model)) return null;
+            if (Temps.StorageData.ContainsKey(model)) return model;
+            foreach (var kv in Temps.StorageData)
+            {
+                if (kv.Key.IndexOf(model, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                    model.IndexOf(kv.Key, StringComparison.OrdinalIgnoreCase) >= 0) return kv.Key;
+            }
+            return null;
+        }
+
+        static string CleanVendor(string s)
+        {
+            if (string.IsNullOrEmpty(s)) return "";
+            s = s.Trim();
+            if (s.StartsWith("(") || s.IndexOf("padrão", StringComparison.OrdinalIgnoreCase) >= 0) return "";
+            if (s.Equals("Standard Disk Drives", StringComparison.OrdinalIgnoreCase) ||
+                s.Equals("(Standard disk drives)", StringComparison.OrdinalIgnoreCase) ||
+                s.Equals("Unknown", StringComparison.OrdinalIgnoreCase)) return "";
+            return s;
+        }
+
+        static bool HasLetter(string letters, string id)
+        {
+            if (string.IsNullOrEmpty(letters) || string.IsNullOrEmpty(id)) return false;
+            return ("," + letters + ",").IndexOf("," + id + ",", StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
         static readonly Dictionary<string, string> labels = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -258,6 +393,7 @@ namespace SnoopMon
         [DllImport("pdh.dll", CharSet = CharSet.Unicode)] static extern uint PdhAddEnglishCounter(IntPtr query, string path, IntPtr userData, out IntPtr counter);
         [DllImport("pdh.dll")] static extern uint PdhCollectQueryData(IntPtr query);
         [DllImport("pdh.dll", CharSet = CharSet.Unicode)] static extern uint PdhGetFormattedCounterArray(IntPtr counter, uint format, ref uint size, out uint count, IntPtr buffer);
+        [DllImport("pdh.dll")] static extern uint PdhGetFormattedCounterValue(IntPtr counter, uint format, out uint type, out FmtValue value);
         [DllImport("pdh.dll")] static extern uint PdhCloseQuery(IntPtr query);
 
         [StructLayout(LayoutKind.Sequential)] struct FmtValue { public uint status; public double value; }
@@ -269,7 +405,9 @@ namespace SnoopMon
         public string Debug = "";
         IntPtr query = IntPtr.Zero;
         IntPtr cpuCounter = IntPtr.Zero, gpuCounter = IntPtr.Zero;
-        IntPtr freqCounter = IntPtr.Zero, readCounter = IntPtr.Zero, writeCounter = IntPtr.Zero;
+        IntPtr freqCounter = IntPtr.Zero, coreFreqCounter = IntPtr.Zero;
+        IntPtr readCounter = IntPtr.Zero, writeCounter = IntPtr.Zero;
+        IntPtr cacheCounter = IntPtr.Zero, commitCounter = IntPtr.Zero, commitLimitCounter = IntPtr.Zero;
         public double BaseMhz = 3000;
         public bool Ready;
         bool hasCpu, hasGpu;
@@ -282,8 +420,12 @@ namespace SnoopMon
                 hasCpu = PdhAddEnglishCounter(query, "\\Processor(*)\\% Processor Time", IntPtr.Zero, out cpuCounter) == 0;
                 hasGpu = PdhAddEnglishCounter(query, "\\GPU Engine(*)\\Utilization Percentage", IntPtr.Zero, out gpuCounter) == 0;
                 PdhAddEnglishCounter(query, "\\Processor Information(_Total)\\% Processor Performance", IntPtr.Zero, out freqCounter);
+                PdhAddEnglishCounter(query, "\\Processor Information(*)\\% Processor Performance", IntPtr.Zero, out coreFreqCounter);
                 PdhAddEnglishCounter(query, "\\PhysicalDisk(_Total)\\Disk Read Bytes/sec", IntPtr.Zero, out readCounter);
                 PdhAddEnglishCounter(query, "\\PhysicalDisk(_Total)\\Disk Write Bytes/sec", IntPtr.Zero, out writeCounter);
+                PdhAddEnglishCounter(query, "\\Memory\\Cache Bytes", IntPtr.Zero, out cacheCounter);
+                PdhAddEnglishCounter(query, "\\Memory\\Committed Bytes", IntPtr.Zero, out commitCounter);
+                PdhAddEnglishCounter(query, "\\Memory\\Commit Limit", IntPtr.Zero, out commitLimitCounter);
                 try
                 {
                     object mhz = Microsoft.Win32.Registry.GetValue(@"HKEY_LOCAL_MACHINE\HARDWARE\DESCRIPTION\System\CentralProcessor\0", "~MHz", null);
@@ -316,6 +458,58 @@ namespace SnoopMon
             foreach (var kv in Read(freqCounter))
                 if (kv.Key == "_Total") return BaseMhz * Math.Max(0, kv.Value) / 100.0;
             return 0;
+        }
+
+        // Frequencia por nucleo: o contador de performance reflete o boost, diferente do clock fixo do LHM.
+        public double[] ReadCoreMhz(out double avg)
+        {
+            avg = 0;
+            var values = new List<KeyValuePair<int, double>>();
+            foreach (var kv in Read(coreFreqCounter))
+            {
+                if (kv.Key == "_Total") continue;
+                int order = CoreOrder(kv.Key);
+                if (order < 0) continue;
+                double mhz = BaseMhz * Math.Max(0, kv.Value) / 100.0;
+                if (mhz > 0) values.Add(new KeyValuePair<int, double>(order, mhz));
+            }
+            if (values.Count == 0) return new double[0];
+            var ordered = values.OrderBy(v => v.Key).Select(v => v.Value).ToArray();
+            avg = ordered.Average();
+            return ordered;
+        }
+
+        static int CoreOrder(string name)
+        {
+            // nomes no formato "0,0", "0,1", ... (grupo, nucleo)
+            if (string.IsNullOrEmpty(name)) return -1;
+            int comma = name.IndexOf(',');
+            if (comma <= 0) return -1;
+            int group, core;
+            if (!int.TryParse(name.Substring(0, comma), out group)) return -1;
+            if (!int.TryParse(name.Substring(comma + 1), out core)) return -1;
+            return group * 1024 + core;
+        }
+
+        public void ReadMemory(out double cached, out double committed, out double limit)
+        {
+            cached = ReadOne(cacheCounter);
+            committed = ReadOne(commitCounter);
+            limit = ReadOne(commitLimitCounter);
+        }
+
+        double ReadOne(IntPtr counter)
+        {
+            if (counter == IntPtr.Zero) return -1;
+            try
+            {
+                uint type;
+                FmtValue v;
+                if (PdhGetFormattedCounterValue(counter, 0x00000200, out type, out v) != 0) return -1;
+                if ((v.status & 0xC0000000) != 0) return -1;
+                return v.value;
+            }
+            catch { return -1; }
         }
 
         public void ReadDiskIo(out double read, out double write)
@@ -425,6 +619,394 @@ namespace SnoopMon
         public static readonly TimeSpan Elapsed = TimeSpan.FromMilliseconds(Environment.TickCount);
     }
 
+    // Dados estaticos da RAM (tipo, velocidade, slots e modulos). Cache de 10 min.
+    public static class RamInfo
+    {
+        static readonly object gate = new object();
+        static DateTime stamp = DateTime.MinValue;
+        static bool tried;
+        public static string Type = "", Speed = "";
+        public static int Slots = -1, UsedSlots = -1;
+        public static List<RamModule> Modules = new List<RamModule>();
+
+        public static void RefreshIfDue()
+        {
+            if (tried && (DateTime.UtcNow - stamp).TotalSeconds < 600) return;
+            lock (gate)
+            {
+                if (tried && (DateTime.UtcNow - stamp).TotalSeconds < 600) return;
+                tried = true; stamp = DateTime.UtcNow;
+                Refresh();
+            }
+        }
+
+        static void Refresh()
+        {
+            var mods = new List<RamModule>();
+            var types = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+            int slots = -1;
+            try
+            {
+                using (var s = new ManagementObjectSearcher("SELECT BankLabel,DeviceLocator,Manufacturer,PartNumber,Capacity,Speed,ConfiguredClockSpeed,SMBIOSMemoryType FROM Win32_PhysicalMemory"))
+                {
+                    foreach (ManagementObject o in s.Get())
+                    {
+                        var mod = new RamModule();
+                        string bank = Convert.ToString(o["BankLabel"]).Trim();
+                        string loc = Convert.ToString(o["DeviceLocator"]).Trim();
+                        mod.Slot = loc.Length > 0 ? loc : bank;
+                        if (bank.Length > 0 && loc.Length > 0 && bank != loc) mod.Slot = loc + " · " + bank;
+                        mod.Vendor = Clean(Convert.ToString(o["Manufacturer"]));
+                        mod.Part = Clean(Convert.ToString(o["PartNumber"]));
+                        object cap = o["Capacity"];
+                        if (cap != null) mod.SizeGB = Math.Round(Convert.ToDouble(cap) / 1073741824.0, 1);
+                        double sp = 0;
+                        object cs = o["ConfiguredClockSpeed"], ss = o["Speed"];
+                        if (cs != null) sp = SafeDouble(cs);
+                        if (sp <= 0 && ss != null) sp = SafeDouble(ss);
+                        mod.Speed = sp;
+                        int code = 0;
+                        try { code = Convert.ToInt32(o["SMBIOSMemoryType"]); } catch { }
+                        mod.Type = TypeName(code);
+                        if (mods.Count == 0 || mod.Speed > 0) Speed = sp > 0 ? sp.ToString("F0", System.Globalization.CultureInfo.InvariantCulture) : Speed;
+                        if (mod.Type.Length > 0) Type = mod.Type;
+                        mods.Add(mod);
+                    }
+                }
+                using (var s = new ManagementObjectSearcher("SELECT MemoryDevices FROM Win32_PhysicalMemoryArray"))
+                {
+                    foreach (ManagementObject o in s.Get())
+                    {
+                        if (o["MemoryDevices"] != null) { slots = Convert.ToInt32(o["MemoryDevices"]); break; }
+                    }
+                }
+            }
+            catch { }
+            Modules = mods;
+            UsedSlots = mods.Count;
+            Slots = slots;
+            if (Type.Length == 0) Type = "";
+            if (Speed.Length == 0)
+            {
+                double best = 0;
+                foreach (var mod in mods) if (mod.Speed > best) best = mod.Speed;
+                if (best > 0) Speed = best.ToString("F0", System.Globalization.CultureInfo.InvariantCulture);
+            }
+        }
+
+        static string Clean(string s)
+        {
+            if (string.IsNullOrEmpty(s)) return "";
+            s = s.Trim();
+            if (s.Equals("Unknown", StringComparison.OrdinalIgnoreCase) ||
+                s.Equals("To Be Filled By O.E.M.", StringComparison.OrdinalIgnoreCase) ||
+                s.Equals("Not Specified", StringComparison.OrdinalIgnoreCase)) return "";
+            return s;
+        }
+
+        static double SafeDouble(object o) { try { return Convert.ToDouble(o); } catch { return 0; } }
+
+        static string TypeName(int code)
+        {
+            switch (code)
+            {
+                case 18: return "DDR";
+                case 19: return "DDR2";
+                case 20: return "DDR2 FB-DIMM";
+                case 21: return "DDR3";
+                case 22: return "FBD2";
+                case 24: return "DDR3";
+                case 26: return "DDR4";
+                case 27: return "LPDDR";
+                case 28: return "LPDDR2";
+                case 29: return "LPDDR3";
+                case 30: return "LPDDR4";
+                case 34: return "DDR5";
+                case 35: return "LPDDR5";
+                default: return "";
+            }
+        }
+    }
+
+    // Discos fisicos + SMART basico via Storage Management (sem depender de ferramenta externa).
+    public static class DiskSmart
+    {
+        static readonly object gate = new object();
+        static DateTime stamp = DateTime.MinValue;
+        static bool tried;
+        static List<DriveStat> drives = new List<DriveStat>();
+
+        public static void RefreshIfDue()
+        {
+            if (tried && (DateTime.UtcNow - stamp).TotalSeconds < 300) return;
+            lock (gate)
+            {
+                if (tried && (DateTime.UtcNow - stamp).TotalSeconds < 300) return;
+                tried = true; stamp = DateTime.UtcNow;
+                Refresh();
+            }
+        }
+
+        public static List<DriveStat> Snapshot() { return drives; }
+
+        static void Refresh()
+        {
+            var next = new List<DriveStat>();
+            try
+            {
+                var letters = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                try
+                {
+                    using (var s = new ManagementObjectSearcher(@"root\Microsoft\Windows\Storage", "SELECT DiskNumber,DriveLetter FROM MSFT_Partition"))
+                    {
+                        foreach (ManagementObject o in s.Get())
+                        {
+                            try
+                            {
+                                int disk = Convert.ToInt32(o["DiskNumber"]);
+                                object dl = o["DriveLetter"];
+                                if (dl == null) continue;
+                                int code = Convert.ToInt32(dl);
+                                if (code <= 0) continue;
+                                string id = ((char)code) + ":";
+                                string key = disk.ToString();
+                                letters[key] = letters.ContainsKey(key) ? letters[key] + "," + id : id;
+                            }
+                            catch { }
+                        }
+                    }
+                }
+                catch { }
+
+                var win = new Dictionary<string, Dictionary<string, object>>(StringComparer.OrdinalIgnoreCase);
+                try
+                {
+                    using (var s = new ManagementObjectSearcher("SELECT Index,Model,Manufacturer,SerialNumber,Size,InterfaceType,MediaType FROM Win32_DiskDrive"))
+                    {
+                        foreach (ManagementObject o in s.Get())
+                        {
+                            var d = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase);
+                            foreach (var p in o.Properties) d[p.Name] = p.Value;
+                            string idx = Convert.ToString(d.ContainsKey("Index") ? d["Index"] : "");
+                            if (idx.Length > 0) win[idx] = d;
+                        }
+                    }
+                }
+                catch { }
+
+                using (var s = new ManagementObjectSearcher(@"root\Microsoft\Windows\Storage", "SELECT DeviceId,FriendlyName,Manufacturer,Model,SerialNumber,Size,MediaType,BusType,HealthStatus FROM MSFT_PhysicalDisk"))
+                {
+                    foreach (ManagementObject o in s.Get())
+                    {
+                        var d = new DriveStat();
+                        d.Index = SafeInt(o["DeviceId"], -1);
+                        d.Model = Convert.ToString(o["Model"]).Trim();
+                        string friendly = Convert.ToString(o["FriendlyName"]).Trim();
+                        if (d.Model.Length == 0) d.Model = friendly;
+                        d.Vendor = Convert.ToString(o["Manufacturer"]).Trim();
+                        d.Serial = Convert.ToString(o["SerialNumber"]).Trim();
+                        d.Size = SafeLong(o["Size"]);
+                        d.Media = MediaName(SafeInt(o["MediaType"], -1));
+                        d.Bus = BusName(SafeInt(o["BusType"], -1));
+                        d.Health = HealthName(SafeInt(o["HealthStatus"], -1));
+                        string key = d.Index.ToString();
+                        if (letters.ContainsKey(key)) d.Letters = letters[key];
+                        if (win.ContainsKey(key))
+                        {
+                            var w = win[key];
+                            string wm = Convert.ToString(w.ContainsKey("Model") ? w["Model"] : "").Trim();
+                            string wv = Convert.ToString(w.ContainsKey("Manufacturer") ? w["Manufacturer"] : "").Trim();
+                            string ws = Convert.ToString(w.ContainsKey("SerialNumber") ? w["SerialNumber"] : "").Trim();
+                            if (wm.Length > 0 && d.Model.Length == 0) d.Model = wm;
+                            if (wv.Length > 0) d.Vendor = wv;
+                            if (ws.Length > 0 && d.Serial.Length == 0) d.Serial = ws;
+                            if (d.Size <= 0) d.Size = SafeLong(w.ContainsKey("Size") ? w["Size"] : null);
+                            if (d.Media.Length == 0) d.Media = MediaNameWin(Convert.ToString(w.ContainsKey("MediaType") ? w["MediaType"] : ""));
+                        }
+                        next.Add(d);
+                    }
+                }
+            }
+            catch { }
+            drives = next;
+        }
+
+        static void ReadReliability(ManagementObject disk, DriveStat d)
+        {
+            if (d.Index < 0) return;
+            try
+            {
+                foreach (ManagementObject o in disk.GetRelated("MSFT_StorageReliabilityCounter"))
+                {
+                    d.Temp = SafeDouble(o["Temperature"], -1);
+                    d.Wear = SafeDouble(o["Wear"], -1);
+                    d.PowerOn = SafeDouble(o["PowerOnHours"], -1);
+                    d.ReadErrors = SafeDouble(o["ReadErrorsTotal"], -1);
+                    d.WriteErrors = SafeDouble(o["WriteErrorsTotal"], -1);
+                    if (d.ReadErrors < 0) d.ReadErrors = SafeDouble(o["ReadErrorsUncorrected"], -1);
+                    if (d.WriteErrors < 0) d.WriteErrors = SafeDouble(o["WriteErrorsUncorrected"], -1);
+                    break;
+                }
+            }
+            catch { }
+            if (d.Media == "SSD" && d.Wear >= 0) d.Life = Math.Max(0, 100 - d.Wear);
+        }
+
+        static int SafeInt(object o, int fallback) { try { return o == null ? fallback : Convert.ToInt32(o); } catch { return fallback; } }
+        static long SafeLong(object o) { try { return o == null ? 0 : Convert.ToInt64(o); } catch { return 0; } }
+        static double SafeDouble(object o, double fallback) { try { return o == null ? fallback : Convert.ToDouble(o); } catch { return fallback; } }
+
+        static string MediaName(int code)
+        {
+            switch (code)
+            {
+                case 0: return "HDD";
+                case 3: return "SSD";
+                case 4: return "SSD";
+                case 5: return "SSD";
+                default: return "";
+            }
+        }
+
+        static string MediaNameWin(string s)
+        {
+            if (string.IsNullOrEmpty(s)) return "";
+            if (s.IndexOf("SSD", StringComparison.OrdinalIgnoreCase) >= 0) return "SSD";
+            if (s.IndexOf("Fixed", StringComparison.OrdinalIgnoreCase) >= 0) return "HDD";
+            return "";
+        }
+
+        static string BusName(int code)
+        {
+            switch (code)
+            {
+                case 3: return "ATA";
+                case 7: return "USB";
+                case 8: return "RAID";
+                case 10: return "SAS";
+                case 11: return "SATA";
+                case 12: return "SD";
+                case 13: return "eMMC";
+                case 14: return "Virtual";
+                case 16: return "Storage Spaces";
+                case 17: return "NVMe";
+                case 18: return "SCM";
+                default: return "";
+            }
+        }
+
+        static string HealthName(int code)
+        {
+            switch (code)
+            {
+                case 0: return "saudável";
+                case 1: return "atenção";
+                case 2: return "falha";
+                default: return "";
+            }
+        }
+    }
+
+    // Latencia e perda para o gateway local (ICMP). Nunca faz teste de velocidade externo.
+    public static class PingMon
+    {
+        static readonly object gate = new object();
+        static Thread worker;
+        static string gateway = "";
+        static double lastMs = -1, loss = -1;
+        static readonly Queue<int> window = new Queue<int>();
+
+        public static void Start()
+        {
+            if (worker != null) return;
+            worker = new Thread(Loop) { IsBackground = true, Name = "snoop-ping" };
+            worker.Start();
+        }
+
+        static void Loop()
+        {
+            Thread.Sleep(2000);
+            while (true)
+            {
+                try
+                {
+                    string gw = Gateway();
+                    if (gw != gateway)
+                    {
+                        lock (gate) { gateway = gw; window.Clear(); lastMs = -1; loss = -1; }
+                    }
+                    if (!string.IsNullOrEmpty(gw))
+                    {
+                        int rtt = -1;
+                        try
+                        {
+                            using (var p = new Ping())
+                            {
+                                var r = p.Send(gw, 180);
+                                if (r != null && r.Status == IPStatus.Success) rtt = (int)r.RoundtripTime;
+                            }
+                        }
+                        catch { }
+                        lock (gate)
+                        {
+                            window.Enqueue(rtt);
+                            while (window.Count > 15) window.Dequeue();
+                            if (rtt >= 0) lastMs = rtt;
+                            int ok = 0;
+                            foreach (int v in window) if (v >= 0) ok++;
+                            loss = window.Count >= 3 ? Math.Round((window.Count - ok) * 100.0 / window.Count, 0) : -1;
+                        }
+                    }
+                }
+                catch { }
+                Thread.Sleep(4000);
+            }
+        }
+
+        static string Gateway()
+        {
+            try
+            {
+                NetworkInterface best = null;
+                long bestSpeed = -1;
+                foreach (var ni in NetworkInterface.GetAllNetworkInterfaces())
+                {
+                    if (ni.OperationalStatus != OperationalStatus.Up) continue;
+                    if (ni.NetworkInterfaceType == NetworkInterfaceType.Loopback || ni.NetworkInterfaceType == NetworkInterfaceType.Tunnel) continue;
+                    string gw = FirstGateway(ni);
+                    if (gw.Length == 0) continue;
+                    long sp = 0;
+                    try { sp = ni.Speed; } catch { }
+                    if (best == null || sp > bestSpeed) { best = ni; bestSpeed = sp; }
+                }
+                return best == null ? "" : FirstGateway(best);
+            }
+            catch { return ""; }
+        }
+
+        static string FirstGateway(NetworkInterface ni)
+        {
+            try
+            {
+                foreach (var g in ni.GetIPProperties().GatewayAddresses)
+                {
+                    if (g == null || g.Address == null) continue;
+                    if (g.Address.AddressFamily != System.Net.Sockets.AddressFamily.InterNetwork) continue;
+                    string s = g.Address.ToString();
+                    if (s == "0.0.0.0") continue;
+                    return s;
+                }
+            }
+            catch { }
+            return "";
+        }
+
+        public static void Read(out double ms, out double lossPct, out string gw)
+        {
+            lock (gate) { ms = lastMs; lossPct = loss; gw = gateway; }
+        }
+    }
+
     // Sensores de temperatura: MSI Afterburner (MAHMSharedMemory) e/ou LibreHardwareMonitor.
     public static class Temps
     {
@@ -450,6 +1032,7 @@ namespace SnoopMon
         const int ENTRY_STRIDE = 1324;
 
         public static readonly Dictionary<string, double> DiskTemps = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
+        public static readonly Dictionary<string, StorageLhm> StorageData = new Dictionary<string, StorageLhm>(StringComparer.OrdinalIgnoreCase);
 
         static MemoryMappedFile mahm;
         static bool mahmTried;
@@ -510,7 +1093,13 @@ namespace SnoopMon
                     if (m.GpuHot <= 0 && abHot > 0) m.GpuHot = abHot;
                     if (map.TryGetValue("CPU power", out v2) && v2 > 0) m.CpuPower = v2;
                     if (map.TryGetValue("Power", out v2) && v2 > 0) m.GpuPower = v2;
-                    if (map.TryGetValue("Fan speed", out v2) && v2 >= 0) m.GpuFan = (int)Math.Round(v2);
+                    if (map.TryGetValue("GPU clock", out v2) && v2 > 0 && m.GpuCoreMhz < 0) m.GpuCoreMhz = v2;
+                    if (map.TryGetValue("Memory clock", out v2) && v2 > 0 && m.GpuMemMhz < 0) m.GpuMemMhz = v2;
+                    if (map.TryGetValue("Fan speed", out v2) && v2 >= 0)
+                    {
+                        m.GpuFan = (int)Math.Round(v2);
+                        if (m.GpuFanPct < 0) m.GpuFanPct = v2;
+                    }
                     mahmOk = abCpu > 0 || abGpu > 0;
                 }
             }
@@ -608,6 +1197,8 @@ namespace SnoopMon
                 Type comp = lhmComputer.GetType();
                 bool readStorage = (storageTick++ % 30) == 0;
                 var fresh = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
+                var freshStorage = new Dictionary<string, StorageLhm>(StringComparer.OrdinalIgnoreCase);
+                var coreClocks = new Dictionary<int, double>();
                 double cpuBest = 0; int cpuRank = 0;
                 var hardware = (System.Collections.IEnumerable)comp.GetProperty("Hardware").GetValue(lhmComputer, null);
                 object tempType = Enum.Parse(lhmSensorType, "Temperature");
@@ -616,50 +1207,138 @@ namespace SnoopMon
                     Type ht = hw.GetType();
                     string kind = hw.GetType().GetProperty("HardwareType").GetValue(hw, null).ToString();
                     bool isStorage = kind == "Storage";
-                    // SMART nos discos custa caro: atualiza junto com a leitura de 10 em 10 s
+                    // SMART nos discos custa caro: atualiza a cada 30 s
                     if (!isStorage || readStorage) ht.GetMethod("Update").Invoke(hw, null);
                     string hwName = Convert.ToString(ht.GetProperty("Name").GetValue(hw, null)).Trim();
+                    StorageLhm sd = null;
+                    if (isStorage && readStorage && hwName.Length > 0)
+                    {
+                        sd = new StorageLhm();
+                        freshStorage[hwName] = sd;
+                    }
                     var sensors = (System.Collections.IEnumerable)ht.GetProperty("Sensors").GetValue(hw, null);
                     foreach (object s in sensors)
                     {
                         Type st = s.GetType();
-                        if (!tempType.Equals(st.GetProperty("SensorType").GetValue(s, null))) continue;
+                        string stype = Convert.ToString(st.GetProperty("SensorType").GetValue(s, null));
                         object val = st.GetProperty("Value").GetValue(s, null);
                         if (val == null) continue;
-                        double v = Convert.ToDouble(val);
-                        if (double.IsNaN(v) || v <= 0 || v > 150) continue;
+                        double v;
+                        try { v = Convert.ToDouble(val); } catch { continue; }
+                        if (double.IsNaN(v) || double.IsInfinity(v)) continue;
                         string name = Convert.ToString(st.GetProperty("Name").GetValue(s, null));
+
+                        if (stype == "Temperature")
+                        {
+                            if (v <= 0 || v > 150) continue;
+                            if (kind == "Cpu")
+                            {
+                                // Tctl/Tdie e a leitura real do Ryzen; Package e CCD ficam como reserva
+                                int rank = 0;
+                                if (name.IndexOf("Tctl", StringComparison.OrdinalIgnoreCase) >= 0) rank = 4;
+                                else if (name.IndexOf("Tdie", StringComparison.OrdinalIgnoreCase) >= 0) rank = 3;
+                                else if (name.IndexOf("Core Max", StringComparison.OrdinalIgnoreCase) >= 0) rank = 2;
+                                else if (name.IndexOf("Package", StringComparison.OrdinalIgnoreCase) >= 0) rank = 1;
+                                if (rank > cpuRank) { cpuRank = rank; cpuBest = v; }
+                            }
+                            else if (isStorage)
+                            {
+                                if (sd != null) { if (v > sd.Temp) sd.Temp = v; }
+                            }
+                            else if (kind.StartsWith("Gpu"))
+                            {
+                                bool hot = name.IndexOf("Hot", StringComparison.OrdinalIgnoreCase) >= 0;
+                                bool mem = name.IndexOf("Memory", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                                           name.IndexOf("VRAM", StringComparison.OrdinalIgnoreCase) >= 0;
+                                if (hot) { if (v > m.GpuHot) m.GpuHot = v; }
+                                else if (mem) { if (v > m.GpuMemTemp) m.GpuMemTemp = v; }
+                                else if (name.IndexOf("Core", StringComparison.OrdinalIgnoreCase) >= 0)
+                                { if (m.GpuTemp <= 0 || v < m.GpuTemp) m.GpuTemp = v; }
+                            }
+                            continue;
+                        }
+
+                        if (isStorage)
+                        {
+                            if (sd == null) continue;
+                            if (stype == "Level" && name.IndexOf("Life", StringComparison.OrdinalIgnoreCase) >= 0) sd.Life = v;
+                            else if (stype == "Data" && name.IndexOf("Data Read", StringComparison.OrdinalIgnoreCase) >= 0) sd.DataRead = v;
+                            else if (stype == "Data" && name.IndexOf("Data Written", StringComparison.OrdinalIgnoreCase) >= 0) sd.DataWritten = v;
+                            else if (stype == "Factor" && name.IndexOf("Power On Hours", StringComparison.OrdinalIgnoreCase) >= 0) sd.PowerOn = v;
+                            else if (stype == "Factor" && name.IndexOf("Power On Count", StringComparison.OrdinalIgnoreCase) >= 0) sd.PowerOnCount = v;
+                            else if (stype == "Load" && name.IndexOf("Used Space", StringComparison.OrdinalIgnoreCase) >= 0) sd.UsedPct = v;
+                            else if (stype == "Data" && name.IndexOf("Free Space", StringComparison.OrdinalIgnoreCase) >= 0) sd.FreeGB = v;
+                            else if (stype == "Data" && name.IndexOf("Total Space", StringComparison.OrdinalIgnoreCase) >= 0) sd.TotalGB = v;
+                            else if (stype == "Load" && name.IndexOf("Read Activity", StringComparison.OrdinalIgnoreCase) >= 0) sd.ReadActivity = v;
+                            else if (stype == "Load" && name.IndexOf("Write Activity", StringComparison.OrdinalIgnoreCase) >= 0) sd.WriteActivity = v;
+                            continue;
+                        }
+
                         if (kind == "Cpu")
                         {
-                            // Tctl/Tdie e a leitura real do Ryzen; Package e CCD ficam como reserva
-                            int rank = 0;
-                            if (name.IndexOf("Tctl", StringComparison.OrdinalIgnoreCase) >= 0) rank = 4;
-                            else if (name.IndexOf("Tdie", StringComparison.OrdinalIgnoreCase) >= 0) rank = 3;
-                            else if (name.IndexOf("Core Max", StringComparison.OrdinalIgnoreCase) >= 0) rank = 2;
-                            else if (name.IndexOf("Package", StringComparison.OrdinalIgnoreCase) >= 0) rank = 1;
-                            if (rank > cpuRank) { cpuRank = rank; cpuBest = v; }
-                        }
-                        else if (kind == "Storage")
-                        {
-                            if (readStorage && !string.IsNullOrEmpty(hwName))
+                            if (stype == "Clock")
                             {
-                                double cur;
-                                if (!fresh.TryGetValue(hwName, out cur) || v > cur) fresh[hwName] = v;
+                                int idx = CoreIndex(name);
+                                if (idx >= 0 && v > 0) coreClocks[idx] = v;
+                                else if (name.IndexOf("Average", StringComparison.OrdinalIgnoreCase) >= 0 && v > 0 && m.CpuMhz <= 0) m.CpuMhz = v;
                             }
+                            else if (stype == "Power" && name.IndexOf("Package", StringComparison.OrdinalIgnoreCase) >= 0) m.CpuPower = v;
+                            else if (stype == "Voltage")
+                            {
+                                if (name.IndexOf("SVI2", StringComparison.OrdinalIgnoreCase) >= 0) m.CpuVolt = v;
+                                else if (m.CpuVolt < 0 && name.IndexOf("Core", StringComparison.OrdinalIgnoreCase) >= 0) m.CpuVolt = v;
+                            }
+                            continue;
                         }
-                        else if (kind.StartsWith("Gpu"))
+
+                        if (kind.StartsWith("Gpu"))
                         {
-                            bool hot = name.IndexOf("Hot", StringComparison.OrdinalIgnoreCase) >= 0;
-                            if (hot) { if (v > m.GpuHot) m.GpuHot = v; }
-                            else if (name.IndexOf("Core", StringComparison.OrdinalIgnoreCase) >= 0)
-                            { if (m.GpuTemp <= 0 || v < m.GpuTemp) m.GpuTemp = v; }
+                            if (stype == "Load" && name.IndexOf("GPU Core", StringComparison.OrdinalIgnoreCase) >= 0)
+                            {
+                                if (m.GpuPercent < 0) m.GpuPercent = Math.Min(100, v);
+                            }
+                            else if (stype == "Clock" && name.IndexOf("GPU Core", StringComparison.OrdinalIgnoreCase) >= 0) m.GpuCoreMhz = v;
+                            else if (stype == "Clock" && name.IndexOf("GPU Memory", StringComparison.OrdinalIgnoreCase) >= 0) m.GpuMemMhz = v;
+                            else if (stype == "Power" && name.IndexOf("Package", StringComparison.OrdinalIgnoreCase) >= 0) m.GpuPower = v;
+                            else if (stype == "Power" && m.GpuPower < 0 && name.IndexOf("GPU Core", StringComparison.OrdinalIgnoreCase) >= 0) m.GpuPower = v;
+                            else if (stype == "Voltage" && name.IndexOf("GPU Core", StringComparison.OrdinalIgnoreCase) >= 0) m.GpuVolt = v;
+                            else if (stype == "Fan" && name.IndexOf("GPU Fan", StringComparison.OrdinalIgnoreCase) >= 0) { m.GpuFanRpm = v; if (v >= 0) m.GpuFan = (int)Math.Round(v); }
+                            else if (stype == "Control" && name.IndexOf("GPU Fan", StringComparison.OrdinalIgnoreCase) >= 0) m.GpuFanPct = v;
+                            else if (stype == "SmallData" || stype == "Data")
+                            {
+                                if (name.IndexOf("GPU Memory Total", StringComparison.OrdinalIgnoreCase) >= 0)
+                                { if (v > 0) m.GpuMemTotal = v; }
+                                else if (name.IndexOf("GPU Memory Used", StringComparison.OrdinalIgnoreCase) >= 0)
+                                { if (v >= 0) m.GpuMemUsed = v; }
+                                else if (name.IndexOf("GPU Memory Free", StringComparison.OrdinalIgnoreCase) >= 0)
+                                { if (v >= 0) m.GpuMemFree = v; }
+                                else if (name.IndexOf("D3D Dedicated Memory Total", StringComparison.OrdinalIgnoreCase) >= 0)
+                                { if (m.GpuMemTotal <= 0 && v > 0) m.GpuMemTotal = v; }
+                                else if (name.IndexOf("D3D Dedicated Memory Used", StringComparison.OrdinalIgnoreCase) >= 0)
+                                { if (m.GpuMemUsed < 0 && v >= 0) m.GpuMemUsed = v; }
+                                else if (name.IndexOf("D3D Dedicated Memory Free", StringComparison.OrdinalIgnoreCase) >= 0)
+                                { if (m.GpuMemFree < 0 && v >= 0) m.GpuMemFree = v; }
+                            }
                         }
                     }
                 }
                 if (readStorage)
                 {
                     DiskTemps.Clear();
-                    foreach (var kv in fresh) DiskTemps[kv.Key] = kv.Value;
+                    foreach (var kv in freshStorage)
+                    {
+                        if (kv.Value.Temp > 0) DiskTemps[kv.Key] = kv.Value.Temp;
+                    }
+                    StorageData.Clear();
+                    foreach (var kv in freshStorage) StorageData[kv.Key] = kv.Value;
+                }
+                if (coreClocks.Count > 0 && (m.CoreMhz == null || m.CoreMhz.Length == 0))
+                {
+                    int max = 0;
+                    foreach (var kv in coreClocks) if (kv.Key > max) max = kv.Key;
+                    var arr = new double[max + 1];
+                    for (int i = 0; i < arr.Length; i++) { double c; arr[i] = coreClocks.TryGetValue(i, out c) ? c : 0; }
+                    m.CoreMhz = arr;
                 }
                 if (cpuBest > 0) m.CpuTemp = Math.Round(cpuBest, 1);
                 lhmOk = cpuBest > 0 || m.GpuTemp > 0 || DiskTemps.Count > 0;
@@ -672,11 +1351,27 @@ namespace SnoopMon
             }
         }
 
+        static int CoreIndex(string name)
+        {
+            try
+            {
+                int i = name.IndexOf("Core #", StringComparison.OrdinalIgnoreCase);
+                if (i < 0) return -1;
+                int n = 0;
+                for (int j = i + 6; j < name.Length && char.IsDigit(name[j]); j++) n = n * 10 + (name[j] - '0');
+                return n > 0 ? n - 1 : -1;
+            }
+            catch { return -1; }
+        }
+
         static DateTime lhmRetry = DateTime.MinValue;
 
         public static void Read(Metrics m)
         {
             m.CpuTemp = m.GpuTemp = m.GpuHot = m.CpuPower = m.GpuPower = -1;
+            m.CpuVolt = m.GpuVolt = m.GpuMemTemp = -1;
+            m.GpuCoreMhz = m.GpuMemMhz = m.GpuMemUsed = m.GpuMemFree = m.GpuMemTotal = -1;
+            m.GpuFanRpm = m.GpuFanPct = -1;
             m.GpuFan = -1;
             m.TempSrc = "";
             lhmOk = false;
@@ -716,6 +1411,31 @@ namespace SnoopMon
         ulong prevRx, prevTx;
         DateTime prevNet = DateTime.UtcNow;
         string gpuName = "";
+        double peakDown, peakUp;
+        double cpuTempMax = -1, gpuTempMax = -1;
+        double cpuMhzMin = double.MaxValue, cpuMhzMax;
+        int cpuPhys, cpuThreads;
+
+        public Sampler()
+        {
+            try
+            {
+                using (var s = new ManagementObjectSearcher("SELECT NumberOfCores,NumberOfLogicalProcessors,MaxClockSpeed FROM Win32_Processor"))
+                {
+                    foreach (ManagementObject o in s.Get())
+                    {
+                        if (o["NumberOfCores"] != null) cpuPhys += Convert.ToInt32(o["NumberOfCores"]);
+                        if (o["NumberOfLogicalProcessors"] != null) cpuThreads += Convert.ToInt32(o["NumberOfLogicalProcessors"]);
+                    }
+                }
+            }
+            catch { }
+            if (cpuThreads <= 0) cpuThreads = Environment.ProcessorCount;
+            if (cpuPhys <= 0) cpuPhys = cpuThreads;
+            RamInfo.RefreshIfDue();
+            DiskSmart.RefreshIfDue();
+            PingMon.Start();
+        }
 
         public void Sample()
         {
@@ -729,12 +1449,22 @@ namespace SnoopMon
                 m.CpuTotal = total;
                 m.GpuPercent = pdh.ReadGpu();
                 m.CpuMhz = pdh.ReadMhz();
+                m.CpuBaseMhz = pdh.BaseMhz;
+                double coreAvg;
+                var cm = pdh.ReadCoreMhz(out coreAvg);
+                if (cm.Length > 0) m.CoreMhz = cm;
+                if (m.CpuMhz <= 0 && coreAvg > 0) m.CpuMhz = coreAvg;
                 pdh.ReadDiskIo(out m.DiskRead, out m.DiskWrite);
 
                 ulong totalRam, availRam;
                 MemInfo.Read(out totalRam, out availRam);
-                m.MemTotal = totalRam; m.MemUsed = totalRam - availRam;
+                m.MemTotal = totalRam; m.MemUsed = totalRam - availRam; m.MemFree = availRam;
                 m.MemPercent = totalRam > 0 ? m.MemUsed * 100.0 / m.MemTotal : 0;
+                pdh.ReadMemory(out m.MemCached, out m.MemCommitted, out m.MemCommitLimit);
+                RamInfo.RefreshIfDue();
+                m.MemType = RamInfo.Type; m.MemSpeed = RamInfo.Speed;
+                m.MemSlots = RamInfo.Slots; m.MemUsedSlots = RamInfo.UsedSlots;
+                m.MemModules = RamInfo.Modules;
 
                 var ni = NetworkInterface.GetAllNetworkInterfaces()
                     .Where(x => x.OperationalStatus == OperationalStatus.Up &&
@@ -744,20 +1474,48 @@ namespace SnoopMon
                 if (ni != null)
                 {
                     m.NetIface = ni.Name;
+                    m.NetType = IfaceType(ni.NetworkInterfaceType);
+                    m.NetIp = FirstIpv4(ni);
+                    m.NetMac = MacText(ni.GetPhysicalAddress());
+                    m.NetLink = SafeSpeed(ni) / 1000000.0;
                     var st = ni.GetIPStatistics();
                     var now = DateTime.UtcNow;
                     double secs = Math.Max(0.2, (now - prevNet).TotalSeconds);
                     ulong rx = (ulong)st.BytesReceived, tx = (ulong)st.BytesSent;
+                    m.NetTotalRx = rx; m.NetTotalTx = tx;
                     if (prevRx > 0)
                     {
                         m.NetDown = (rx >= prevRx ? rx - prevRx : 0) / secs;
                         m.NetUp = (tx >= prevTx ? tx - prevTx : 0) / secs;
                     }
+                    if (m.NetDown > peakDown) peakDown = m.NetDown;
+                    if (m.NetUp > peakUp) peakUp = m.NetUp;
                     prevRx = rx; prevTx = tx; prevNet = now;
                 }
+                m.NetMaxDown = peakDown; m.NetMaxUp = peakUp;
+                double pingMs, pingLoss;
+                string gateway;
+                PingMon.Read(out pingMs, out pingLoss, out gateway);
+                m.NetPing = pingMs; m.NetLoss = pingLoss; m.NetGateway = gateway;
 
                 Temps.Read(m);
+                if (m.CpuTemp > cpuTempMax) cpuTempMax = m.CpuTemp;
+                if (m.GpuTemp > gpuTempMax) gpuTempMax = m.GpuTemp;
+                m.CpuTempMax = cpuTempMax; m.GpuTempMax = gpuTempMax;
+                m.CpuPhys = cpuPhys; m.CpuThreads = cpuThreads;
+                double min = double.MaxValue, max = 0;
+                if (m.CpuMhz > 0) { min = m.CpuMhz; max = m.CpuMhz; }
+                if (m.CoreMhz != null) foreach (var v in m.CoreMhz) if (v > 0) { if (v < min) min = v; if (v > max) max = v; }
+                if (min != double.MaxValue && min > 0)
+                {
+                    if (min < cpuMhzMin) cpuMhzMin = min;
+                    if (max > cpuMhzMax) cpuMhzMax = max;
+                }
+                m.CpuMhzMin = cpuMhzMin == double.MaxValue ? 0 : cpuMhzMin;
+                m.CpuMhzMax = cpuMhzMax;
                 m.Disks = Disks.Read();
+                m.Drives = DiskSmart.Snapshot();
+                Disks.FillDrives(m.Drives);
                 var sys = m.Disks.FirstOrDefault(x => string.Equals(x.Id, SysInfo.SystemDrive, StringComparison.OrdinalIgnoreCase)) ?? m.Disks.FirstOrDefault();
                 if (sys != null)
                 {
@@ -790,6 +1548,47 @@ namespace SnoopMon
         }
 
         static long SafeSpeed(NetworkInterface ni) { try { return ni.Speed; } catch { return 0; } }
+
+        static string IfaceType(NetworkInterfaceType t)
+        {
+            switch (t)
+            {
+                case NetworkInterfaceType.Ethernet:
+                case NetworkInterfaceType.GigabitEthernet:
+                case NetworkInterfaceType.FastEthernetT:
+                    return "Ethernet";
+                case NetworkInterfaceType.Wireless80211:
+                    return "Wi-Fi";
+                default:
+                    return t.ToString();
+            }
+        }
+
+        static string FirstIpv4(NetworkInterface ni)
+        {
+            try
+            {
+                foreach (var ua in ni.GetIPProperties().UnicastAddresses)
+                    if (ua.Address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork)
+                        return ua.Address.ToString();
+            }
+            catch { }
+            return "";
+        }
+
+        static string MacText(PhysicalAddress a)
+        {
+            try
+            {
+                if (a == null) return "";
+                var b = a.GetAddressBytes();
+                if (b == null || b.Length == 0) return "";
+                var sb = new StringBuilder();
+                for (int i = 0; i < b.Length; i++) { if (i > 0) sb.Append(':'); sb.Append(b[i].ToString("X2")); }
+                return sb.ToString();
+            }
+            catch { return ""; }
+        }
 
         static void Push(List<double> list, double v)
         {
@@ -1143,17 +1942,52 @@ namespace SnoopMon
             sb.Append("{\"host\":\"").Append(E(Environment.MachineName)).Append("\",\"uptime\":").Append(N(m.Uptime));
             sb.Append(",\"cpu\":{\"total\":").Append(N(m.CpuTotal)).Append(",\"mhz\":").Append(N(m.CpuMhz)).Append(",\"cores\":[");
             for (int i = 0; i < m.Cores.Length; i++) { if (i > 0) sb.Append(','); sb.Append(N(m.Cores[i])); }
+            sb.Append("],\"cmhz\":[");
+            for (int i = 0; i < m.CoreMhz.Length; i++) { if (i > 0) sb.Append(','); sb.Append(N(m.CoreMhz[i])); }
+            sb.Append("],\"min\":").Append(N(m.CpuMhzMin)).Append(",\"max\":").Append(N(m.CpuMhzMax))
+              .Append(",\"base\":").Append(N(m.CpuBaseMhz)).Append(",\"phys\":").Append(m.CpuPhys)
+              .Append(",\"threads\":").Append(m.CpuThreads).Append(",\"voltage\":").Append(N(m.CpuVolt))
+              .Append(",\"power\":").Append(N(m.CpuPower)).Append(",\"maxtemp\":").Append(N(m.CpuTempMax)).Append("}");
+            sb.Append(",\"mem\":{\"percent\":").Append(N(m.MemPercent)).Append(",\"used\":").Append(N(m.MemUsed)).Append(",\"total\":").Append(N(m.MemTotal))
+              .Append(",\"free\":").Append(N(m.MemFree)).Append(",\"cached\":").Append(N(m.MemCached))
+              .Append(",\"committed\":").Append(N(m.MemCommitted)).Append(",\"limit\":").Append(N(m.MemCommitLimit))
+              .Append(",\"type\":\"").Append(E(m.MemType)).Append("\",\"speed\":\"").Append(E(m.MemSpeed))
+              .Append("\",\"slots\":").Append(m.MemSlots).Append(",\"usedSlots\":").Append(m.MemUsedSlots)
+              .Append(",\"modules\":[");
+            for (int i = 0; i < m.MemModules.Count; i++)
+            {
+                var mod = m.MemModules[i];
+                if (i > 0) sb.Append(',');
+                sb.Append("{\"slot\":\"").Append(E(mod.Slot)).Append("\",\"size\":").Append(N(mod.SizeGB))
+                  .Append(",\"speed\":").Append(N(mod.Speed)).Append(",\"type\":\"").Append(E(mod.Type))
+                  .Append("\",\"vendor\":\"").Append(E(mod.Vendor)).Append("\",\"part\":\"").Append(E(mod.Part)).Append("\"}");
+            }
             sb.Append("]}");
-            sb.Append(",\"mem\":{\"percent\":").Append(N(m.MemPercent)).Append(",\"used\":").Append(N(m.MemUsed)).Append(",\"total\":").Append(N(m.MemTotal)).Append("}");
             sb.Append(",\"info\":{\"cpu\":\"").Append(E(SysInfo.Cpu)).Append("\",\"gpu\":\"").Append(E(SysInfo.Gpu))
               .Append("\",\"os\":\"").Append(E(SysInfo.Os)).Append("\",\"disk\":\"").Append(E(SysInfo.Disk))
               .Append("\",\"ip\":\"").Append(E(SysInfo.Ip)).Append("\",\"mac\":\"").Append(E(SysInfo.Mac)).Append("\"}");
-            sb.Append(",\"gpu\":{\"percent\":").Append(N(m.GpuPercent)).Append(",\"items\":").Append(m.GpuItems).Append(",\"top\":\"").Append(E(m.GpuTop)).Append("\",\"topval\":").Append(N(m.GpuTopValue)).Append(",\"ms\":").Append(N(m.SampleMs)).Append(",\"name\":\"").Append(E(m.GpuName)).Append("\"}");
+            sb.Append(",\"gpu\":{\"percent\":").Append(N(m.GpuPercent)).Append(",\"items\":").Append(m.GpuItems).Append(",\"top\":\"").Append(E(m.GpuTop)).Append("\",\"topval\":").Append(N(m.GpuTopValue)).Append(",\"ms\":").Append(N(m.SampleMs)).Append(",\"name\":\"").Append(E(m.GpuName)).Append("\"")
+              .Append(",\"vram\":{\"used\":").Append(N(m.GpuMemUsed)).Append(",\"free\":").Append(N(m.GpuMemFree)).Append(",\"total\":").Append(N(m.GpuMemTotal)).Append("}")
+              .Append(",\"clock\":{\"core\":").Append(N(m.GpuCoreMhz)).Append(",\"mem\":").Append(N(m.GpuMemMhz)).Append("}")
+              .Append(",\"power\":").Append(N(m.GpuPower)).Append(",\"voltage\":").Append(N(m.GpuVolt))
+              .Append(",\"fan\":").Append(m.GpuFan).Append(",\"fanPct\":").Append(N(m.GpuFanPct)).Append(",\"fanRpm\":").Append(N(m.GpuFanRpm))
+              .Append(",\"memtemp\":").Append(N(m.GpuMemTemp)).Append("}");
             sb.Append(",\"temp\":{\"cpu\":").Append(N(m.CpuTemp)).Append(",\"gpu\":").Append(N(m.GpuTemp))
               .Append(",\"hot\":").Append(N(m.GpuHot)).Append(",\"cpupw\":").Append(N(m.CpuPower))
               .Append(",\"gpupw\":").Append(N(m.GpuPower)).Append(",\"fan\":").Append(m.GpuFan)
+              .Append(",\"maxcpu\":").Append(N(m.CpuTempMax)).Append(",\"maxgpu\":").Append(N(m.GpuTempMax))
+              .Append(",\"gpumem\":").Append(N(m.GpuMemTemp)).Append(",\"volt\":").Append(N(m.CpuVolt))
+              .Append(",\"gpuvolt\":").Append(N(m.GpuVolt)).Append(",\"gpufanpct\":").Append(N(m.GpuFanPct))
+              .Append(",\"gpufanrpm\":").Append(N(m.GpuFanRpm)).Append(",\"gpucore\":").Append(N(m.GpuCoreMhz))
+              .Append(",\"gpumemclk\":").Append(N(m.GpuMemMhz))
               .Append(",\"src\":\"").Append(E(m.TempSrc)).Append("\"}");
-            sb.Append(",\"net\":{\"down\":").Append(N(m.NetDown)).Append(",\"up\":").Append(N(m.NetUp)).Append(",\"iface\":\"").Append(E(m.NetIface)).Append("\"}");
+            sb.Append(",\"net\":{\"down\":").Append(N(m.NetDown)).Append(",\"up\":").Append(N(m.NetUp))
+              .Append(",\"maxDown\":").Append(N(m.NetMaxDown)).Append(",\"maxUp\":").Append(N(m.NetMaxUp))
+              .Append(",\"ping\":").Append(N(m.NetPing)).Append(",\"loss\":").Append(N(m.NetLoss))
+              .Append(",\"gateway\":\"").Append(E(m.NetGateway)).Append("\",\"iface\":\"").Append(E(m.NetIface))
+              .Append("\",\"type\":\"").Append(E(m.NetType)).Append("\",\"speed\":").Append(N(m.NetLink))
+              .Append(",\"ip\":\"").Append(E(m.NetIp)).Append("\",\"mac\":\"").Append(E(m.NetMac))
+              .Append("\",\"totalRx\":").Append(N(m.NetTotalRx)).Append(",\"totalTx\":").Append(N(m.NetTotalTx)).Append("}");
             sb.Append(",\"disk\":{\"read\":").Append(N(m.DiskRead)).Append(",\"write\":").Append(N(m.DiskWrite)).Append(",\"used\":").Append(N(m.DiskUsed)).Append(",\"total\":").Append(N(m.DiskTotal)).Append(",\"name\":\"").Append(E(m.DiskName)).Append("\"}");
             sb.Append(",\"disks\":[");
             for (int i = 0; i < m.Disks.Count; i++)
@@ -1162,7 +1996,30 @@ namespace SnoopMon
                 if (i > 0) sb.Append(',');
                 sb.Append("{\"id\":\"").Append(E(d.Id)).Append("\",\"label\":\"").Append(E(d.Label)).Append("\",\"kind\":\"").Append(E(d.Kind))
                   .Append("\",\"total\":").Append(d.Total).Append(",\"free\":").Append(d.Free)
-                  .Append(",\"r\":").Append(N(d.Read)).Append(",\"w\":").Append(N(d.Write)).Append(",\"temp\":").Append(N(d.Temp)).Append("}");
+                  .Append(",\"r\":").Append(N(d.Read)).Append(",\"w\":").Append(N(d.Write)).Append(",\"temp\":").Append(N(d.Temp))
+                  .Append(",\"model\":\"").Append(E(d.Model)).Append("\",\"vendor\":\"").Append(E(d.Vendor))
+                  .Append("\",\"serial\":\"").Append(E(d.Serial)).Append("\",\"media\":\"").Append(E(d.Media))
+                  .Append("\",\"bus\":\"").Append(E(d.Bus)).Append("\",\"health\":\"").Append(E(d.Health))
+                  .Append("\",\"life\":").Append(N(d.Life)).Append(",\"wear\":").Append(N(d.Wear))
+                  .Append(",\"poweron\":").Append(N(d.PowerOn)).Append(",\"dataRead\":").Append(N(d.DataRead))
+                  .Append(",\"dataWritten\":").Append(N(d.DataWritten)).Append(",\"smarttemp\":").Append(N(d.SmartTemp))
+                  .Append(",\"rerr\":").Append(N(d.ReadErrors)).Append(",\"werr\":").Append(N(d.WriteErrors))
+                  .Append(",\"phys\":").Append(d.Phys).Append("}");
+            }
+            sb.Append("]");
+            sb.Append(",\"drives\":[");
+            for (int i = 0; i < m.Drives.Count; i++)
+            {
+                var d = m.Drives[i];
+                if (i > 0) sb.Append(',');
+                sb.Append("{\"index\":").Append(d.Index).Append(",\"model\":\"").Append(E(d.Model))
+                  .Append("\",\"vendor\":\"").Append(E(d.Vendor)).Append("\",\"serial\":\"").Append(E(d.Serial))
+                  .Append("\",\"size\":").Append(d.Size).Append(",\"media\":\"").Append(E(d.Media))
+                  .Append("\",\"bus\":\"").Append(E(d.Bus)).Append("\",\"health\":\"").Append(E(d.Health))
+                  .Append("\",\"letters\":\"").Append(E(d.Letters)).Append("\",\"temp\":").Append(N(d.Temp))
+                  .Append(",\"wear\":").Append(N(d.Wear)).Append(",\"life\":").Append(N(d.Life))
+                  .Append(",\"poweron\":").Append(N(d.PowerOn)).Append(",\"rerr\":").Append(N(d.ReadErrors))
+                  .Append(",\"werr\":").Append(N(d.WriteErrors)).Append("}");
             }
             sb.Append("]");
             sb.Append(",\"top\":[");
