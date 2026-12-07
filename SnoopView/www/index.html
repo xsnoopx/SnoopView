@@ -8511,7 +8511,7 @@
     h += row('Última leitura', 'idade do dado que está na tela agora', '<b style="color:' + (age != null && age > coll / 1000 * 3 ? '#ffb4a8' : '#9fe9ff') + ';font-size:8px">' + (age == null ? 'aguardando' : (age <= 1 ? 'agora mesmo' : 'há ' + age + ' s')) + '</b>');
     h += '</div>';
     h += '<div class="setnote"><b>Mínimo de 1 s por coleta.</b> Intervalos menores não deixam a tela mais viva: só repetem a mesma leitura e gastam CPU. ' +
-      'A coleta em 1 s usa cerca de 2,7% de um núcleo; em 2 s cai pela metade. O histórico local é gravado a cada ' +
+      'No PC de teste a coleta em 1 s usou 2,4% de um núcleo; em 10 s, 0,3%. O histórico local é gravado a cada ' +
       (state.hist ? state.hist.sampleSeconds : 30) + ' s, independente da coleta.</div>';
     h += '<div class="setfill"></div>' + notice();
     return h;
