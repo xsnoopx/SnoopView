@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- Snoop View 3.0 — etapa 18: central de opções em cartões, três idiomas, texto de 88% a 124% e ícone escolhido por cartão -->
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
@@ -285,6 +286,39 @@
   .offline { position:fixed; top:0; left:0; right:0; bottom:0; z-index:9; display:none; place-items:center;
     background:rgba(8,7,15,.93); color:#f87171; font-size:15px; letter-spacing:.3px; }
   .offline.on { display:grid; }
+  /* ================= Etapa 18 — leitura confortável em 1024x600 ================= */
+  /* a central e as seções também respondem ao botão − / + do cabeçalho */
+  #v8 { --sf18: var(--sv-fs,1); }
+  #v8 .setrail button span { font-size:calc(10.8px * var(--sf18)); }
+  #v8 .setrail button s { font-size:calc(8px * var(--sf18)); }
+  #v8 #setPane h3 { font-size:calc(15px * var(--sf18)); }
+  #v8 #setPane .lead { font-size:calc(10.2px * var(--sf18)); }
+  #v8 #setPane .optlead { font-size:calc(9.6px * var(--sf18)); }
+  #v8 #setPane .optt b { font-size:calc(13px * var(--sf18)); }
+  #v8 #setPane .optt s { font-size:calc(9.9px * var(--sf18)); }
+  #v8 #setPane .setseg button { font-size:calc(10.5px * var(--sf18)); }
+  #v8 #setPane .setpick button { font-size:calc(10.2px * var(--sf18)); }
+  #v8 #setPane .optopen { font-size:calc(9.2px * var(--sf18)); }
+  #v8 #setPane .lb { font-size:calc(9.6px * var(--sf18)); }
+  #v8 #setPane .setrow .lb { font-size:calc(11.2px * var(--sf18)); }
+  #v8 #setPane .setnote { font-size:calc(9.1px * var(--sf18)); }
+  #v8 #setPane .setval, #v8 #setPane .sethero s { font-size:calc(9.4px * var(--sf18)); }
+  #v8 #setPane .sethero b { font-size:calc(13px * var(--sf18)); }
+  #v8 #setPane .optfoot .lb, #v8 #setPane .optfoot s { font-size:calc(9.2px * var(--sf18)); }
+  #v8 .settip, #v8 .setfill { font-size:calc(8.6px * var(--sf18)); }
+  /* o estúdio também acompanha o tamanho escolhido */
+  #v4 .s8title b { font-size:calc(14px * var(--sv-fs,1)); }
+  #v4 .s8title .k { font-size:calc(7.5px * var(--sv-fs,1)); }
+  #v4 .s8row .lb { font-size:calc(8.8px * var(--sv-fs,1)); }
+  #v4 .s8btn { font-size:calc(9.4px * var(--sv-fs,1)); }
+  #v4 .s8seg button, #v4 .s8tabs button { font-size:calc(8.9px * var(--sv-fs,1)); }
+  #v4 .s8note { font-size:calc(8.2px * var(--sv-fs,1)); }
+  #v4 .s8val { font-size:calc(8.8px * var(--sv-fs,1)); }
+  #v4 .s8themegrid button { font-size:calc(8.2px * var(--sv-fs,1)); }
+  #v4 .s8hint { font-size:calc(9px * var(--sv-fs,1)); }
+  /* 124%: a coluna de seções fica mais larga e mais enxuta para caber inteira */
+  body.fs-xl .setrail { flex-basis:calc(234px * var(--st,1.22)); gap:3px; }
+  body.fs-xl .setrail button { padding:4px 7px; margin-bottom:1px; }
 </style>
 <style id="glass2">
   /* =========================================================================
@@ -439,7 +473,7 @@
   .temp .ss.bad { color:#ff9a9a; }
   #sensBadge { cursor:pointer; }
   #sensBadge.warn { color:#ffcf7a; }
-  .schip { font-style:normal; font-size:6.8px; font-weight:700; letter-spacing:.3px; padding:2px 6px; border-radius:20px; border:1px solid rgba(127,216,234,.25); color:#8ff6e4; background:rgba(34,211,238,.07); white-space:nowrap; }
+  .schip { font-style:normal; font-size:calc(6.8px * var(--st,1.22)); font-weight:700; letter-spacing:.3px; padding:2px 6px; border-radius:20px; border:1px solid rgba(127,216,234,.25); color:#8ff6e4; background:rgba(34,211,238,.07); white-space:nowrap; }
   .schip.warn { color:#ffd166; border-color:rgba(251,191,36,.3); background:rgba(251,191,36,.07); }
   .schip.bad { color:#ff9a9a; border-color:rgba(255,107,107,.3); background:rgba(255,107,107,.07); }
   .schip s { text-decoration:none; color:#7f8db5; margin-left:4px; font-weight:600; }
@@ -1290,21 +1324,32 @@
     color:#6ff0ff; background:rgba(34,211,238,.12); border:1px solid rgba(34,211,238,.24); }
   .seticon svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
   .setcopy { min-width:0; }
-  .setcopy .dl { display:block; color:#6f8ba8; font-size:6.2px; font-weight:700; letter-spacing:1.2px; text-transform:uppercase; }
-  .setcopy h2 { margin-top:2px; font-size:14.5px; font-weight:700; letter-spacing:.2px; color:#eef7ff; }
-  .setcopy p { margin-top:2px; color:#8aa1bd; font-size:7.4px; line-height:1.3; }
+  .setcopy .dl { display:block; color:#6f8ba8; font-size:calc(6.2px * var(--st,1.22)); font-weight:700; letter-spacing:1.2px; text-transform:uppercase; }
+  .setcopy h2 { margin-top:2px; font-size:calc(14.5px * var(--st,1.22)); font-weight:700; letter-spacing:.2px; color:#eef7ff; }
+  .setcopy p { margin-top:2px; color:#8aa1bd; font-size:calc(7.4px * var(--st,1.22)); line-height:1.3; }
   .setcopy p b { color:#9fe9ff; font-weight:600; }
   .setfoot { flex:0 0 auto; margin-left:auto; padding-left:14px; text-align:right; }
-  .setfoot span { display:block; color:#6f8ba8; font-size:6.2px; font-weight:700; letter-spacing:1.1px; text-transform:uppercase; }
-  .setfoot b { display:block; margin-top:1px; color:#bfe9ff; font-size:8.4px; font-weight:600; }
+  .setfoot span { display:block; color:#6f8ba8; font-size:calc(6.2px * var(--st,1.22)); font-weight:700; letter-spacing:1.1px; text-transform:uppercase; }
+  .setfoot b { display:block; margin-top:1px; color:#bfe9ff; font-size:calc(8.4px * var(--st,1.22)); font-weight:600; }
   .setfoot b + span { margin-top:5px; }
   .setbody { flex:1 1 auto; min-height:0; display:flex; margin-top:8px; }
-  .setrail { flex:0 0 148px; min-height:0; display:flex; flex-direction:column; overflow-y:auto; padding-right:7px; scrollbar-width:none; -ms-overflow-style:none; }
+  .setrail { flex:0 0 calc(212px * var(--st,1.22)); min-height:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr));
+    grid-auto-rows:min-content; gap:calc(4px * var(--st,1.22)); overflow-y:auto; padding-right:6px; align-content:start;
+    scrollbar-width:none; -ms-overflow-style:none; }
   .setrail::-webkit-scrollbar, .setpane::-webkit-scrollbar { width:0; height:0; }
   .setrail button { position:relative; display:flex; align-items:center; margin-bottom:2px; padding:5px 8px; border:1px solid rgba(138,182,255,.09);
     border-radius:9px; background:rgba(120,170,255,.03); color:#93a8c6; cursor:pointer; text-align:left;
-    font:600 8.2px/1.1 'Segoe UI',Roboto,sans-serif; letter-spacing:.2px; transition:background .16s, color .16s, border-color .16s; }
-  .setrail button s { display:block; margin-top:1px; color:#5c7592; font-size:6.1px; font-weight:600; text-decoration:none; letter-spacing:.2px; }
+    font:600 calc(8.2px * var(--st,1.22))/1.18 'Segoe UI',Roboto,sans-serif; letter-spacing:.2px; transition:background .16s, color .16s, border-color .16s; }
+  .setrail button { display:flex; align-items:center; padding:calc(4px * var(--st,1.22)) calc(6px * var(--st,1.22)); }
+  .setrail button .railico { width:calc(17px * var(--st,1.22)); height:calc(17px * var(--st,1.22)); margin-right:calc(6px * var(--st,1.22)); }
+  .setrail button .railico { flex:0 0 auto; display:grid; place-items:center; width:calc(20px * var(--st,1.22)); height:calc(20px * var(--st,1.22));
+    margin-right:calc(7px * var(--st,1.22)); border-radius:7px; background:rgba(120,170,255,.07); border:1px solid rgba(138,182,255,.10); }
+  .setrail button .railico svg { width:calc(12px * var(--st,1.22)); height:calc(12px * var(--st,1.22)); fill:none; stroke:#7f93b4; stroke-width:1.7;
+    stroke-linecap:round; stroke-linejoin:round; }
+  .setrail button.on .railico { background:rgba(34,211,238,.14); border-color:rgba(34,211,238,.30); }
+  .setrail button.on .railico svg { stroke:#6ff0ff; }
+  .setrail button > span { flex:1 1 auto; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .setrail button s { display:block; margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:#5c7592; font-size:calc(6.1px * var(--st,1.22)); font-weight:600; text-decoration:none; letter-spacing:.2px; }
   .setrail button.on { color:#e8fdff; border-color:rgba(34,211,238,.34); background:rgba(34,211,238,.12); }
   .setrail button.on s { color:#7fd6c8; }
   .setrail button:active { background:rgba(34,211,238,.18); }
@@ -1312,52 +1357,133 @@
     scrollbar-width:none; -ms-overflow-style:none;
     border:1px solid rgba(138,182,255,.12); background:linear-gradient(160deg,rgba(17,29,49,.86),rgba(8,15,27,.82));
     box-shadow:0 10px 26px rgba(0,0,0,.24), inset 0 1px 0 rgba(255,255,255,.05); }
-  .setpane h3 { color:#d7f2ff; font-size:11.5px; font-weight:700; letter-spacing:.2px; }
-  .setpane .lead { margin-top:3px; color:#8299b6; font-size:7.6px; line-height:1.42; }
+  .setpane h3 { color:#d7f2ff; font-size:calc(11.5px * var(--st,1.22)); font-weight:700; letter-spacing:.2px; }
+  .setpane .lead { margin-top:3px; color:#8299b6; font-size:calc(7.6px * var(--st,1.22)); line-height:1.42; }
   .setgrp { margin-top:10px; }
   .setrow { display:flex; align-items:center; padding:9px 0; border-top:1px solid rgba(138,182,255,.075); }
-  .setrow .lb { flex:1 1 auto; min-width:0; color:#b0c5e0; font-size:8.6px; font-weight:600; letter-spacing:.15px; }
-  .setrow .lb s { display:block; margin-top:3px; color:#647d9a; font-size:6.9px; font-weight:500; text-decoration:none; line-height:1.3; }
+  .setrow .lb { flex:1 1 auto; min-width:0; color:#b0c5e0; font-size:calc(8.6px * var(--st,1.22)); font-weight:600; letter-spacing:.15px; }
+  .setrow .lb s { display:block; margin-top:3px; color:#647d9a; font-size:calc(6.9px * var(--st,1.22)); font-weight:500; text-decoration:none; line-height:1.3; }
   .setrow .ctl { flex:0 0 auto; display:flex; align-items:center; margin-left:9px; }
   .setseg { display:flex; padding:2px; border-radius:8px; border:1px solid rgba(138,182,255,.1); background:rgba(120,170,255,.035); }
-  .setseg button { min-width:40px; padding:5px 9px; border:0; border-radius:6px; background:transparent; color:#8ea6c4; cursor:pointer;
-    font:600 7.8px/1 'Segoe UI',Roboto,sans-serif; letter-spacing:.3px; }
+  .setseg button { min-width:calc(40px * var(--st,1.22)); padding:5px 9px; border:0; border-radius:6px; background:transparent; color:#8ea6c4; cursor:pointer;
+    font:600 calc(7.8px * var(--st,1.22))/1.1 'Segoe UI',Roboto,sans-serif; letter-spacing:.3px; }
   .setseg button + button { margin-left:2px; }
   .setseg button.on { color:#04141b; background:linear-gradient(115deg,#2ee6c5,#22d3ee); box-shadow:0 0 12px rgba(46,230,197,.2); }
   .setseg button:disabled { opacity:.34; cursor:default; }
   .setsw { display:flex; align-items:center; cursor:pointer; }
-  .setsw i { width:34px; height:18px; border-radius:999px; border:1px solid rgba(138,182,255,.18); background:rgba(120,170,255,.08); position:relative; transition:background .18s, border-color .18s; }
-  .setsw i::after { content:''; position:absolute; left:2px; top:2px; width:12px; height:12px; border-radius:50%; background:#7f93b4; transition:transform .18s, background .18s; }
+  .setsw i { width:calc(34px * var(--st,1.22)); height:calc(18px * var(--st,1.22)); border-radius:999px; border:1px solid rgba(138,182,255,.18); background:rgba(120,170,255,.08); position:relative; transition:background .18s, border-color .18s; }
+  .setsw i::after { content:''; position:absolute; left:2px; top:2px; width:calc(12px * var(--st,1.22)); height:calc(12px * var(--st,1.22)); border-radius:50%; background:#7f93b4; transition:transform .18s, background .18s; }
   .setsw.on i { background:rgba(46,230,197,.26); border-color:rgba(46,230,197,.5); }
-  .setsw.on i::after { transform:translateX(16px); background:#6fffdc; box-shadow:0 0 10px rgba(46,230,197,.6); }
+  .setsw.on i::after { transform:translateX(calc(16px * var(--st,1.22))); background:#6fffdc; box-shadow:0 0 10px rgba(46,230,197,.6); }
   .setfill { flex:1 1 auto; min-height:0; }
   .setnote { margin-top:8px; padding:7px 9px; border-radius:9px; border:1px solid rgba(138,182,255,.1); background:rgba(120,170,255,.04);
-    color:#7d94b1; font-size:6.8px; line-height:1.45; }
+    color:#7d94b1; font-size:calc(6.8px * var(--st,1.22)); line-height:1.45; }
   .setnote b { color:#9fe9ff; font-weight:600; }
   .setbtns { display:flex; flex-wrap:wrap; margin-top:9px; }
   .setbtns button { margin:0 6px 6px 0; padding:6px 10px; border-radius:8px; cursor:pointer; border:1px solid rgba(138,182,255,.16);
-    background:rgba(140,180,255,.06); color:#c3d7f4; font:600 7.8px/1 'Segoe UI',Roboto,sans-serif; letter-spacing:.3px; }
+    background:rgba(140,180,255,.06); color:#c3d7f4; font:600 calc(7.8px * var(--st,1.22))/1.1 'Segoe UI',Roboto,sans-serif; letter-spacing:.3px; }
   .setbtns button:active { background:rgba(34,211,238,.18); }
   .setbtns button.pri { color:#04141b; border-color:transparent; background:linear-gradient(115deg,#2ee6c5,#22d3ee); }
   .setbtns button.dng { color:#ffc9c9; border-color:rgba(255,120,120,.3); background:rgba(255,90,90,.1); }
   .setrow .ctl button.tiny { padding:5px 9px; border-radius:7px; cursor:pointer; border:1px solid rgba(138,182,255,.16);
-    background:rgba(140,180,255,.06); color:#c3d7f4; font:600 7.4px/1 'Segoe UI',Roboto,sans-serif; }
-  .setmsg { margin-top:6px; color:#8fd8c8; font-size:7px; min-height:9px; }
+    background:rgba(140,180,255,.06); color:#c3d7f4; font:600 calc(7.4px * var(--st,1.22))/1.1 'Segoe UI',Roboto,sans-serif; }
+  .setmsg { margin-top:6px; color:#8fd8c8; font-size:calc(7px * var(--st,1.22)); min-height:9px; }
   .setmsg.bad { color:#ffb4a8; }
   .setpick { display:flex; flex-wrap:wrap; margin-top:7px; }
   .setpick button { margin:0 4px 4px 0; padding:5px 8px; border-radius:7px; cursor:pointer; border:1px solid rgba(138,182,255,.12);
-    background:rgba(120,170,255,.04); color:#9fb4d2; font:600 7.4px/1 'Segoe UI',Roboto,sans-serif; }
+    background:rgba(120,170,255,.04); color:#9fb4d2; font:600 calc(7.4px * var(--st,1.22))/1.1 'Segoe UI',Roboto,sans-serif; }
   .setpick button.on { color:#d9fff6; border-color:rgba(46,230,197,.34); background:rgba(46,230,197,.08); }
   .setpick button.del { color:#ffc0c0; border-color:rgba(255,120,120,.28); }
-  .setsel { height:27px; max-width:150px; padding:0 5px; border-radius:7px; border:1px solid rgba(138,182,255,.18);
-    background:rgba(10,20,36,.9); color:#dcecff; font:600 8px/1 'Segoe UI',Roboto,sans-serif; outline:none; }
+  .setsel { height:calc(27px * var(--st,1.22)); max-width:calc(150px * var(--st,1.22)); padding:0 5px; border-radius:7px; border:1px solid rgba(138,182,255,.18);
+    background:rgba(10,20,36,.9); color:#dcecff; font:600 calc(8px * var(--st,1.22))/1.1 'Segoe UI',Roboto,sans-serif; outline:none; }
   .setsel option { background:#0a1220; color:#dcecff; }
   .setrange { display:flex; align-items:center; }
-  .setrange input { width:104px; height:18px; accent-color:#2ee6c5; }
-  .setrange output { min-width:32px; margin-left:7px; color:#9fe9ff; font:700 8px/1 'Segoe UI',Roboto,sans-serif; text-align:right; }
+  .setrange input { width:calc(104px * var(--st,1.22)); max-height:calc(20px * var(--st,1.22)); accent-color:#2ee6c5; }
+  .setrange output { min-width:32px; margin-left:7px; color:#9fe9ff; font:700 calc(8px * var(--st,1.22))/1 'Segoe UI',Roboto,sans-serif; text-align:right; }
   body.light .setsel { background:rgba(255,255,255,.7); color:#34526e; border-color:rgba(20,50,80,.16); }
   body.light .setsel option { background:#fff; color:#34526e; }
   body.lite .sethero, body.lite .setpane { box-shadow:none; }
+  /* ================= Etapa 18 — texto legível, ícones dos cartões e central de opções ================= */
+  /* escala do texto de todo o painel: --sv-fs vem do botão − / + (0,88 a 1,24) */
+  .tag { font-size:calc(9px * var(--sv-fs,1)); }
+  .kv { font-size:calc(10.5px * var(--sv-fs,1)); }
+  .temp b { font-size:calc(15px * var(--sv-fs,1)); }
+  .temp .tpw { font-size:calc(9px * var(--sv-fs,1)); }
+  .temp .ss { font-size:calc(8px * var(--sv-fs,1)); }
+  .micro { font-size:calc(7.8px * var(--sv-fs,1)); }
+  .ring .val i, .val i { font-size:calc(7.5px * var(--sv-fs,1)); }
+  .bar { height:calc(6px * var(--sv-fs,1)); }
+  body.fs-xl .label, body.fs-xl .s8title b { letter-spacing:1.4px; }
+  /* ícone do cartão: silhueta em svg, grande o bastante para ler de longe */
+  .head .cic { flex:0 0 auto; display:grid; place-items:center; width:calc(21px * var(--sv-fs,1)); height:calc(21px * var(--sv-fs,1));
+    margin-right:calc(6px * var(--sv-fs,1)); border-radius:7px; color:var(--accent,#22d3ee); background:rgba(255,255,255,.06);
+    border:1px solid rgba(255,255,255,.09); box-shadow:0 0 12px -2px var(--accent,#22d3ee); }
+  .head .cic svg { width:calc(14px * var(--sv-fs,1)); height:calc(14px * var(--sv-fs,1)); fill:none; stroke:currentColor;
+    stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+  body.light .head .cic { background:rgba(20,50,80,.06); border-color:rgba(20,50,80,.12); box-shadow:none; }
+  /* o 'T' do termômetro virou ícone de verdade, maior, dentro da pílula da temperatura */
+  .temp .ticon { width:auto; display:inline-flex; align-items:center; margin-right:calc(3px * var(--sv-fs,1)); }
+  .temp .ticon svg { width:calc(13px * var(--sv-fs,1)); height:calc(13px * var(--sv-fs,1)); fill:none; stroke:currentColor;
+    stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+  body.light .temp .ticon { color:#0e7490; }
+  /* central de opções: cartões pequenos, cada um com o seu liga-desliga */
+  .optgrid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:calc(6px * var(--st,1.05)); margin-top:6px; align-items:start; }
+  /* texto no máximo: o cabeçalho encurta em vez de empurrar as abas */
+  body.fs-xl .brand .title .sub { display:none; }
+  body.fs-xl .brand .title b { font-size:calc(13px * var(--sv-fs,1)); }
+  body.fs-xl .views button { padding-left:calc(7px * var(--sv-fs,1)); padding-right:calc(7px * var(--sv-fs,1)); }
+  body.fs-xl .fsgroup b { font-size:calc(8.4px * var(--sv-fs,1)); }
+  /* 124%: o cartão de memória tem duas barras e mais uma linha; aperta o ritmo só nele */
+  body.fs-xl #c-mem .col { justify-content:space-between; }
+  body.fs-xl #c-mem .kv.temprow { margin-top:0; }
+  body.fs-xl #c-mem .bar { min-height:4px; }
+  body.fs-xl #c-mem .spark { height:calc(18px * var(--sv-fs,1)); }
+  body.fs-xl #c-mem .spark.thin { display:none; }
+  .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); border:0; white-space:nowrap; }
+  .optlead { margin:0 0 7px; color:#8299b6; font-size:calc(8px * var(--st,1.1)); line-height:1.4; }
+  .optcard { position:relative; border-radius:11px; padding:7px 8px 8px; border:1px solid rgba(138,182,255,.13);
+    background:linear-gradient(165deg,rgba(20,34,56,.72),rgba(9,16,29,.62)); min-width:0; }
+  .optcard.on { border-color:rgba(34,211,238,.34); box-shadow:0 0 0 1px rgba(34,211,238,.10), 0 10px 24px -18px rgba(34,211,238,.8); }
+  .optcard.off .optctl, .optcard.off .optfoot { opacity:.5; }
+  .opthead { display:flex; align-items:center; min-height:calc(26px * var(--st,1.1)); }
+  .optcard .oico { flex:0 0 auto; display:grid; place-items:center; width:calc(30px * var(--st,1.1)); height:calc(30px * var(--st,1.1));
+    margin-right:calc(9px * var(--st,1.1)); border-radius:10px; color:#6ff0ff; background:rgba(34,211,238,.12); border:1px solid rgba(34,211,238,.24); }
+  .optcard .oico svg { width:calc(18px * var(--st,1.1)); height:calc(18px * var(--st,1.1)); fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+  .optcard.off .oico { color:#7f93b4; background:rgba(120,170,255,.06); border-color:rgba(138,182,255,.12); }
+  .optt { flex:1 1 auto; min-width:0; }
+  .optt b { display:block; color:#eef7ff; font-size:calc(11px * var(--st,1.1)); font-weight:700; letter-spacing:.2px; line-height:1.15; }
+  .optt s { display:block; margin-top:2px; color:#8ea4c0; font-size:calc(8.4px * var(--st,1.1)); font-weight:600; text-decoration:none; letter-spacing:.2px; line-height:1.25; }
+  .optcard .setsw { margin-left:calc(7px * var(--st,1.1)); flex:0 0 auto; }
+  .optctl { margin-top:calc(7px * var(--st,1.1)); }
+  .optctl .setseg button { flex:1 1 auto; min-width:0; padding:7px 4px; font-size:calc(9px * var(--st,1.1)); }
+  .optctl .setseg { display:flex; width:100%; }
+  .optctl .setpick { margin-top:0; }
+  .optctl .setpick button { flex:1 1 auto; text-align:center; padding:7px 5px; font-size:calc(8.6px * var(--st,1.1)); }
+  .optfoot { display:flex; align-items:center; justify-content:space-between; margin-top:calc(6px * var(--st,1.1)); }
+  .optfoot .lb { flex:1 1 auto; min-width:0; color:#b0c5e0; font-size:calc(8px * var(--st,1.1)); font-weight:600; }
+  .optfoot .lb s { display:block; margin-top:1px; color:#647d9a; font-size:calc(6.8px * var(--st,1.1)); font-weight:500; text-decoration:none; }
+  .optfoot .ctl { flex:0 0 auto; margin-left:7px; display:flex; align-items:center; }
+  .optopen { margin-top:calc(6px * var(--st,1.1)); width:100%; padding:6px 6px; border-radius:8px; cursor:pointer;
+    border:1px solid rgba(138,182,255,.18); background:rgba(140,180,255,.07); color:#cfe5fa;
+    font:600 calc(7.6px * var(--st,1.1))/1.1 'Segoe UI',Roboto,sans-serif; letter-spacing:.3px; }
+  .optopen:active { background:rgba(34,211,238,.18); }
+  .optsum { margin-top:6px; color:#7f93b3; font-size:calc(7.4px * var(--st,1.1)); }
+  .optsum b { color:#9fe9ff; font-weight:700; }
+  body.light .optcard { background:linear-gradient(165deg,rgba(255,255,255,.86),rgba(238,245,252,.8)); border-color:rgba(20,50,80,.13); }
+  body.light .optt b { color:#16344d; }
+  body.light .optt s, body.light .optfoot .lb { color:#4d6a86; }
+  /* - / + do tamanho do texto, no cabeçalho ao lado da engrenagem */
+  .hbtn.fsbtn { width:auto; min-width:0; padding:0 4px; }
+  .fsgroup { display:none; align-items:center; height:26px; margin-right:6px; border-radius:9px;
+    border:1px solid rgba(138,182,255,.16); background:rgba(140,180,255,.06); }
+  body.fontstep .fsgroup { display:inline-flex; }
+  .fsgroup button { width:22px; height:24px; border:0; background:transparent; color:#cfe5fa; font:700 13px/1 'Segoe UI',sans-serif; cursor:pointer; padding:0; }
+  .fsgroup button:disabled { opacity:.35; cursor:default; }
+  .fsgroup b { min-width:26px; text-align:center; color:#9fe9ff; font:700 9px/1 'Segoe UI',sans-serif; letter-spacing:.2px; }
+  body.light .fsgroup { border-color:rgba(20,50,80,.16); background:rgba(255,255,255,.6); }
+  body.light .fsgroup button, body.light .fsgroup b { color:#16344d; }
+  @keyframes flashcard { 0% { box-shadow:0 0 0 0 rgba(34,211,238,.55); } 70% { box-shadow:0 0 0 8px rgba(34,211,238,0); } 100% { box-shadow:0 0 0 0 rgba(34,211,238,0); } }
+  .optcard.flash { animation:flashcard .9s ease-out 2; }
   body.light .sethero, body.light .setpane { border-color:rgba(20,50,80,.13); background:linear-gradient(160deg,rgba(255,255,255,.9),rgba(238,245,252,.86)); }
   body.light .setcopy h2, body.light .setpane h3, body.light .setrow .lb { color:#16344d; }
   body.light .setcopy p, body.light .setpane .lead, body.light .setrow .lb s, body.light .setnote { color:#4d6a86; }
@@ -1466,7 +1592,7 @@
   body.lhmode #alerts { display:none; }
   body.lite #localHistory { -webkit-backdrop-filter:none; backdrop-filter:none; background:rgba(2,7,12,.94); }
   body.lite .lhbox { background:#06131c; }
-  /* ================= Etapa 08 - Studio visual ================= */
+  /* ================= Etapa 08 - Estúdio visual ================= */
   :root { --sv-radius:16px; --sv-blur:4px; --sv-glow:1; --sv-surface:rgba(10,18,33,.54); --sv-line:rgba(255,255,255,.1); }
   body { background-color:var(--sv-bg,#05080f); }
   .card { border-radius:var(--sv-radius); background:linear-gradient(160deg, rgba(255,255,255,.075), rgba(255,255,255,.02) 55%, rgba(255,255,255,.012)), var(--sv-surface); border-color:var(--sv-line); -webkit-backdrop-filter:blur(var(--sv-blur)); backdrop-filter:blur(var(--sv-blur)); }
@@ -1605,6 +1731,7 @@
   .s8range input::-webkit-slider-runnable-track { height:3px; border-radius:3px; background:rgba(140,180,255,.18); }
   .s8range input::-webkit-slider-thumb { -webkit-appearance:none; width:12px; height:12px; border-radius:50%; background:#64e9ff; margin-top:-4.5px; box-shadow:0 0 8px rgba(34,211,238,.6); }
   .s8val { width:34px; flex:0 0 auto; text-align:right; font:600 8.5px/1 'Segoe UI',Roboto,sans-serif; color:#cfe5fa; font-variant-numeric:tabular-nums; }
+  #stIconCard { width:auto; max-width:58%; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font-size:8px; color:#9fc0dd; }
   .s8toggle { display:flex; align-items:center; cursor:pointer; }
   .s8toggle .sw { width:29px; height:16px; border-radius:999px; background:rgba(255,255,255,.1); position:relative; margin-left:7px; }
   .s8toggle .sw::after { content:''; position:absolute; top:2px; left:2px; width:12px; height:12px; border-radius:50%; background:#7e92b2; transition:left .18s,background .18s; }
@@ -1769,9 +1896,10 @@
       </div>
     </div>
     <div class="status">
-      <div class="views" id="views"><button data-v="0" class="on">painel</button><button data-v="1">detalhes</button><button data-v="2">sistema</button><button data-v="3">studio</button><button data-v="4">controles</button><button data-v="5">diagnóstico</button><button data-v="6">exportar</button></div>
+      <div class="views" id="views"><button data-v="0" class="on">painel</button><button data-v="1">detalhes</button><button data-v="2">sistema</button><button data-v="3">estúdio</button><button data-v="4">controles</button><button data-v="5">diagnóstico</button><button data-v="6">exportar</button></div>
       <button class="live" id="alertOpen" type="button" title="central de alertas" aria-label="abrir central de alertas"><span class="dot"></span><span>ao vivo</span><b class="abadge" id="alertBadge">0</b></button>
       <span class="clock" id="clock">--:--</span>
+      <div class="fsgroup" id="fsGroup"><button type="button" id="fsMinus" title="diminuir o texto de todo o painel" aria-label="diminuir o texto">−</button><b id="fsVal">100%</b><button type="button" id="fsPlus" title="aumentar o texto de todo o painel" aria-label="aumentar o texto">+</button></div>
       <button class="hbtn" id="btnSet" title="configurações" aria-label="configurações"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
       <button class="hbtn" id="btnFull" title="tela cheia" aria-label="tela cheia"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
       <button class="hbtn" id="btnRest" title="modo descanso" aria-label="modo descanso"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
@@ -1846,7 +1974,7 @@
 
   <main id="v1">
     <section class="card" id="c-cpu" style="--accent:#22d3ee">
-      <div class="head"><span class="label">Processador</span><em class="st" data-st="cpu"></em><span class="tag" id="cpu-tag">—</span></div>
+      <div class="head"><span class="label">processador</span><em class="st" data-st="cpu"></em><span class="tag" id="cpu-tag">—</span></div>
       <div class="body">
         <div class="ring">
           <svg viewBox="0 0 92 92"><circle class="track" cx="46" cy="46" r="38" fill="none" stroke-width="7.5"></circle>
@@ -1856,14 +1984,14 @@
         <div class="col">
           <div class="cores" id="cores"></div>
           <div class="kv"><span id="cpu-freq">—</span><span id="cpu-peak">—</span></div>
-          <div class="temp"><span class="ticon">T</span><b id="cpu-temp">—</b><i data-tu>°C</i><s class="ss" id="cpu-temp-ss"></s><span class="tpw" id="cpu-pw"></span></div>
+          <div class="temp"><span class="ticon" aria-label="temperatura">T</span><b id="cpu-temp">—</b><i data-tu>°C</i><s class="ss" id="cpu-temp-ss"></s><span class="tpw" id="cpu-pw"></span></div>
           <div class="micro" id="cpu-mini">—</div>
         </div>
       </div>
     </section>
 
     <section class="card" id="c-mem" style="--accent:#2ee6c5">
-      <div class="head"><span class="label">Memória</span><em class="st" data-st="mem"></em><span class="tag" id="mem-tag">—</span></div>
+      <div class="head"><span class="label">memória</span><em class="st" data-st="mem"></em><span class="tag" id="mem-tag">—</span></div>
       <div class="body">
         <div class="ring">
           <svg viewBox="0 0 92 92"><circle class="track" cx="46" cy="46" r="38" fill="none" stroke-width="7.5"></circle>
@@ -1883,7 +2011,7 @@
     </section>
 
     <section class="card" id="c-gpu" style="--accent:#ff9640">
-      <div class="head"><span class="label">Placa de vídeo</span><em class="st" data-st="gpu"></em><span class="tag" id="gpu-tag">—</span></div>
+      <div class="head"><span class="label">placa de vídeo</span><em class="st" data-st="gpu"></em><span class="tag" id="gpu-tag">—</span></div>
       <div class="body">
         <div class="ring">
           <svg viewBox="0 0 92 92"><circle class="track" cx="46" cy="46" r="38" fill="none" stroke-width="7.5"></circle>
@@ -1893,14 +2021,14 @@
         <div class="col">
           <canvas class="spark" id="gpu-spark"></canvas>
           <div class="kv"><span>engine 3D</span><b id="gpu-model">—</b></div>
-          <div class="temp hot"><span class="ticon">T</span><b id="gpu-temp">—</b><i data-tu>°C</i><s class="ss" id="gpu-temp-ss"></s><span class="tpw" id="gpu-hot"></span></div>
+          <div class="temp hot"><span class="ticon" aria-label="temperatura">T</span><b id="gpu-temp">—</b><i data-tu>°C</i><s class="ss" id="gpu-temp-ss"></s><span class="tpw" id="gpu-hot"></span></div>
           <div class="micro" id="gpu-mini">—</div>
         </div>
       </div>
     </section>
 
     <section class="card net" id="c-net" style="--accent:#4f8bff">
-      <div class="head"><span class="label">Rede</span><span class="tag" id="net-tag">—</span></div>
+      <div class="head"><span class="label">rede</span><span class="tag" id="net-tag">—</span></div>
       <div class="body">
         <div class="col">
           <div class="rates">
@@ -1914,7 +2042,7 @@
     </section>
 
     <section class="card" id="c-disk" style="--accent:#ffb545">
-      <div class="head"><span class="label">Armazenamento</span><em class="st" data-st="disk"></em><span class="tag" id="disk-tag">—</span></div>
+      <div class="head"><span class="label">armazenamento</span><em class="st" data-st="disk"></em><span class="tag" id="disk-tag">—</span></div>
       <div class="body" style="flex-direction:column; align-items:stretch">
         <div id="disk-one" style="display:flex; flex-direction:column; flex:1 1 auto; min-height:0">
         <div class="dmain">
@@ -1941,13 +2069,13 @@
     </section>
 
     <section class="card" id="c-proc" style="--accent:#6f8cff">
-      <div class="head"><span class="label">Processos</span><span class="tag">top 5 por cpu</span></div>
+      <div class="head"><span class="label">processos</span><span class="tag">top 5 por cpu</span></div>
       <div class="body">
         <div class="procs" id="procs"></div>
       </div>
     </section>
     <section class="card w-clock" id="c-clock" style="--accent:#22d3ee; display:none">
-      <div class="head"><span class="label">Relógio</span><span class="tag">local</span></div>
+      <div class="head"><span class="label">relógio</span><span class="tag">local</span></div>
       <div class="body wclockbody">
         <div class="wclock-time" id="wclock-time">--:--<small>--</small></div>
         <div class="wclock-date" id="wclock-date">—</div>
@@ -1956,7 +2084,7 @@
     </section>
 
     <section class="card" id="c-temps" style="--accent:#ffb545; display:none">
-      <div class="head"><span class="label">Temperaturas</span><span class="tag" id="sensBadge" role="button" tabindex="0" title="sensores e operação offline">sensores —</span></div>
+      <div class="head"><span class="label">temperaturas</span><span class="tag" id="sensBadge" role="button" tabindex="0" title="sensores e operação offline">sensores —</span></div>
       <div class="body" style="flex-direction:column; align-items:stretch">
         <div class="wtemps">
           <div class="wt" id="wt-cpu-row"><span>processador</span><b><span id="wt-cpu">—</span><i data-tu>°C</i></b></div>
@@ -1968,7 +2096,7 @@
     </section>
 
     <section class="card" id="c-charts" style="--accent:#4f8bff; display:none">
-      <div class="head"><span class="label">Gráficos</span><span class="tag">histórico 1 s</span></div>
+      <div class="head"><span class="label">gráficos</span><span class="tag">histórico 1 s</span></div>
       <div class="body">
         <div class="wcharts">
           <div class="wch ccpu"><span>CPU</span><canvas class="wspark" id="wc-cpu"></canvas></div>
@@ -1979,7 +2107,7 @@
     </section>
 
     <section class="card" id="c-alerts" style="--accent:#fbbf24; display:none">
-      <div class="head"><span class="label">Alertas</span><span class="tag">central local</span></div>
+      <div class="head"><span class="label">alertas</span><span class="tag">central local</span></div>
       <div class="body walertbody">
         <div class="walerttop"><b id="wa-count">0</b><span>ativos</span><em id="wa-state">tudo no limite</em></div>
         <div class="walertlist" id="wa-list"><div class="none">nenhuma ocorrência ativa</div></div>
@@ -2059,8 +2187,8 @@
   <main id="v4" class="studio2 hidden">
     <section class="card s8left">
       <div class="s8top">
-        <div class="s8title"><span class="k">editor visual</span><b>Studio</b><span class="s8count" id="st-count">—</span><span class="s8free" id="stFree">— livres</span></div>
-        <div class="s8tools"><button type="button" class="s8btn ghost" id="stPreviewBtn">prévia</button><button type="button" class="s8btn ghost" id="stReset">padrão</button><button type="button" class="s8btn primary" id="stSave">salvar</button></div>
+        <div class="s8title"><span class="k">editor visual</span><b data-t="Estúdio">Estúdio</b><span class="s8count" id="st-count">—</span><span class="s8free" id="stFree">— livres</span></div>
+        <div class="s8tools"><button type="button" class="s8btn ghost" id="stPreviewBtn" data-t="prévia">prévia</button><button type="button" class="s8btn ghost" id="stReset" data-t="padrão">padrão</button><button type="button" class="s8btn primary" id="stSave" data-t="salvar">salvar</button></div>
       </div>
       <div class="s8canvaswrap"><div class="cv" id="stCanvas"></div><div class="s8toast" id="stToast"></div></div>
       <div class="s8palette" id="stCards">
@@ -2079,7 +2207,7 @@
     </section>
 
     <aside class="card s8right">
-      <div class="s8tabs"><button type="button" data-sttab="layout" class="on">layout</button><button type="button" data-sttab="theme">aparência</button><button type="button" data-sttab="profiles">perfis</button></div>
+      <div class="s8tabs"><button type="button" data-sttab="layout" class="on" data-t="layout">layout</button><button type="button" data-sttab="theme" data-t="aparência">aparência</button><button type="button" data-sttab="profiles" data-t="perfis">perfis</button></div>
       <div class="s8panes">
         <div class="s8pane on" id="stpLayout">
           <div class="s8group">
@@ -2108,6 +2236,16 @@
         </div>
 
         <div class="s8pane" id="stpTheme">
+          <div class="s8group">
+            <div class="s8row"><span class="lb">idioma</span><div class="s8seg" id="stLangSeg"><button type="button" data-lang="pt" class="on">Português</button><button type="button" data-lang="en">English</button><button type="button" data-lang="es">Español</button></div></div>
+            <div class="s8row"><span class="lb">tamanho do texto</span><div class="s8range"><input type="range" id="stFont" min="88" max="124" step="2" value="100"></div><span class="s8val" id="stFontVal">100%</span></div>
+          </div>
+          <div class="s8group">
+            <div class="s8row"><span class="lb">ícone do cartão</span><span class="s8val" id="stIconCard">—</span></div>
+            <div class="s8themegrid" id="stIcons"></div>
+            <div class="s8note">o ícone escolhido aparece no cabeçalho do cartão. sem ícone deixa só o nome. aplique em todos os cartões com um toque.</div>
+            <div class="s8row"><span class="lb">para</span><div class="s8seg" id="stIconTarget"><button type="button" data-ipick="sel" class="on">cartão escolhido</button><button type="button" data-ipick="all">todos os cartões</button></div></div>
+          </div>
           <div class="s8group">
             <div class="s8row"><span class="lb">tema</span><span class="s8val" id="stThemeName">Neon</span></div>
             <div class="s8themegrid" id="stThemes">
@@ -2323,6 +2461,294 @@
 </div>
 <div class="offline" id="offline"><div class="obox"><div class="oic">!</div><b>sem conexão com o PC</b><p id="offMsg">verifique se o app está aberto na bandeja e se o tablet está na mesma rede</p><div class="spin"></div></div></div>
 
+<script>
+  /* ================= Etapa 18 - idiomas (pt-BR, en, es) ================= */
+  /* Este bloco fica antes de tudo para que as funções t() e setLang() sejam globais:
+     a central de opções e o estúdio usam as duas. Nada aqui depende do aplicativo. */
+  var HL = (function () {
+    function read() { try { return JSON.parse(localStorage.getItem('sv.lang.v1') || '{}') || {}; } catch (e) { return {}; } }
+    return { read: read, write: function (o) { try { localStorage.setItem('sv.lang.v1', JSON.stringify(o || {})); } catch (e) {} } };
+  })();
+  var LANG = (function () {
+    try {
+      var st0 = HL.read() || {}, v0 = String(st0.lang || 'pt');
+      return (v0 === 'en' || v0 === 'es') ? v0 : 'pt';
+    } catch (e) { return 'pt'; }
+  })();  /* As duas listas são indexadas pelo texto em português. Español cai para o inglês quando falta a palavra. */
+  function t(en) {
+    if (LANG === 'pt') return en;
+    if (LANG === 'es') return ES.hasOwnProperty(en) ? ES[en] : (EN.hasOwnProperty(en) ? EN[en] : en);
+    return EN.hasOwnProperty(en) ? EN[en] : en;
+  }
+  var EN = {
+    'painel': 'panel', 'detalhes': 'details', 'sistema': 'system', 'estúdio': 'studio', 'controles': 'controls', 'diagnóstico': 'diagnosis', 'exportar': 'export',
+    'ao vivo': 'live', 'atualizado agora': 'just updated', 'atualizado há ': 'updated ', 'seg': 's', 'min': 'min',
+    'configurações': 'settings', 'tela cheia': 'fullscreen', 'modo descanso': 'rest mode', 'diminuir o texto de todo o painel': 'make all panel text smaller',
+    'aumentar o texto de todo o painel': 'make all panel text bigger', 'diminuir o texto': 'smaller text', 'aumentar o texto': 'bigger text',
+    'editor visual': 'visual editor', 'prévia': 'preview', 'padrão': 'default', 'salvar': 'save', 'layout': 'layout', 'aparência': 'appearance', 'perfis': 'profiles',
+    'colunas do painel': 'panel columns', 'espaçamento': 'spacing', 'encaixe': 'snap', '1 célula': '1 cell', '2 células': '2 cells', 'mostrar grade': 'show grid',
+    'nenhum widget': 'no widget', 'selecione um bloco': 'select a block', 'larg': 'w', 'alt': 'h', 'mover': 'move', 'organização': 'arrange',
+    'encaixar tudo': 'tidy up', 'ocultar': 'hide', 'tema': 'theme', 'modo': 'mode', 'escuro': 'dark', 'claro': 'light', 'papel de parede': 'wallpaper',
+    'cor principal': 'primary color', 'cor secundária': 'secondary color', 'cor dos gráficos': 'graph color', 'brilho': 'glow', 'transparência': 'transparency',
+    'desfoque': 'blur', 'cantos': 'corners', 'gráficos e barras': 'graphs and bars', 'temperaturas': 'temperatures', 'relógio no topo': 'clock on top',
+    'discos no painel': 'drives on panel', 'discos': 'drives', 'sons': 'alerts', 'ícones': 'icons', 'todos': 'all', 'todos os cartões': 'all cards',
+    'perfil do painel': 'panel profile', 'duplicar atual': 'duplicate current', 'excluir': 'delete', 'exportar atual': 'export current', 'exportar todos': 'export all',
+    'importar': 'import', 'renomear': 'rename', 'criar': 'create', 'duplicar': 'duplicate', 'novo perfil': 'new profile',
+    'sem ícone': 'no icon', 'chip': 'chip', 'gauge': 'gauge', 'memória': 'memory', 'vídeo': 'video', 'rede': 'network', 'sinal': 'signal', 'disco': 'drive',
+    'temperatura': 'temperature', 'ventoinha': 'fan', 'energia': 'power', 'programas': 'apps', 'relógio': 'clock', 'gráficos': 'charts', 'alerta': 'alert',
+    'escudo': 'shield', 'ícone do cartão': 'card icon', 'ícones dos cartões': 'card icons', 'restaurar': 'restore',
+    'processador': 'processor', 'placa de vídeo': 'graphics card', 'armazenamento': 'storage', 'processos': 'processes', 'alertas': 'alerts', 'relógio': 'clock',
+    'sistema de cores': 'color system', 'idioma': 'language', 'tamanho do texto': 'text size', 'de fábrica': 'factory',
+    'ajustes': 'settings', 'as preferências ficam salvas neste PC': 'preferences are saved on this PC',
+    'Frequência': 'Refresh rate', 'coleta e tela': 'polling and screen', 'Temperatura': 'Temperature', '°C ou °F': '°C or °F', 'Velocidade': 'Speed',
+    'bytes ou bits': 'bytes or bits', 'Temas': 'Themes', 'cores, modo e fundo': 'colors, mode and background', 'Alertas': 'Alerts',
+    'prioridade e repetição': 'priority and repeat', 'Histórico': 'History', 'gravação e retenção': 'recording and retention',
+    'Inicialização': 'Startup', 'abrir com o Windows': 'open with Windows', 'Bandeja': 'Tray', 'ícone e avisos': 'icon and notices',
+    'Notificações': 'Notifications', 'avisos na tela': 'on-screen notices', 'Perfis': 'Profiles', 'trocar, criar e excluir': 'switch, create, delete',
+    'Exportação': 'Export', 'pasta e formato': 'folder and format', 'Offline': 'Offline', 'integridade e sensores': 'integrity and sensors',
+    'Restaurar': 'Restore', 'voltar aos padrões': 'back to defaults', 'Idiomas': 'Languages', 'Texto': 'Text', 'Central de opções': 'Options hub',
+    'cor': 'color', 'voltar': 'back', 'fechar': 'close', 'abrir': 'open', 'testar aviso': 'test warning', 'testar crítico': 'test critical',
+    'Opções': 'Options',
+    'Ícones': 'Icons',
+    'Exportar': 'Export',
+    'Início': 'Startup',
+    'tudo em cartões': 'all in cards',
+    'pt · en · es': 'pt · en · es',
+    'do painel': 'for the panel',
+    'por cartão': 'per card',
+    'coleta': 'sampling',
+    'cores': 'colors',
+    'avisos': 'alerts',
+    'gravação': 'recording',
+    'com o Windows': 'with Windows',
+    'ícone': 'icon',
+    'na tela': 'on screen',
+    'trocar/criar': 'switch/create',
+    'pasta': 'folder',
+    'sensores': 'sensors',
+    'padrões': 'defaults',
+    'português · english · español': 'português · english · español',
+    'vale para o painel inteiro': 'applies to the whole panel',
+    'um desenho por cartão': 'one drawing per card',
+    'unidade de medida': 'unit of measure',
+    'formato dos dados': 'data format',
+    'prioridade dos avisos': 'alert priority',
+    'trocar, criar, excluir': 'switch, create, delete',
+    'avisos sobre o painel': 'notices about the panel',
+    'aviso e crítico no tablet': 'warning and critical on the tablet',
+    'ícone perto do relógio': 'icon next to the clock',
+    'visível no painel': 'visible on the panel',
+    'oculto': 'hidden',
+    'ligado': 'on',
+    'desligado': 'off',
+    'em uso': 'in use',
+    'usar': 'use',
+    'frequência': 'frequency',
+    'temperatura': 'temperature',
+    'velocidade': 'speed',
+    'histórico': 'history',
+    'inicialização': 'startup',
+    'bandeja': 'tray',
+    'notificações': 'notifications',
+    'exportação': 'export',
+    'offline': 'offline',
+    'restaurar': 'restore',
+    'coleta e tela': 'polling and screen',
+    'cores, modo e fundo': 'colors, mode and background',
+    'gravação e retenção': 'recording and retention',
+    'pasta e formato': 'folder and format',
+    'integridade e sensores': 'integrity and sensors',
+    'voltar aos padrões': 'back to defaults',
+    'abrir com o Windows': 'start with Windows',
+    'trocar, criar, excluir': 'switch, create, delete',
+    'prioridade dos avisos': 'alert priority',
+    'formato dos dados': 'data format',
+    'um desenho por cartão': 'one drawing per card',
+    'vale para o painel inteiro': 'applies to the whole panel'
+  };
+    var ES = {
+    'painel': 'panel', 'detalhes': 'detalles', 'sistema': 'sistema', 'estúdio': 'estudio', 'controles': 'controles', 'diagnóstico': 'diagnóstico', 'exportar': 'exportar',
+    'ao vivo': 'en vivo', 'atualizado agora': 'actualizado ahora', 'atualizado há ': 'actualizado hace ', 'seg': 's', 'min': 'min',
+    'configurações': 'ajustes', 'tela cheia': 'pantalla completa', 'modo descanso': 'modo descanso',
+    'diminuir o texto de todo o painel': 'reducir el texto de todo el panel', 'aumentar o texto de todo o painel': 'aumentar el texto de todo el panel',
+    'diminuir o texto': 'texto más pequeño', 'aumentar o texto': 'texto más grande',
+    'editor visual': 'editor visual', 'prévia': 'vista previa', 'padrão': 'predeterminado', 'salvar': 'guardar', 'layout': 'diseño', 'aparência': 'apariencia', 'perfis': 'perfiles',
+    'colunas do painel': 'columnas del panel', 'espaçamento': 'espaciado', 'encaixe': 'ajuste', '1 célula': '1 celda', '2 células': '2 celdas', 'mostrar grade': 'mostrar cuadrícula',
+    'nenhum widget': 'ningún widget', 'selecione um bloco': 'selecciona un bloque', 'larg': 'an', 'alt': 'al', 'mover': 'mover', 'organização': 'organización',
+    'encaixar tudo': 'ordenar todo', 'ocultar': 'ocultar', 'tema': 'tema', 'modo': 'modo', 'escuro': 'oscuro', 'claro': 'claro', 'papel de parede': 'fondo',
+    'cor principal': 'color principal', 'cor secundária': 'color secundario', 'cor dos gráficos': 'color de las gráficas', 'brilho': 'brillo', 'transparência': 'transparencia',
+    'desfoque': 'desenfoque', 'cantos': 'esquinas', 'gráficos e barras': 'gráficas y barras', 'temperaturas': 'temperaturas', 'relógio no topo': 'reloj arriba',
+    'discos no painel': 'discos en el panel', 'discos': 'discos', 'sons': 'sonidos', 'ícones': 'iconos', 'todos': 'todos', 'todos os cartões': 'todas las tarjetas',
+    'perfil do painel': 'perfil del panel', 'duplicar atual': 'duplicar actual', 'excluir': 'eliminar', 'exportar atual': 'exportar actual', 'exportar todos': 'exportar todos',
+    'importar': 'importar', 'renomear': 'renombrar', 'criar': 'crear', 'duplicar': 'duplicar', 'novo perfil': 'nuevo perfil',
+    'sem ícone': 'sin icono', 'chip': 'chip', 'gauge': 'medidor', 'memória': 'memoria', 'vídeo': 'vídeo', 'rede': 'red', 'sinal': 'señal', 'disco': 'disco',
+    'temperatura': 'temperatura', 'ventoinha': 'ventilador', 'energia': 'energía', 'programas': 'programas', 'relógio': 'reloj', 'gráficos': 'gráficas', 'alerta': 'alerta',
+    'escudo': 'escudo', 'ícone do cartão': 'icono de la tarjeta', 'ícones dos cartões': 'iconos de las tarjetas', 'restaurar': 'restaurar',
+    'processador': 'procesador', 'placa de vídeo': 'tarjeta gráfica', 'armazenamento': 'almacenamiento', 'processos': 'procesos', 'alertas': 'alertas', 'relógio': 'reloj',
+    'sistema de cores': 'sistema de color', 'idioma': 'idioma', 'tamanho do texto': 'tamaño del texto', 'de fábrica': 'de fábrica',
+    'ajustes': 'ajustes', 'as preferências ficam salvas neste PC': 'las preferencias se guardan en este PC',
+    'Frequência': 'Frecuencia', 'coleta e tela': 'lectura y pantalla', 'Temperatura': 'Temperatura', '°C ou °F': '°C o °F', 'Velocidade': 'Velocidad',
+    'bytes ou bits': 'bytes o bits', 'Temas': 'Temas', 'cores, modo e fundo': 'colores, modo y fondo', 'Alertas': 'Alertas',
+    'prioridade e repetição': 'prioridad y repetición', 'Histórico': 'Historial', 'gravação e retenção': 'grabación y retención',
+    'Inicialização': 'Inicio', 'abrir com o Windows': 'abrir con Windows', 'Bandeja': 'Bandeja', 'ícone e avisos': 'icono y avisos',
+    'Notificações': 'Notificaciones', 'avisos na tela': 'avisos en pantalla', 'Perfis': 'Perfiles', 'trocar, criar e excluir': 'cambiar, crear, eliminar',
+    'Exportação': 'Exportación', 'pasta e formato': 'carpeta y formato', 'Offline': 'Sin conexión', 'integridade e sensores': 'integridad y sensores',
+    'Restaurar': 'Restaurar', 'voltar aos padrões': 'volver a los valores', 'Idiomas': 'Idiomas', 'Texto': 'Texto', 'Central de opções': 'Centro de opciones',
+    'cor': 'color', 'voltar': 'atrás', 'fechar': 'cerrar', 'abrir': 'abrir', 'testar aviso': 'probar aviso', 'testar crítico': 'probar crítico',
+    'Opções': 'Opciones',
+    'Ícones': 'Iconos',
+    'Exportar': 'Exportar',
+    'Início': 'Inicio',
+    'tudo em cartões': 'todo en tarjetas',
+    'pt · en · es': 'pt · en · es',
+    'do painel': 'del panel',
+    'por cartão': 'por tarjeta',
+    'coleta': 'muestreo',
+    'cores': 'colores',
+    'avisos': 'avisos',
+    'gravação': 'grabación',
+    'com o Windows': 'con Windows',
+    'ícone': 'icono',
+    'na tela': 'en pantalla',
+    'trocar/criar': 'cambiar/crear',
+    'pasta': 'carpeta',
+    'sensores': 'sensores',
+    'padrões': 'valores',
+    'português · english · español': 'português · english · español',
+    'vale para o painel inteiro': 'vale para todo el panel',
+    'um desenho por cartão': 'un dibujo por tarjeta',
+    'unidade de medida': 'unidad de medida',
+    'formato dos dados': 'formato de datos',
+    'prioridade dos avisos': 'prioridad de avisos',
+    'trocar, criar, excluir': 'cambiar, crear, borrar',
+    'avisos sobre o painel': 'avisos sobre el panel',
+    'aviso e crítico no tablet': 'aviso y crítico en la tablet',
+    'ícone perto do relógio': 'icono junto al reloj',
+    'visível no painel': 'visible en el panel',
+    'oculto': 'oculto',
+    'ligado': 'encendido',
+    'desligado': 'apagado',
+    'em uso': 'en uso',
+    'usar': 'usar',
+    'frequência': 'frecuencia',
+    'temperatura': 'temperatura',
+    'velocidade': 'velocidad',
+    'histórico': 'historial',
+    'inicialização': 'inicio',
+    'bandeja': 'bandeja',
+    'notificações': 'notificaciones',
+    'exportação': 'exportación',
+    'offline': 'offline',
+    'restaurar': 'restaurar',
+    'coleta e tela': 'muestreo y pantalla',
+    'cores, modo e fundo': 'colores, modo y fondo',
+    'gravação e retenção': 'grabación y retención',
+    'pasta e formato': 'carpeta y formato',
+    'integridade e sensores': 'integridad y sensores',
+    'voltar aos padrões': 'volver a los valores',
+    'abrir com o Windows': 'abrir con Windows',
+    'trocar, criar, excluir': 'cambiar, crear, borrar',
+    'prioridade dos avisos': 'prioridad de avisos',
+    'formato dos dados': 'formato de datos',
+    'um desenho por cartão': 'un dibujo por tarjeta',
+    'vale para o painel inteiro': 'vale para todo el panel'
+  };
+    function applyLangDom() {
+    var dt = document.querySelectorAll('[data-t]');
+    for (var z = 0; z < dt.length; z++) dt[z].textContent = t(dt[z].getAttribute('data-t'));
+    var d = document.getElementById('views');
+    if (d) {
+      var LABS = ['painel', 'detalhes', 'sistema', 'estúdio', 'controles', 'diagnóstico', 'exportar'];
+      for (var i = 0; i < d.children.length && i < LABS.length; i++) d.children[i].textContent = t(LABS[i]);
+    }
+    var b = document.getElementById('btnSet'); if (b) b.title = t('configurações');
+    var f = document.getElementById('btnFull'); if (f) f.title = t('tela cheia');
+    var r = document.getElementById('btnRest'); if (r) r.title = t('modo descanso');
+    var m = document.getElementById('fsMinus'); if (m) m.title = t('diminuir o texto de todo o painel');
+    var q = document.getElementById('fsPlus'); if (q) q.title = t('aumentar o texto de todo o painel');
+    var e = document.getElementById('fsMinus'); if (e) e.setAttribute('aria-label', t('diminuir o texto'));
+    var g = document.getElementById('fsPlus'); if (g) g.setAttribute('aria-label', t('aumentar o texto'));
+    var s = document.getElementById('stLang'); if (s) s.value = LANG;
+    var h = document.documentElement; if (h) h.setAttribute('lang', LANG === 'pt' ? 'pt-BR' : LANG);
+  }
+  function setLang(v, silent) {
+    LANG = (v === 'en' || v === 'es') ? v : 'pt';
+    HL.write({ lang: LANG });
+    applyLangDom();
+    if (window.SVN && SVN.applyLabels) SVN.applyLabels();
+    if (window.SVN && SVN.applyIcons) SVN.applyIcons();
+    if (window.S71) S71.paint();
+    if (!silent) {
+      var msg = LANG === 'pt' ? 'idioma: português' : (LANG === 'en' ? 'language: english' : 'idioma: español');
+      if (window.SVU && SVU.notify) { try { SVU.notify(msg, 'info'); } catch (e) {} }
+    }
+  }
+
+  /* ícones dos cartões e escala do texto: usados pelo painel, pelo estúdio e pela central de opções */
+  // ETAPA 18: o cabeçalho de cada cartão passou a ter um ícone grande e escolhido por cartão.
+  // A chave do ícone fica em cfg.icon (só no navegador, como o resto do visual).
+  var CICONS = [
+    { k: 'cpu', t: 'chip' }, { k: 'gauge', t: 'medidor' }, { k: 'mem', t: 'memória' }, { k: 'gpu', t: 'vídeo' },
+    { k: 'net', t: 'rede' }, { k: 'wifi', t: 'sinal' }, { k: 'disk', t: 'disco' }, { k: 'hdd', t: 'HD' },
+    { k: 'temp', t: 'temperatura' }, { k: 'fan', t: 'ventoinha' }, { k: 'bolt', t: 'energia' }, { k: 'proc', t: 'programas' },
+    { k: 'clock', t: 'relógio' }, { k: 'chart', t: 'gráficos' }, { k: 'bell', t: 'alerta' }, { k: 'shield', t: 'escudo' },
+    { k: 'power', t: 'energia' }, { k: 'none', t: 'sem ícone' }
+  ];
+  var ICON_PATH = {
+    cpu: '<rect x="7.5" y="7.5" width="9" height="9" rx="1.6"/><rect x="3.6" y="3.6" width="16.8" height="16.8" rx="3"/><path d="M9.5 3.6v-2M14.5 3.6v-2M9.5 22.4v-2M14.5 22.4v-2M3.6 9.5h-2M3.6 14.5h-2M22.4 9.5h-2M22.4 14.5h-2"/>',
+    gauge: '<path d="M4 17a8.5 8.5 0 1 1 16 0"/><path d="M12 17l4.2-5"/><circle cx="12" cy="17.4" r="1.4"/>',
+    mem: '<rect x="2.6" y="6.6" width="18.8" height="10.8" rx="2"/><path d="M6.6 10.4v3.2M10 10.4v3.2M13.4 10.4v3.2M16.8 10.4v3.2"/><path d="M6.6 17.4v2M17.4 17.4v2"/>',
+    gpu: '<rect x="2.6" y="7" width="18.8" height="10" rx="2"/><circle cx="9" cy="12" r="2.6"/><path d="M15 10.4h2.6M15 13.6h2.6M6.2 17v2.6M12 17v2.6"/>',
+    net: '<rect x="8.2" y="2.8" width="7.6" height="18.4" rx="2"/><path d="M18 8.2l2.8 2.8-2.8 2.8M21 11H14"/>',
+    wifi: '<path d="M3.2 9.4a13 13 0 0 1 17.6 0"/><path d="M6.6 13a8.4 8.4 0 0 1 10.8 0"/><path d="M10 16.6a3.6 3.6 0 0 1 4 0"/><circle cx="12" cy="19.8" r="1"/>',
+    disk: '<path d="M3 13.5l2.6-6.6A2 2 0 0 1 7.5 5.6h9a2 2 0 0 1 1.9 1.3l2.6 6.6V18a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 13.5h18"/><circle cx="7.2" cy="16.4" r=".9"/><path d="M16.6 7.4h-6"/>',
+    hdd: '<circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="2.2"/><path d="M12 3.4v6.4"/>',
+    temp: '<path d="M10.6 14.4V5.4a2.2 2.2 0 0 1 4.4 0v9a3.8 3.8 0 1 1-4.4 0z"/><path d="M12.8 9v6"/><path d="M17.4 6.6h2.8M17.4 10h2.8"/>',
+    fan: '<path d="M12 12c2.6-4.6 7-4.2 7-1.4 0 2.6-3.6 3.2-7 1.4z"/><path d="M12 12c-4.6 2.6-7-1.4-5.2-3.4 1.8-2 5.6.6 5.2 3.4z"/><path d="M12 12c-2.6 4.6-7 4.2-7 1.4 0-2.6 3.6-3.2 7-1.4z"/><path d="M12 12c4.6-2.6 7 1.4 5.2 3.4-1.8 2-5.6-.6-5.2-3.4z"/>',
+    bolt: '<path d="M13.4 2.8L4.8 13.6h6l-1.2 7.6 8.6-10.8h-6z"/>',
+    proc: '<rect x="3" y="4.4" width="18" height="15.2" rx="2"/><path d="M3 9.2h18"/><circle cx="6.2" cy="6.8" r=".7"/><circle cx="8.6" cy="6.8" r=".7"/>',
+    clock: '<circle cx="12" cy="12" r="8.6"/><path d="M12 7.2V12l3.2 2"/>',
+    chart: '<path d="M4 19.4V5"/><path d="M4 19.4h16.4"/><path d="M7.6 15.6l3.6-4.4 3 2.6 4-5.4"/>',
+    bell: '<path d="M18 8.6a6 6 0 0 0-12 0c0 6.4-2.4 6.4-2.4 6.4h16.8S18 15 18 8.6z"/><path d="M10 18.6a2.2 2.2 0 0 0 4 0"/>',
+    shield: '<path d="M12 3.2l7.4 2.8v5.6c0 4.4-3 7.6-7.4 9.2-4.4-1.6-7.4-4.8-7.4-9.2V6z"/><path d="M9.2 12.1l2 2 3.6-3.8"/>',
+    power: '<path d="M12 3.6v7.6"/><path d="M7 6.8a7.4 7.4 0 1 0 10 0"/>',
+    none: ''
+  };
+  var LABEL = {
+    cpu: 'processador', mem: 'memória', gpu: 'placa de vídeo', net: 'rede', disk: 'armazenamento',
+    proc: 'processos', clock: 'relógio', temps: 'temperaturas', charts: 'gráficos', alerts: 'alertas'
+  };
+  var DEFAULT_ICON = { cpu: 'cpu', mem: 'mem', gpu: 'gpu', net: 'net', disk: 'disk', proc: 'proc', clock: 'clock', temps: 'temp', charts: 'chart', alerts: 'bell' };
+  var TICON = '<svg viewBox="0 0 24 24"><path d="M10.6 14.4V5.4a2.2 2.2 0 0 1 4.4 0v9a3.8 3.8 0 1 1-4.4 0z"/><path d="M12.8 9v6"/></svg>';
+  function iconHTML(k) {
+    var key = iconKey(k);
+    if (key === 'none' || !ICON_PATH[key]) return '';
+    return '<span class="cic" aria-hidden="true"><svg viewBox="0 0 24 24">' + ICON_PATH[key] + '</svg></span>';
+  }
+  function iconStore() { return (window.SVN && SVN.get && SVN.get()) || {}; }
+  function iconKey(k) { var st = iconStore(); return (st.icon && st.icon[k]) || DEFAULT_ICON[k] || 'cpu'; }
+
+  function defaultIcon() {
+    var o = {};
+    for (var k in DEFAULT_ICON) if (DEFAULT_ICON.hasOwnProperty(k)) o[k] = DEFAULT_ICON[k];
+    return o;
+  }
+  function cloneIcon(src) {
+    var out = defaultIcon();
+    src = src || {};
+    for (var k in out) if (out.hasOwnProperty(k) && ICON_PATH.hasOwnProperty(src[k])) out[k] = src[k];
+    return out;
+  }
+  function readFont(v) {
+    v = Number(v);
+    if (!(v > 0)) return 1;
+    return Math.round(Math.max(0.88, Math.min(1.24, v)) * 100) / 100;
+  }
+
+  window.SVLANG = function () { return LANG; };
+  window.SVAPPLY = applyLangDom;
+  window.SVSETLANG = setLang;
+</script>
 <script>
 (function () {
   var CIRC = 238.76, MAXH = 90;
@@ -3063,11 +3489,14 @@
   };
   var LEGACY_THEME = { neon: 'neon', fogo: 'inferno', gelo: 'ice', roxo: 'purple' };
   var LEGACY_PAL = { ice: 'gelo', purple: 'roxo', inferno: 'fogo', stealth: 'neon', custom: 'neon' };
+  var LANG = (function () {
+    try {
+      var st0 = HL.read() || {};
+      var v0 = String(st0.lang || 'pt');
+      return (v0 === 'en' || v0 === 'es') ? v0 : 'pt';
+    } catch (e) { return 'pt'; }
+  })();
   var KINDS = ['cpu', 'mem', 'gpu', 'net', 'disk', 'proc', 'clock', 'temps', 'charts', 'alerts'];
-  var LABEL = {
-    cpu: 'processador', mem: 'memória', gpu: 'placa de vídeo', net: 'rede', disk: 'armazenamento',
-    proc: 'processos', clock: 'relógio', temps: 'temperaturas', charts: 'gráficos', alerts: 'alertas'
-  };
   var DEF3 = {
     cpu: [1, 1, 4, 3], mem: [5, 1, 4, 3], gpu: [9, 1, 4, 3], net: [1, 4, 4, 3], disk: [5, 4, 4, 3], proc: [9, 4, 4, 3],
     clock: [1, 1, 2, 2], temps: [3, 1, 2, 2], charts: [5, 1, 4, 2], alerts: [9, 1, 4, 2]
@@ -3139,6 +3568,7 @@
     units: defaultUnits(), notif: defaultNotif(),
     cards: baseCards(), layout: cloneLay(DEF3),
     theme: defaultTheme(), grid: { gap: 9, snap: 1, show: 1 }, ind: baseInd(),
+    icon: cloneIcon(defaultIcon()), font: 1,
     profiles: { active: 'Padrão', seeded: 0, items: {} }
   };
   // ---------------- unidades (ETAPA 11) ----------------
@@ -3199,6 +3629,39 @@
     if (!card) return;
     for (var i = 0; i < defs.length; i++) card.classList.toggle('no-' + defs[i].k, !st[defs[i].k]);
   }
+  function paintThermo() {
+    var sp = document.querySelectorAll('.temp .ticon'), i;
+    for (i = 0; i < sp.length; i++) {
+      if (sp[i].getAttribute('data-svg') === '1') continue;
+      sp[i].innerHTML = TICON;
+      sp[i].setAttribute('data-svg', '1');
+    }
+  }
+  function applyCardIcon(k, card) {
+    var head = card.querySelector('.head');
+    if (!head) return;
+    var add = iconHTML(k), old = head.querySelector('.cic');
+    if (old) old.parentNode.removeChild(old);
+    if (!add) return;
+    var label = head.querySelector('.label');
+    if (label) head.insertBefore(coreNode(add), label);
+    else head.insertBefore(coreNode(add), head.firstChild);
+  }
+  function coreNode(html) {
+    var d = document.createElement('div');
+    d.innerHTML = html;
+    return d.firstChild;
+  }
+  function paintLabels() {
+    var i, kk, cd, lb;
+    for (i = 0; i < KINDS.length; i++) {
+      kk = KINDS[i];
+      cd = el('c-' + kk);
+      if (!cd || !cd.querySelector) continue;
+      lb = cd.querySelector('.label');
+      if (lb) lb.textContent = t(LABEL[kk]);
+    }
+  }
   function applyCfg() {
     var p = pal(), on = 0;
     for (var i = 0; i < KINDS.length; i++) {
@@ -3212,6 +3675,7 @@
       if (themeNowLight()) accent = mixHex(accent, '#0b2a42', .55);
       card.style.setProperty('--accent', accent);
       if (card.classList) card.classList.toggle('tight', L[3] <= 2);
+      applyCardIcon(k, card);
       applyIndicators(k);
       if (vis) on++;
     }
@@ -3226,6 +3690,14 @@
     bodyFlag('notemp', !cfg.temps);
     bodyFlag('noclock', !cfg.clock);
     var root = document.documentElement;
+    var fs2 = readFont(cfg.font);
+    root.style.setProperty('--sv-fs', String(fs2));
+    bodyFlag('fs-xl', fs2 >= 1.12);
+    var fsv = el('fsVal');
+    if (fsv) fsv.textContent = Math.round(fs2 * 100) + '%';
+    var fsm = el('fsMinus'), fsp = el('fsPlus');
+    if (fsm) fsm.disabled = fs2 <= 0.88;
+    if (fsp) fsp.disabled = fs2 >= 1.24;
     root.style.setProperty('--sv-radius', numOr(theme.radius, 16) + 'px');
     root.style.setProperty('--sv-blur', numOr(theme.blur, 6) + 'px');
     root.style.setProperty('--sv-glow', String(numOr(theme.glow, 100) / 100));
@@ -3252,6 +3724,7 @@
     var hint = el('st-hint');
     if (hint) hint.textContent = on === 0 ? 'nenhum cartão ligado — o painel fica vazio'
       : 'arraste os blocos · puxe o canto para redimensionar · selecione para ajustar';
+    paintLabels();
   }
   // ---------------- discos: um disco escolhido ou a lista de todos ----------------
   var diskRowRefs = {};
@@ -3414,7 +3887,7 @@
     return {
       v: 2, cols: cfg.cols, layout: cloneLay(cfg.layout), cards: cloneMap(cfg.cards),
       grid: { gap: cfg.grid.gap, snap: cfg.grid.snap, show: cfg.grid.show },
-      theme: cloneTheme(cfg.theme), ind: cloneInd(cfg.ind),
+      theme: cloneTheme(cfg.theme), ind: cloneInd(cfg.ind), icon: cloneIcon(cfg.icon), font: cfg.font,
       diskSel: cfg.diskSel, sparks: cfg.sparks ? 1 : 0, temps: cfg.temps ? 1 : 0, clock: cfg.clock ? 1 : 0,
       chartLen: cfg.chartLen, refresh: cfg.refresh
     };
@@ -3441,6 +3914,8 @@
       cfg.pal = THEMES[cfg.theme.name] ? THEMES[cfg.theme.name].pal : (PAL[cfg.pal] ? cfg.pal : 'neon');
     }
     if (s.ind) cfg.ind = cloneInd(s.ind);
+    if (s.icon) cfg.icon = cloneIcon(s.icon);
+    if (s.font !== undefined) cfg.font = readFont(s.font);
     if (s.diskSel !== undefined) cfg.diskSel = safeDiskSel(s.diskSel);
     if (s.sparks !== undefined) cfg.sparks = s.sparks ? 1 : 0;
     if (s.temps !== undefined) cfg.temps = s.temps ? 1 : 0;
@@ -4173,7 +4648,33 @@
       box.appendChild(b);
     }
   }
+  function renderIcons() {
+    var box = el('stIcons');
+    if (!box) return;
+    var k = selK || 'cpu', cur = iconKey(k), h = '', i;
+    var cp = el('stIconCard');
+    if (cp) cp.textContent = (LABEL[k] || k) + ' · ' + (cur === 'none' ? 'sem ícone' : cur);
+    for (i = 0; i < CICONS.length; i++) {
+      h += '<button type="button" class="s8theme' + (CICONS[i].k === cur ? ' on' : '') + '" data-ic="' + CICONS[i].k + '" title="' + esc(CICONS[i].t) + '">' +
+        '<i style="background:rgba(34,211,238,.10)"><span style="display:block;width:15px;height:15px;margin:0 auto;color:#6ff0ff">' +
+        '<svg viewBox="0 0 24 24" style="width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round">' + (ICON_PATH[CICONS[i].k] || '') + '</svg></span></i>' + esc(CICONS[i].t) + '</button>';
+    }
+    box.innerHTML = h;
+  }
+  function syncLangUI() {
+    var seg = el('stLangSeg');
+    if (seg) {
+      var bs = seg.children;
+      for (var i = 0; i < bs.length; i++) bs[i].className = bs[i].getAttribute('data-lang') === LANG ? 'on' : '';
+    }
+    var fr = el('stFont'), fv = el('stFontVal');
+    var pct = Math.round(readFont(cfg.font) * 100);
+    if (fr) fr.value = String(pct);
+    if (fv) fv.textContent = pct + '%';
+  }
   function syncStudio() {
+    syncLangUI();
+    renderIcons();
     var p = pal();
     var chips = el('stCards') ? el('stCards').children : [];
     for (var i = 0; i < chips.length; i++) {
@@ -4308,6 +4809,8 @@
     }
     if (st.theme && typeof st.theme === 'object') out.theme = readTheme({ theme: st.theme });
     if (st.ind && typeof st.ind === 'object') out.ind = cloneInd(st.ind);
+    if (st.icon && typeof st.icon === 'object') out.icon = cloneIcon(st.icon);
+    if (st.font !== undefined) out.font = readFont(st.font);
     if (st.diskSel !== undefined) out.diskSel = safeDiskSel(st.diskSel);
     if (st.sparks !== undefined) out.sparks = st.sparks ? 1 : 0;
     if (st.temps !== undefined) out.temps = st.temps ? 1 : 0;
@@ -4345,6 +4848,8 @@
       }
       cfg.theme = readTheme(j);
       if (cfg.theme.name !== 'custom' && THEMES[cfg.theme.name] && THEMES[cfg.theme.name].pal) cfg.pal = THEMES[cfg.theme.name].pal;
+      if (j.icon && typeof j.icon === 'object') cfg.icon = cloneIcon(j.icon);
+      if (j.font !== undefined) cfg.font = readFont(j.font);
       if (j.ind) for (var ik = 0; ik < KINDS.length; ik++) {
         var key = KINDS[ik], src = j.ind[key];
         if (!src) continue;
@@ -4580,6 +5085,44 @@
     if (auto) auto.addEventListener('click', function () {
       if (autoArrange()) { buildCanvas(); applyCfg(); syncStudio(); markDirty('widgets reorganizados — não salvo'); }
       else msg('não foi possível encaixar todos — oculte um cartão e tente de novo');
+    });
+    var langSeg = el('stLangSeg');
+    if (langSeg) langSeg.addEventListener('click', function (ev) {
+      var b = ev.target;
+      while (b && b !== langSeg && !(b.getAttribute && b.getAttribute('data-lang'))) b = b.parentNode;
+      if (!b || b === langSeg) return;
+      var vs = langSeg.children, i2;
+      for (i2 = 0; i2 < vs.length; i2++) vs[i2].className = vs[i2] === b ? 'on' : '';
+      setLang(b.getAttribute('data-lang'));
+    });
+    var fontR = el('stFont');
+    if (fontR) fontR.addEventListener('input', function () {
+      cfg.font = readFont(+fontR.value / 100);
+      applyCfg(); syncStudio(); markDirty('tamanho do texto em ' + Math.round(cfg.font * 100) + '% — não salvo');
+    });
+    var iconTarget = 'sel';
+    var ip = el('stIconTarget');
+    if (ip) ip.addEventListener('click', function (ev) {
+      var b = ev.target;
+      while (b && b !== ip && !(b.getAttribute && b.getAttribute('data-ipick'))) b = b.parentNode;
+      if (!b || b === ip) return;
+      iconTarget = b.getAttribute('data-ipick') === 'all' ? 'all' : 'sel';
+      var vs = ip.children, i3;
+      for (i3 = 0; i3 < vs.length; i3++) vs[i3].className = vs[i3] === b ? 'on' : '';
+      renderIcons();
+    });
+    var ic = el('stIcons');
+    if (ic) ic.addEventListener('click', function (ev) {
+      var b = ev.target;
+      while (b && b !== ic && !(b.getAttribute && b.getAttribute('data-ic'))) b = b.parentNode;
+      if (!b || b === ic) return;
+      var key = b.getAttribute('data-ic');
+      if (!ICON_PATH.hasOwnProperty(key)) return;
+      var alvo = iconTarget === 'all' ? KINDS.slice(0, 6) : (selK ? [selK] : []);
+      if (!alvo.length) { msg('escolha um cartão na grade'); return; }
+      for (var i4 = 0; i4 < alvo.length; i4++) cfg.icon[alvo[i4]] = key;
+      applyCfg(); syncStudio(); renderIcons();
+      markDirty('ícone ' + key + ' em ' + alvo.length + (alvo.length === 1 ? ' cartão' : ' cartões') + ' — não salvo');
     });
     var themes = el('stThemes');
     if (themes) themes.addEventListener('click', function (ev) {
@@ -4946,6 +5489,16 @@
   if (location.hash === '#exportar') { var eb = el('views').children[6]; eb.click(); }
   if (location.hash === '#ajustes' || /[?&]abrir=config/.test(location.search)) { if (window.SVNAV) SVNAV.go(7); }
   buildCanvas(); initInfoCards(); loadCfg();
+  applyLangDom();
+  paintThermo();
+  if (window.SVN && SVN.applyLabels) SVN.applyLabels();
+  if (document.body && document.body.classList) document.body.classList.add('fontstep');
+  (function bindFontStep() {
+    var m = el('fsMinus'), q = el('fsPlus');
+    var step = function (d) { if (window.SVN && SVN.changeFont) SVN.changeFont(d); };
+    if (m) m.addEventListener('click', function () { step(-0.04); });
+    if (q) q.addEventListener('click', function () { step(0.04); });
+  })();
 
   // ETAPA 11: o modulo de configuracoes le e escreve as mesmas preferencias
   window.SVLIVE = function () { return last; };
@@ -4960,6 +5513,37 @@
     },
     save: function () { return saveCfg(); },
     apply: function () { paintUnitLabels(); },
+    applyIcons: function () { applyCfg(); },
+    sync: function () { syncStudio(); },
+    setIcon: function (k, ic) {
+      if (!k || !ICON_PATH.hasOwnProperty(ic)) return false;
+      cfg.icon[k] = ic;
+      applyCfg(); syncStudio();
+      saveCfg();
+      return true;
+    },
+    setFont: function (v) {
+      var nv = clamp(Math.round(readFont(v) * 100) / 100, 0.88, 1.24);
+      cfg.font = nv;
+      applyCfg(); syncStudio();
+      saveCfg();
+      toast('tamanho do texto em ' + Math.round(nv * 100) + '%');
+      return nv;
+    },
+    applyLabels: function () { paintLabels(); },
+    t: function (k) { return t(k); },
+    lang: function () { return LANG; },
+    setLang: function (v) { setLang(v, true); },
+    font: function () { return readFont(cfg.font); },
+    changeFont: function (d) {
+      var v = clamp(Math.round((readFont(cfg.font) + d) * 100) / 100, 0.88, 1.24);
+      if (v === readFont(cfg.font)) return v;
+      cfg.font = v;
+      applyCfg(); syncStudio(); markDirty('tamanho do texto em ' + Math.round(v * 100) + '% — não salvo');
+      var ok = saveCfg();
+      toast('tamanho do texto em ' + Math.round(v * 100) + '%');
+      return v;
+    },
     themes: function () {
       var out = [], k;
       for (k in THEMES) if (THEMES.hasOwnProperty(k)) out.push({ k: k, l: THEMES[k].label });
@@ -8757,24 +9341,28 @@
   var el = function (id) { return document.getElementById(id); };
   var nf = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
   var state = {
-    open: false, sec: 'freq', srv: null, hist: null, lh: null, exp: null,
+    open: false, sec: 'geral', srv: null, hist: null, lh: null, exp: null,
     lhFmt: '', busy: false, procBusy: false, procs: [], procAt: 0,
     alertCfg: null, notice: '', noticeBad: false, integ: null, sens: null
   };
   var SECTIONS = [
-    { k: 'freq', t: 'Frequência', d: 'coleta e tela', icon: '<path d="M12 4.5v3M12 16.5v3M4.5 12h3M16.5 12h3"/><circle cx="12" cy="12" r="4.2"/>' },
-    { k: 'temp', t: 'Temperatura', d: '°C ou °F', icon: '<path d="M10 14.4V5.6a2 2 0 0 1 4 0v8.8a3.6 3.6 0 1 1-4 0z"/><path d="M12 9v6"/>' },
-    { k: 'sped', t: 'Velocidade', d: 'bytes ou bits', icon: '<path d="M4 12h13"/><path d="M13 8l4 4-4 4"/><path d="M4 17h7"/>' },
-    { k: 'tema', t: 'Temas', d: 'cores, modo e fundo', icon: '<circle cx="12" cy="12" r="7.5"/><path d="M12 4.5v3M12 16.5v3M4.5 12h3M16.5 12h3"/>' },
-    { k: 'aler', t: 'Alertas', d: 'prioridade e repetição', icon: '<path d="M18 8.5a6 6 0 0 0-12 0c0 7-2.5 7-2.5 7h17S18 15.5 18 8.5z"/><path d="M10 19.5a2.2 2.2 0 0 0 4 0"/>' },
-    { k: 'hist', t: 'Histórico', d: 'gravação e retenção', icon: '<path d="M12 7v5l3.2 2.1"/><circle cx="12" cy="12" r="8"/>' },
-    { k: 'wini', t: 'Inicialização', d: 'abrir com o Windows', icon: '<path d="M12 3.5a8.5 8.5 0 1 0 0 1 0 8.5z"/><circle cx="12" cy="12" r="2.4"/>' },
-    { k: 'band', t: 'Bandeja', d: 'ícone e avisos', icon: '<rect x="3.5" y="8" width="17" height="8.5" rx="2"/><path d="M7 8V6.2h10V8"/>' },
-    { k: 'noti', t: 'Notificações', d: 'avisos na tela', icon: '<path d="M6 17.5V9.8a6 6 0 0 0 12 0v7.7"/><path d="M10 20h4"/>' },
-    { k: 'perf', t: 'Perfis', d: 'trocar, criar e excluir', icon: '<circle cx="12" cy="8.5" r="3.4"/><path d="M5.5 20c0-3.4 2.9-5.6 6.5-5.6s6.5 2.2 6.5 5.6"/>' },
-    { k: 'expo', t: 'Exportação', d: 'pasta e formato', icon: '<path d="M12 3.5v10"/><path d="M8.2 9.8L12 13.6l3.8-3.8"/><path d="M4.5 15.5v3a1.6 1.6 0 0 0 1.6 1.6h11.8a1.6 1.6 0 0 0 1.6-1.6v-3"/>' },
-    { k: 'off', t: 'Offline', d: 'integridade e sensores', icon: '<path d="M12 3.5v6M12 14.5v6M3.5 12h6M14.5 12h6"/><circle cx="12" cy="12" r="3"/>' },
-    { k: 'rest', t: 'Restaurar', d: 'voltar aos padrões', icon: '<path d="M4.5 12a7.5 7.5 0 1 0 7.5-7.5"/><path d="M4.5 12V7.5h4"/>' }
+    { k: 'geral', t: 'Opções', d: 'tudo aqui', icon: '<rect x="3.4" y="3.4" width="7.4" height="7.4" rx="1.6"/><rect x="13.2" y="3.4" width="7.4" height="7.4" rx="1.6"/><rect x="3.4" y="13.2" width="7.4" height="7.4" rx="1.6"/><rect x="13.2" y="13.2" width="7.4" height="7.4" rx="1.6"/>' },
+    { k: 'idioma', t: 'Idiomas', d: 'pt · en · es', icon: '<circle cx="12" cy="12" r="8.6"/><path d="M3.4 12h17.2"/><path d="M12 3.4c2.4 2.4 3.6 5.3 3.6 8.6s-1.2 6.2-3.6 8.6c-2.4-2.4-3.6-5.3-3.6-8.6s1.2-6.2 3.6-8.6z"/>' },
+    { k: 'texto', t: 'Texto', d: 'do painel', icon: '<path d="M4 6.4h10.4M9.2 6.4V19"/><path d="M14.6 11.2h5.6M17.4 11.2V19"/>' },
+    { k: 'icones', t: 'Ícones', d: 'por cartão', icon: '<path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.6 9.7l5.8-.8z"/>' },
+    { k: 'freq', t: 'Frequência', d: 'coleta', icon: '<path d="M12 4.5v3M12 16.5v3M4.5 12h3M16.5 12h3"/><circle cx="12" cy="12" r="4.2"/>' },
+    { k: 'temp', t: 'Temperatura', d: '°C / °F', icon: '<path d="M10 14.4V5.6a2 2 0 0 1 4 0v8.8a3.6 3.6 0 1 1-4 0z"/><path d="M12 9v6"/>' },
+    { k: 'sped', t: 'Velocidade', d: 'bytes/bits', icon: '<path d="M4 12h13"/><path d="M13 8l4 4-4 4"/><path d="M4 17h7"/>' },
+    { k: 'tema', t: 'Temas', d: 'cores', icon: '<circle cx="12" cy="12" r="7.5"/><path d="M12 4.5v3M12 16.5v3M4.5 12h3M16.5 12h3"/>' },
+    { k: 'aler', t: 'Alertas', d: 'avisos', icon: '<path d="M18 8.5a6 6 0 0 0-12 0c0 7-2.5 7-2.5 7h17S18 15.5 18 8.5z"/><path d="M10 19.5a2.2 2.2 0 0 0 4 0"/>' },
+    { k: 'hist', t: 'Histórico', d: 'gravação', icon: '<path d="M12 7v5l3.2 2.1"/><circle cx="12" cy="12" r="8"/>' },
+    { k: 'wini', t: 'Início', d: 'Windows', icon: '<path d="M12 3.5a8.5 8.5 0 1 0 0 1 0 8.5z"/><circle cx="12" cy="12" r="2.4"/>' },
+    { k: 'band', t: 'Bandeja', d: 'ícone', icon: '<rect x="3.5" y="8" width="17" height="8.5" rx="2"/><path d="M7 8V6.2h10V8"/>' },
+    { k: 'noti', t: 'Avisos', d: 'na tela', icon: '<path d="M6 17.5V9.8a6 6 0 0 0 12 0v7.7"/><path d="M10 20h4"/>' },
+    { k: 'perf', t: 'Perfis', d: 'trocar/criar', icon: '<circle cx="12" cy="8.5" r="3.4"/><path d="M5.5 20c0-3.4 2.9-5.6 6.5-5.6s6.5 2.2 6.5 5.6"/>' },
+    { k: 'expo', t: 'Exportar', d: 'pasta', icon: '<path d="M12 3.5v10"/><path d="M8.2 9.8L12 13.6l3.8-3.8"/><path d="M4.5 15.5v3a1.6 1.6 0 0 0 1.6 1.6h11.8a1.6 1.6 0 0 0 1.6-1.6v-3"/>' },
+    { k: 'off', t: 'Offline', d: 'sensores', icon: '<path d="M12 3.5v6M12 14.5v6M3.5 12h6M14.5 12h6"/><circle cx="12" cy="12" r="3"/>' },
+    { k: 'rest', t: 'Restaurar', d: 'padrões', icon: '<path d="M4.5 12a7.5 7.5 0 1 0 7.5-7.5"/><path d="M4.5 12V7.5h4"/>' }
   ];
 
   function esc(s) {
@@ -8861,9 +9449,56 @@
     for (i = 0; i < SECTIONS.length; i++) {
       var s = SECTIONS[i];
       h += '<button type="button" data-sec="' + s.k + '"' + (state.sec === s.k ? ' class="on"' : '') + '>' +
-        '<span>' + esc(s.t) + '<s>' + esc(s.d) + '</s></span></button>';
+        '<i class="railico"><svg viewBox="0 0 24 24">' + (s.icon || '') + '</svg></i>' +
+        '<span>' + esc(t(s.t)) + '<s>' + esc(t(s.d)) + '</s></span></button>';
     }
     el('setRail').innerHTML = h;
+  }
+  // ETAPA 18: helpers da central de opções (cartões pequenos com liga-desliga)
+  function ocard(key, icon, title, sub, on, body, foot, openId) {
+    var h = '<section class="optcard' + (on === false ? ' off' : ' on') + '" id="oc-' + key + '" data-ocard="' + key + '">';
+    h += '<div class="opthead"><span class="oico"><svg viewBox="0 0 24 24">' + (icon || '') + '</svg></span>';
+    h += '<div class="optt"><b>' + esc(t(title)) + '</b><s>' + esc(t(sub || '')) + '</s></div>';
+    if (on === true || on === false) h += '<div class="setsw' + (on ? ' on' : '') + '" data-oeon="' + key + '" data-on="' + (on ? 1 : 0) + '"><i></i></div>';
+    h += '</div>';
+    if (body) h += '<div class="optctl">' + body + '</div>';
+    if (foot) h += '<div class="optfoot">' + foot + '</div>';
+    if (openId) h += '<button type="button" class="optopen" data-sec="' + openId + '">' + esc(t('abrir')) + ' ›</button>';
+    return h + '</section>';
+  }
+  function toggleOpt(key) {
+    if (!key) return;
+    var k = key.indexOf('geral-') === 0 ? key.slice(6) : key;
+    var c = SVN.get(), i;
+    if (KINDS6.indexOf(k) >= 0) {
+      var on4 = !c.cards[k];
+      c.cards[k] = on4 ? 1 : 0;
+      SVN.applyIcons(); SVN.sync(); SVN.save();
+      flash(t(LABEL[k]) + ' ' + (on4 ? t('ligado') : t('desligado')));
+      paint();
+      return;
+    }
+    if (k === 'noti') {
+      var n = c.notif, on = n.on === 0;
+      panel(function (cc) { cc.notif.on = on ? 1 : 0; }, on ? 'avisos ligados' : 'avisos desligados');
+      return;
+    }
+    if (k === 'snd') {
+      var sg = (window.SVA && SVA.get()) || { on: 1 };
+      if (window.SVA) SVA.set({ on: sg.on ? 0 : 1 });
+      flash(sg.on ? 'som dos alertas desligado' : 'som dos alertas ligado');
+      paint();
+      return;
+    }
+    if (k === 'wini') { if (state.srv && !state.srv.portable) setStartup(!state.srv.autostart); else flash('a versão portátil não se registra na inicialização', true); return; }
+    if (k === 'band') {
+      var b = !!(state.srv && state.srv.trayBalloon);
+      setServer('trayBalloon', b ? 0 : 1, 'aviso da bandeja ' + (b ? 'desligado' : 'ligado'));
+      return;
+    }
+  }
+  function footBtn(label, act) {
+    return '<div class="lb">' + esc(label) + '</div><div class="ctl"><button class="tiny" type="button" data-act="' + esc(act) + '">' + esc(t('abrir')) + ' ›</button></div>';
   }
   function row(label, sub, ctl) {
     return '<div class="setrow"><div class="lb">' + label + (sub ? '<s>' + sub + '</s>' : '') + '</div><div class="ctl">' + ctl + '</div></div>';
@@ -8962,7 +9597,7 @@
     h += row('Tema', 'neon, ice blue, purple night, inferno, stealth ou o seu', th);
     h += row('Modo', 'fundo escuro ou claro', seg('data-mode', [{ v: 'dark', l: 'escuro' }, { v: 'light', l: 'claro' }], t.mode || 'dark'));
     h += row('Fundo', 'papel de parede do painel', seg('data-wall', [{ v: 'aurora', l: 'aurora' }, { v: 'mesh', l: 'mesh' }, { v: 'grid', l: 'grade' }, { v: 'solid', l: 'sólido' }], t.wallpaper || 'aurora'));
-    h += '</div><div class="setnote">O editor completo de temas (cores, vidro, brilho e cantos) continua no <b>studio</b>, aba aparência.</div>';
+    h += '</div><div class="setnote">O editor completo de temas (cores, vidro, brilho e cantos) continua no <b>estúdio</b>, aba aparência.</div>';
     h += btns([{ a: 'tema-studio', l: 'abrir o editor de temas' }]);
     h += '<div class="setfill"></div>' + notice();
     return h;
@@ -9201,8 +9836,161 @@
     return h + notice();
   }
 
+  // ---------------- ETAPA 18: central de opções em cartões ----------------
+  var ICON_SVG = {
+    freq: '<path d="M12 4.5v3M12 16.5v3M4.5 12h3M16.5 12h3"/><circle cx="12" cy="12" r="4.2"/>',
+    temp: '<path d="M10.6 14.4V5.4a2.2 2.2 0 0 1 4.4 0v9a3.8 3.8 0 1 1-4.4 0z"/><path d="M12.8 9v6"/>',
+    sped: '<path d="M4 12h13"/><path d="M13 8l4 4-4 4"/><path d="M4 17h7"/>',
+    tema: '<circle cx="12" cy="12" r="7.5"/><path d="M12 4.5v3M12 16.5v3M4.5 12h3M16.5 12h3"/>',
+    aler: '<path d="M18 8.5a6 6 0 0 0-12 0c0 7-2.5 7-2.5 7h17S18 15.5 18 8.5z"/><path d="M10 19.5a2.2 2.2 0 0 0 4 0"/>',
+    hist: '<path d="M12 7v5l3.2 2.1"/><circle cx="12" cy="12" r="8"/>',
+    wini: '<circle cx="12" cy="12" r="8.4"/><path d="M12 3.6v2M12 18.4v2M3.6 12h2M18.4 12h2"/><circle cx="12" cy="12" r="2.4"/>',
+    band: '<rect x="3.5" y="8" width="17" height="8.5" rx="2"/><path d="M7 8V6.2h10V8"/>',
+    noti: '<path d="M6 17.5V9.8a6 6 0 0 0 12 0v7.7"/><path d="M10 20h4"/>',
+    perf: '<circle cx="12" cy="8.5" r="3.4"/><path d="M5.5 20c0-3.4 2.9-5.6 6.5-5.6s6.5 2.2 6.5 5.6"/>',
+    expo: '<path d="M12 3.5v10"/><path d="M8.2 9.8L12 13.6l3.8-3.8"/><path d="M4.5 15.5v3a1.6 1.6 0 0 0 1.6 1.6h11.8a1.6 1.6 0 0 0 1.6-1.6v-3"/>',
+    off: '<path d="M12 3.5v6M12 14.5v6M3.5 12h6M14.5 12h6"/><circle cx="12" cy="12" r="3"/>',
+    snd: '<path d="M4.5 9.5h3l4-3.2v11.4l-4-3.2h-3z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6"/><path d="M18 6.6a7.6 7.6 0 0 1 0 10.8"/>',
+    lang: '<circle cx="12" cy="12" r="8.6"/><path d="M3.4 12h17.2"/><path d="M12 3.4c2.4 2.4 3.6 5.3 3.6 8.6s-1.2 6.2-3.6 8.6c-2.4-2.4-3.6-5.3-3.6-8.6s1.2-6.2 3.6-8.6z"/>',
+    text: '<path d="M4 6.4h10.4M9.2 6.4V19"/><path d="M14.6 11.2h5.6M17.4 11.2V19"/>',
+    icons: '<path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.6 9.7l5.8-.8z"/>',
+    rest: '<path d="M4.5 12a7.5 7.5 0 1 0 7.5-7.5"/><path d="M4.5 12V7.5h4"/>'
+  };
+  function cardOnOf(k) { var c = SVN.get().cards || {}; return !!c[k]; }
+  function anyCardOn() { var i; for (i = 0; i < 6; i++) if (cardOnOf(KINDS6[i])) return true; return false; }
+  var KINDS6 = ['cpu', 'mem', 'gpu', 'net', 'disk', 'proc'];
+  function pctText(v) { return Math.round(readFont(v) * 100) + '%'; }
+  function heroIntro() {
+    return '<h3 class="sr-only">Central de opções</h3>' +
+      '<div class="optlead">Cada cartão tem seu liga-desliga e abre os ajustes: desligado, a parte some do painel e volta quando você quiser.</div>';
+  }
+  function paneGeral() {
+    var c = SVN.get(), srv = state.srv || {}, N = c.notif || {}, i;
+    var sg = (window.SVA && SVA.get()) || { on: 1 };
+    var h = heroIntro();
+    h += '<div class="optgrid">';
+    h += ocard('geral-lang', ICON_SVG.lang, 'idioma', 'português · english · español', null,
+      seg('data-lang', [{ v: 'pt', l: 'PT' }, { v: 'en', l: 'EN' }, { v: 'es', l: 'ES' }], LANG), '', 'idioma');
+    h += ocard('geral-text', ICON_SVG.text, 'tamanho do texto', 'vale para o painel inteiro', null,
+      '<div class="setseg"><button type="button" data-font="-">−</button><button type="button" data-font="0" class="on">' + pctText(c.font) + '</button><button type="button" data-font="+">+</button></div>', '', 'texto');
+    h += ocard('geral-icons', ICON_SVG.icons, 'ícones', 'um desenho por cartão', null,
+      '<div class="setpick"><button type="button" data-sec="icones">' + esc(t('abrir')) + ' ›</button></div>', '', null);
+    h += ocard('geral-theme', ICON_SVG.tema, 'tema', 'cores, modo e fundo', null,
+      seg('data-theme', [{ v: 'neon', l: 'neon' }, { v: 'ice', l: 'ice' }, { v: 'purple', l: 'roxo' }], (c.theme || {}).name), '', 'tema');
+    h += ocard('geral-freq', ICON_SVG.freq, 'frequência', 'coleta e tela', null,
+      seg('data-coll', [{ v: 1000, l: '1 s' }, { v: 2000, l: '2 s' }, { v: 3000, l: '3 s' }], srv.collectMs || 1000), '', 'freq');
+    h += ocard('geral-temp', ICON_SVG.temp, 'temperatura', 'unidade de medida', null,
+      seg('data-temp', [{ v: 'c', l: '°C' }, { v: 'f', l: '°F' }], (c.units || {}).temp || 'c'), '', 'temp');
+    h += ocard('geral-sped', ICON_SVG.sped, 'velocidade', 'formato dos dados', null,
+      seg('data-spd', [{ v: 'auto', l: 'B/s' }, { v: 'bits', l: 'b/s' }], (c.units || {}).speed || 'auto'), '', 'sped');
+    h += ocard('geral-aler', ICON_SVG.aler, 'alertas', 'prioridade dos avisos', null,
+      seg('data-ntmin', [{ v: 'warn', l: 'atenção' }, { v: 'crit', l: 'crítico' }], N.min || 'warn'), '', 'aler');
+    h += ocard('geral-hist', ICON_SVG.hist, 'histórico', 'gravação e retenção', null,
+      '<div class="setseg"><button type="button" data-ret="7" class="on">7 dias</button><button type="button" data-ret="30">30 dias</button></div>', '', 'hist');
+    var prof = SVN.get().profiles || { active: 'Padrão', items: {} };
+    h += ocard('geral-perf', ICON_SVG.perf, 'perfis', 'trocar, criar, excluir', null,
+      seg('data-prof', profileChips(prof.active), prof.active), '', 'perf');
+    h += ocard('geral-expo', ICON_SVG.expo, 'exportação', 'pasta e formato', null,
+      seg('data-fmt', [{ v: 'csv', l: 'CSV' }, { v: 'json', l: 'JSON' }, { v: 'txt', l: 'TXT' }], (srv.exportFormat || 'csv')), '', 'expo');
+    h += ocard('geral-noti', ICON_SVG.noti, 'notificações', 'avisos sobre o painel', N.on !== 0,
+      '', '<div class="lb">' + (N.on !== 0 ? 'a partir de ' + notifMinLabel(N.min) : 'sem avisos') + '</div>', 'noti');
+    h += ocard('geral-snd', ICON_SVG.snd, 'sons', 'aviso e crítico no tablet', !!sg.on,
+      '', '<div class="lb">' + (sg.on ? 'toca nos alertas' : 'só na tela') + '</div>', 'aler');
+    h += ocard('geral-wini', ICON_SVG.wini, 'inicialização', 'abrir com o Windows', srv.portable ? null : !!srv.autostart,
+      '', '<div class="lb">' + (srv.portable ? 'versão portátil' : (srv.autostart ? 'abre sozinho' : 'abre no clique')) + '</div>', 'wini');
+    h += ocard('geral-band', ICON_SVG.band, 'bandeja', 'ícone perto do relógio', !!srv.trayBalloon,
+      '', '<div class="lb">' + (srv.trayBalloon ? 'avisa ao abrir' : 'abre calado') + '</div>', 'band');
+    h += ocard('geral-off', ICON_SVG.off, 'offline', 'integridade e sensores', null,
+      '', '<div class="lb">' + offlineLine() + '</div>', 'off');
+    for (i = 0; i < KINDS6.length; i++) {
+      var kk = KINDS6[i];
+      h += ocard('geral-' + kk, ICON_PATH[iconKey(kk)] || '', t(LABEL[kk]), cardOnOf(kk) ? 'visível no painel' : 'oculto', cardOnOf(kk), '',
+        '<div class="lb">' + (cardOnOf(kk) ? 'ligado' : 'desligado') + '<s>painel</s></div>', null);
+    }
+    h += ocard('geral-rest', ICON_SVG.rest, 'restaurar', 'voltar aos padrões', null,
+      '', '<div class="lb">tema e layout<s>só o visual</s></div><div class="ctl"><button class="tiny" type="button" data-act="rest-theme">' + esc(t('restaurar')) + '</button></div>', null);
+    h += '</div>';
+    h += '<div class="setfill"></div>' + notice();
+    return h;
+  }
+  function profileChips(active) {
+    var names = (window.SVN && SVN.profiles) ? SVN.profiles() : [active || 'Padrão'], out = [], i;
+    if (!names.length) names = ['Padrão'];
+    for (i = 0; i < names.length && i < 4; i++) out.push({ v: names[i], l: names[i] });
+    return out;
+  }
+  function langName() { return LANG === 'en' ? 'English' : (LANG === 'es' ? 'Español' : 'Português'); }
+  function offlineLine() {
+    var ig = (state.integ || {}), off = ig.offline || {};
+    if (off.external !== undefined) return off.external ? off.external + ' externos' : 'nada externo';
+    return 'sem internet';
+  }
+  function shortPath(p) { p = String(p || ''); return p.length > 26 ? '…' + p.slice(-25) : p; }
+  function onCardsCount() {
+    var n = 0;
+    for (var i = 0; i < KINDS6.length; i++) if (cardOnOf(KINDS6[i])) n++;
+    return n;
+  }
+  function paneIdioma() {
+    var h = '<h3>Idiomas</h3><div class="lead">O painel fala português, inglês e espanhol. A escolha fica salva neste navegador e vale para o painel, o estúdio e esta tela.</div>';
+    h += '<div class="optgrid">';
+    var ls = [{ v: 'pt', l: 'Português', d: 'padrão do painel' }, { v: 'en', l: 'English', d: 'english' }, { v: 'es', l: 'Español', d: 'español' }];
+    for (var i = 0; i < ls.length; i++) {
+      h += '<section class="optcard' + (LANG === ls[i].v ? ' on' : '') + '"><div class="opthead"><span class="oico"><svg viewBox="0 0 24 24">' + ICON_SVG.lang + '</svg></span>' +
+        '<div class="optt"><b>' + ls[i].l + '</b><s>' + ls[i].d + '</s></div>' + (LANG === ls[i].v ? '<b class="schip ok">' + esc(LANG === 'pt' ? 'em uso' : (LANG === 'en' ? 'in use' : 'en uso')) + '</b>' : '') + '</div>' +
+        '<div class="optctl"><div class="setpick"><button type="button" data-lang="' + ls[i].v + '"' + (LANG === ls[i].v ? ' class="on"' : '') + '>' + esc(LANG === 'pt' ? 'usar' : (LANG === 'en' ? 'use' : 'usar')) + '</button></div></div></section>';
+    }
+    h += '</div>';
+    h += '<div class="setnote"><b>Menu, telas e cartões mudam de idioma.</b> Os textos de ajuda longos e as mensagens do aplicativo continuam no idioma do PC. O nome dos cartões do painel, o cabeçalho e o estúdio acompanham a escolha na hora.</div>';
+    h += '<div class="setfill"></div>' + notice();
+    return h;
+  }
+  function paneTexto() {
+    var c = SVN.get(), pct = Math.round(readFont(c.font) * 100);
+    var h = '<h3>Tamanho do texto</h3><div class="lead">Um só controle para todo o painel: números dos cartões, títulos, etiquetas e esta tela de ajustes. Os cartões crescem com o texto, nada fica cortado.</div>';
+    h += '<div class="optgrid">';
+    h += '<section class="optcard on"><div class="opthead"><span class="oico"><svg viewBox="0 0 24 24">' + ICON_SVG.text + '</svg></span>' +
+      '<div class="optt"><b>' + esc(t('tamanho do texto')) + '</b><s>88% a 124%</s></div><b class="schip ok">' + pct + '%</b></div>' +
+      '<div class="optctl"><div class="setseg"><button type="button" data-font="-"' + (pct <= 88 ? ' disabled' : '') + '>−</button><button type="button" data-font="0" class="on">' + pct + '%</button><button type="button" data-font="+"' + (pct >= 124 ? ' disabled' : '') + '>+</button></div></div></section>';
+    var presets = [88, 100, 112, 124];
+    h += '<section class="optcard on"><div class="opthead"><span class="oico"><svg viewBox="0 0 24 24">' + ICON_SVG.icons + '</svg></span>' +
+      '<div class="optt"><b>tamanhos prontos</b><s>um toque para aplicar</s></div></div>' +
+      '<div class="optctl"><div class="setpick">';
+    for (var i = 0; i < presets.length; i++) h += '<button type="button" data-fontset="' + presets[i] + '"' + (pct === presets[i] ? ' class="on"' : '') + '>' + presets[i] + '%</button>';
+    h += '</div></div></section>';
+    h += '</div>';
+    h += '<div class="setnote"><b>No tablet, use também os botões − e + do topo</b>, ao lado da engrenagem: eles aparecem só aqui. A escala fica guardada no navegador do tablet, junto com o tema.</div>';
+    h += '<div class="setfill"></div>' + notice();
+    return h;
+  }
+  function paneIcones() {
+    var c = SVN.get(), h = '<h3>Ícones dos cartões</h3><div class="lead">Cada cartão do painel tem um ícone grande no canto superior. Aqui você escolhe o desenho de cada um — inclusive do cartão de temperatura.</div>';
+    h += '<div class="optgrid">';
+    for (var i = 0; i < KINDS6.length; i++) {
+      var k = KINDS6[i], cur = iconKey(k);
+      h += '<section class="optcard' + (cardOnOf(k) ? ' on' : ' off') + '"><div class="opthead"><span class="oico"><svg viewBox="0 0 24 24">' + (ICON_PATH[cur] || '') + '</svg></span>' +
+        '<div class="optt"><b>' + esc(t(LABEL[k])) + '</b><s>' + esc(cur === 'none' ? t('sem ícone') : cur) + '</s></div></div>' +
+        '<div class="optctl"><div class="setpick">';
+      for (var j = 0; j < CICONS.length; j++) {
+        h += '<button type="button" data-iccard="' + k + '" data-ic="' + CICONS[j].k + '"' + (CICONS[j].k === cur ? ' class="on"' : '') + ' title="' + esc(CICONS[j].t) + '">' +
+          '<svg viewBox="0 0 24 24" style="width:12px;height:12px;display:block;margin:0 auto;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round">' + (ICON_PATH[CICONS[j].k] || '<path d="M5 12h14"/>') + '</svg></button>';
+      }
+      h += '</div></div></section>';
+    }
+    h += '</div>';
+    h += '<div class="setnote">O mesmo ajuste existe no <b>estúdio</b>, aba aparência: escolha o cartão na grade e toque no desenho. <b>Sem ícone</b> deixa só o nome do cartão.</div>';
+    h += btns([{ a: 'ic-default', l: 'ícones padrão' }]);
+    h += '<div class="setfill"></div>' + notice();
+    return h;
+  }
+
   function paneHTML() {
     switch (state.sec) {
+      case 'geral': return paneGeral();
+      case 'idioma': return paneIdioma();
+      case 'texto': return paneTexto();
+      case 'icones': return paneIcones();
+
       case 'freq': return paneFreq();
       case 'temp': return paneTemp();
       case 'sped': return paneSpeed();
@@ -9265,10 +10053,11 @@
       return;
     }
     SVN.editProfile(PROF_ACTION[what] || 'new');
-    flash('o studio abriu a aba perfis: confirme o nome e salve');
+    flash('o estúdio abriu a aba perfis: confirme o nome e salve');
   }
 
   function actions(act) {
+    var cfg = SVN.get(); // ETAPA 18: a central de opções fica num módulo separado e não enxerga o cfg do painel
     switch (act) {
       case 'off-check': state.integ = null; state.sens = null; paint(); loadIntegrity(); break;
       case 'tema-studio': if (window.SVNAV) SVNAV.go(3); break;
@@ -9330,12 +10119,31 @@
       t.getAttribute('data-temp') || t.getAttribute('data-spd') || t.getAttribute('data-mode') || t.getAttribute('data-wall') ||
       t.getAttribute('data-theme') || t.getAttribute('data-nton') || t.getAttribute('data-ntmin') || t.getAttribute('data-ntdedupe') ||
       t.getAttribute('data-samp') || t.getAttribute('data-ret') || t.getAttribute('data-auto') || t.getAttribute('data-balloon') ||
-      t.getAttribute('data-fmt') || t.getAttribute('data-procsw') || t.getAttribute('data-prof') || t.getAttribute('data-sndon')))) t = t.parentNode;
+      t.getAttribute('data-fmt') || t.getAttribute('data-procsw') || t.getAttribute('data-prof') || t.getAttribute('data-sndon') ||
+      t.getAttribute('data-lang') || t.getAttribute('data-font') || t.getAttribute('data-fontset') || t.getAttribute('data-oeon') ||
+      t.getAttribute('data-iccard') || t.getAttribute('data-ic') || t.getAttribute('data-sec')))) t = t.parentNode;
     if (!t || t === PANE || !t.getAttribute) return;
     var a = function (k) { return t.getAttribute(k); };
     var c;
     if (a('data-act')) { actions(a('data-act')); return; }
     if (a('data-coll')) { setServer('collectMs', +a('data-coll'), 'coleta em ' + a('data-coll') / 1000 + ' s'); return; }
+    // ETAPA 18: idioma, tamanho do texto, ícones e o liga-desliga dos cartões da central
+    if (a('data-lang')) { setLang(a('data-lang')); paint(); return; }
+    if (a('data-font')) {
+      var dv = a('data-font');
+      if (dv === '0') { SVN.setFont(1); flash('texto em 100%'); }
+      else SVN.changeFont(dv === '-' ? -0.04 : 0.04);
+      paint();
+      return;
+    }
+    if (a('data-fontset')) { SVN.setFont(+a('data-fontset') / 100); flash('texto em ' + a('data-fontset') + '%'); paint(); return; }
+    if (a('data-oeon')) { toggleOpt(a('data-oeon')); return; }
+    if (a('data-sec')) { state.sec = a('data-sec'); state.notice = ''; paint(); return; }
+    if (a('data-iccard')) {
+      var kk = a('data-iccard'), ic = a('data-ic');
+      if (kk && SVN.setIcon(kk, ic)) { flash('ícone do cartão ' + LABEL[kk] + ': ' + ic); paint(); }
+      return;
+    }
     if (a('data-ref')) { panel(function (cc) { cc.refresh = +a('data-ref'); }, 'tela em ' + a('data-ref') / 1000 + ' s'); return; }
     if (a('data-temp')) { panel(function (cc) { cc.units = cc.units || {}; cc.units.temp = a('data-temp'); }, 'temperatura em ' + (a('data-temp') === 'f' ? '°F' : '°C')); return; }
     if (a('data-spd')) { panel(function (cc) { cc.units = cc.units || {}; cc.units.speed = a('data-spd'); }, 'rede em ' + (a('data-spd') === 'bits' ? 'bits' : 'bytes')); return; }

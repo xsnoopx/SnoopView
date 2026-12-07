@@ -1013,3 +1013,73 @@ O Snoop View é um app de bandeja (sem janela principal); o navegador do tablet 
 - Caminho do aplicativo (sempre o mesmo):
   `C:\Users\xsnoo\OneDrive\Área de Trabalho\Tab3-SM-T211\SnoopView\SnoopView.exe`.
   Tablet: `http://192.168.1.240:8090/`.
+## Etapa 18 — Estúdio, três idiomas, texto ajustável e ícone por cartão
+
+### O que mudou
+
+- `www\index.html`: o nome **Studio** virou **Estúdio** na aba do topo, na lista de seções,
+  nos avisos e nas notas do painel. Nenhum identificador de código mudou (`syncStudio`,
+  `#v4` e as classes `studio2` ficaram como estavam), então nada quebra.
+- `www\index.html`: novo módulo global (primeiro `<script>` da página, 20.119 caracteres) com
+  `t()`, os dicionários `EN` e `ES` indexados pelo texto em português, o idioma em
+  `localStorage sv.lang.v1`, `applyLangDom()` e a API `SVN.setIcon`, `SVN.setFont`,
+  `SVN.applyIcons`, `SVN.applyLabels`. A tradução é aplicada por `[data-t]` e por rótulos
+  pintados em `paintLabels()`; `applyCfg()` termina chamando `paintLabels()` para o idioma
+  sobreviver a qualquer recarga de dados.
+- Idioma: português, inglês e espanhol. Troca na hora, sem recarregar: abas do topo, nomes e
+  subtítulos dos cartões, títulos das 17 seções, títulos e subtítulos dos 23 cartões da central
+  e abas/botões do Estúdio. O espanhol cai no inglês quando falta uma chave e, sem chave
+  nenhuma, mostra o português.
+- Texto: `--sv-fs` de **0,88 a 1,24**. Os botões − e + no cabeçalho andam de 4 em 4 e mostram
+  o valor atual (100%); em Configurações → Texto há os atalhos 88%, 100%, 112% e 124%. O valor
+  fica em `cfg.font`, vai para o `config.json` e por perfil.
+- Ícone por cartão: `cfg.icon` guarda a escolha de cada um dos dez cartões; 18 desenhos em
+  `ICON_PATH` mais “sem ícone”. O padrão é `DEFAULT_ICON` (cpu, mem, gpu, net, disk, proc,
+  clock, temp, chart, bell). O ícone do cabeçalho (` .head .cic `) tem 21 px e cresce com
+  `--sv-fs`; o termômetro da pílula de temperatura subiu para 13 px.
+- Central de opções: Configurações agora abre em `#v8` com **17 seções** à esquerda e, na
+  primeira (Opções), **23 cartões pequenos**. Cada cartão tem liga-desliga e “abrir”; desligado,
+  o ajuste sai da central e a escolha guardada continua valendo. Os dez cartões do painel
+  aparecem com o mesmo liga-desliga (`data-oeon` → `cfg.cards`).
+- Texto da central e das seções: a base subiu (título do cartão 12,1 → 13 px, subtítulo
+  9,2 → 9,9, botão 9,9 → 10,5, “abrir” 8,4 → 9,2, seção 10 → 10,8, subtítulo da seção
+  7,4 → 8, título da página 14 → 15, lead 8,8 → 9,6) e agora tudo multiplica por `--sv-fs`,
+  então o − / + do cabeçalho também aumenta a tela de configurações e o Estúdio.
+- `App.cs`: versão **3.0.0 / etapa 18**. Nenhuma rota, JSON ou campo novo: `/api/live`,
+  `/api/history`, `/api/config` e `/api/system` seguem com o mesmo contrato.
+
+### Verificação medida
+
+- Sintaxe: **9 scripts, 0 erros** (`check-syntax.js`), com o módulo global em 20.119
+  caracteres e a página inteira em 626.562 B.
+- Navegador real em `1024×600`: **10 cartões** no painel, **10 ícones** de cartão, **17**
+  seções, **23** cartões na central, **10** liga-desligas, **108** botões de ícone (6 cartões × 18),
+  **3** idiomas.
+- Idioma, ida e volta: `en` → aba “panel” e rótulo “processor”; `pt` → aba “painel” e rótulo
+  “processador”. Em `en`, `es` e `pt`, no texto em **124%**, os dez cartões ficaram com
+  `overscroll` **0** e a página fechou em **1024×600** (nada cortado).
+- Texto: em 100% a central mede título 13,0 px, subtítulo 9,9 px, botão 10,5 px, “abrir”
+  9,2 px, seção 10,8 px e subtítulo 8,0 px; em 124% tudo cresce junto. A coluna das seções
+  fecha em **407 px de conteúdo para 407 px de vista** nas duas pontas (sem rolagem) e nenhum
+  título foi truncado (`bad: []`); a 124% ela fica 22 px mais larga e com 1 px a menos de
+  respiro por linha para caber inteira.
+- Todas as 17 seções abertas uma a uma: **0 px** de estouro horizontal; a lista de alertas é a
+  única que rola na vertical (721 px), de propósito.
+- Ícone: trocar `icon.gpu` para `bolt` muda o desenho no cabeçalho na hora, sobrevive ao
+  recarregar e volta a `gpu` pelo mesmo caminho; “todos os cartões” aplica o mesmo desenho nos
+  dez. Ao fim do teste o `config.json` voltou ao estado do usuário (`font` 1, `icon` no padrão,
+  `cards.disk` 0, `cards.proc` 0).
+- `/api/system`: `"app":{"version":"3.0.0","stage":"18"}`; `/api/live` 5.530 B e
+  `/api/history` 11.561 B, os dois em 200, e a página em 200.
+- `SnoopView.exe` **3.0.0 / etapa 18**, 193.536 B, SHA-256
+  `E85499B50E946D17993BE540C9FADD31EC892912B38FB19471FEE3A2E6A2313D`; `www\index.html`
+  626.562 B, SHA-256 `E5711908227775CAFF593C47ECA13991ECA6439D02C49D3BCB8AAEA529E7452A`.
+- Portátil sincronizado (`SnoopView.exe` e `www\index.html` iguais), `LEIA-ME.txt` com a
+  seção da etapa 18 e ZIP com **44 entradas**, 6.729.546 B, SHA-256
+  `5D04928E2C002534C51F2624BA3826A465759016A2040609EFA6E0A4C3F32E21` (sem `www\sons\sons`).
+- Backups: `Backups\SnoopView-2.9.0-etapa17.exe` (o anterior),
+  `Backups\index-2.9.0-etapa17-antes-etapa18.html` (a página anterior),
+  `Backups\SnoopView-3.0.0-etapa18.exe` e `Backups\index-3.0.0-etapa18.html` (os desta etapa).
+- Caminho do aplicativo:
+  `C:\Users\xsnoo\OneDrive\Área de Trabalho\Tab3-SM-T211\SnoopView\SnoopView.exe`.
+  Tablet: `http://192.168.1.240:8090/`.

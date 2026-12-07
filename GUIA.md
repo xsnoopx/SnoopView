@@ -23,15 +23,15 @@ além das **temperaturas e potências** da CPU e da GPU e da **temperatura de ca
 1. Tablet na horizontal, Wi-Fi no mesmo roteador do PC.
 2. Abra o Chrome e digite `192.168.1.240:8090` (vale salvar como favorito).
 3. **Toque uma vez na tela** para entrar em tela cheia (some a barra do Chrome).
-4. Use as pílulas do topo: **painel**, **detalhes**, **sistema**, **studio**, **controles**, **diagnóstico** e **exportar**. A **engrenagem** à direita abre as configurações.
+4. Use as pílulas do topo: **painel**, **detalhes**, **sistema**, **estúdio**, **controles**, **diagnóstico** e **exportar**. A **engrenagem** à direita abre as configurações.
 
 ### O que tem em cada tela
 - **painel** — no padrão, 6 cartões: processador (anel + 16 núcleos + GHz + **°C e watts**),
   memória (com a faixa de temperatura CPU/GPU), placa de vídeo (uso 3D + app que mais usa +
   **°C**), rede (↓/↑ + gráfico), armazenamento (anel + leitura/escrita) e os 5 processos que
-  mais consomem CPU. No **studio** dá para ligar também **relógio**, **temperaturas**,
+  mais consomem CPU. No **estúdio** dá para ligar também **relógio**, **temperaturas**,
   **gráficos** e **alertas**.
-- **armazenamento** tem dois modos, escolhidos no **studio**: um disco só (anel, em uso,
+- **armazenamento** tem dois modos, escolhidos no **estúdio**: um disco só (anel, em uso,
   livre, total, E/S e a temperatura dele) ou **todos** — uma linha por disco com letra,
   barra, % e °C. Pendrive e HD externo entram na lista sozinhos quando você conecta.
 - **detalhes** — os 16 núcleos em grade com barras individuais (a temperatura da CPU aparece
@@ -42,7 +42,7 @@ além das **temperaturas e potências** da CPU e da GPU e da **temperatura de ca
   período anterior e ocorrências de alertas. Ele é separado do histórico da sessão (memória).
 - **sistema** — nome da máquina, Windows, tempo ligado, modelo do processador e da GPU com
   **temperatura, hot spot e potência**, memória total/em uso, disco e IP/MAC.
-- **studio** — o editor visual: escolhe até 10 widgets, arrasta, redimensiona, ajusta
+- **estúdio** — o editor visual: escolhe até 10 widgets, arrasta, redimensiona, ajusta
   colunas, espaçamento e encaixe, esconde indicadores, troca o tema e cria perfis de layout.
   Tem prévia em 1024×600 e salva no PC.
 - **controles** — o tablet como teclado do PC: 9 botões grandes (volume, mudo, mídia,
@@ -84,7 +84,7 @@ Com o Afterburner aberto o app só **completa** o que falta (potência da CPU, p
 ventoinha da GPU); as temperaturas vêm sempre do app, então os números são os mesmos com ou
 sem ele. A temperatura da CPU é o **Tctl/Tdie** do Ryzen (a leitura real do processador).
 
-- O cartão **Aparência** do studio mostra a linha **sensores:** com as fontes ativas
+- O cartão **Aparência** do estúdio mostra a linha **sensores:** com as fontes ativas
   (`lhm`, `lhm + afterburner`).
 - O app deixa o driver no **início automático** (senão a CPU sumiria depois de reiniciar).
 - O driver fica em `C:\Program Files\PawnIO` e pode ser removido por lá (`uninstall.exe`);
@@ -126,8 +126,8 @@ roda de qualquer pasta ou pendrive, não cria atalhos e não grava início autom
 - Para a CPU aparecer em outro PC, use o menu **Instalar driver de sensores (PawnIO)** (o
   instalador vai na subpasta `extras`).
 
-### Studio — montar o painel do seu jeito (arrastando)
-Toque na pílula **studio** no topo. À esquerda fica um **mini painel** com a mesma grade
+### Estúdio — montar o painel do seu jeito (arrastando)
+Toque na pílula **estúdio** no topo. À esquerda fica um **mini painel** com a mesma grade
 12 × 6 da tela grande; à direita ficam as abas **layout**, **aparência** e **perfis**. Você
 monta com o dedo (ou com o mouse, no PC) e vê o resultado na hora. Para gravar, toque em
 **salvar no PC**. A configuração fica em `SnoopView\www\config.json`, então o tablet (e
@@ -146,7 +146,7 @@ começam desligados; os seis primeiros são o painel de sempre.
 | **tocar num bloco** | seleciona e abre as ferramentas: nome, posição, tamanho, `−`/`+` de largura e altura, **← ↑ ↓ →** e **ocultar**. |
 
 O mini painel usa a mesma grade do painel de verdade: **12 colunas por 6 linhas**. O selo ao
-lado de **Studio** mostra quantas células estão livres — `grade cheia` quando as 72 estão
+lado de **Estúdio** mostra quantas células estão livres — `grade cheia` quando as 72 estão
 ocupadas. Nesse caso, toque no bloco e use `−` (ou **ocultar** um widget) para abrir espaço;
 blocos do mesmo tamanho ainda podem trocar de lugar. Cartão baixinho (2 linhas) entra no modo
 compacto, com anel menor, para o conteúdo não cortar.
@@ -349,7 +349,7 @@ Os dez áudios são WAV locais com licença **CC0 1.0** (domínio público), do 
 Nenhum som original do Windows, do Android ou de celular é usado, e o painel continua sem
 buscar nada na internet: o servidor local entrega os arquivos de `www\sons`.
 ### Ajustes não saem mais da tela (Etapa 17)
-Ao editar o visual no **Studio**, às vezes a tela toda saía do lugar: a página de ajustes é
+Ao editar o visual no **Estúdio**, às vezes a tela toda saía do lugar: a página de ajustes é
 mais alta que o painel fixo de 1024×600 e, ao arrastar o dedo na lista, o tablet rolava a
 página inteira em vez de só a lista. O painel sumia da vista e parecia erro.
 
@@ -357,13 +357,34 @@ Agora a lista de ajustes não repassa o arrasto para a página, e se algo rolar 
 posição volta sozinha. Se acontecer de novo, toque na engrenagem e aperte F5 — nenhum ajuste
 salvo é perdido.
 
+### Idiomas, texto maior e ícone por cartão (Etapa 18)
+O nome **Studio** agora é **Estúdio**, e a tela de configurações virou uma central grande,
+com as seções à esquerda e cartões pequenos à direita. A primeira seção, **Opções**, mostra 23
+cartões; cada um tem um liga-desliga e o botão **abrir**. Desligado, o ajuste sai da lista e a
+sua escolha fica guardada; ligado, ele volta como estava.
+
+- **Idiomas** — português, inglês e espanhol, na seção Idiomas ou na aba aparência do Estúdio.
+  A troca é imediata e vale para as abas do topo, nomes dos cartões, títulos das seções, cartões
+  da central e botões do Estúdio. Os textos longos de ajuda continuam em português.
+- **Texto** — os botões **−** e **+** no cabeçalho mudam o tamanho de 88% a 124%, e o número
+  entre eles mostra o valor. A seção Texto tem os atalhos 88%, 100%, 112% e 124%. O tamanho
+  vale para o painel inteiro, inclusive a tela de configurações e o Estúdio, e fica salvo no
+  `config.json` (por perfil).
+- **Ícone de cada cartão** — 18 desenhos, além de “sem ícone”. Toque no cartão que quer mudar
+  (na seção Ícones ou na aba aparência do Estúdio) e depois no desenho. “todos os cartões”
+  aplica o mesmo em todos. O ícone aparece à esquerda do nome, com 21 px, e cresce junto com o
+  texto; o termômetro das temperaturas também ficou maior.
+
+Se algo parecer grande demais, volte para 100%: nada é cortado em nenhum dos passos, de 88% a
+124% (medido nos dez cartões, em português, inglês e espanhol).
+
 ### Onde fica tudo (caminhos)
 
 | O quê | Caminho |
 | --- | --- |
 | Aplicativo (é este arquivo que você abre) | `C:\Users\xsnoo\OneDrive\Área de Trabalho\Tab3-SM-T211\SnoopView\SnoopView.exe` |
 | Página do painel (o visual) | `...\SnoopView\www\index.html` |
-| Ajustes salvos pelo Studio | `...\SnoopView\www\config.json` |
+| Ajustes salvos pelo Estúdio | `...\SnoopView\www\config.json` |
 | Log do aplicativo | `...\SnoopView\history\eventos.log` |
 | Versão portátil (pasta) | `...\Tab3-SM-T211\SnoopView-Portatil\` |
 | Versão portátil (ZIP) | `...\Tab3-SM-T211\SnoopView-Portatil.zip` |
