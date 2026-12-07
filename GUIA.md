@@ -94,8 +94,14 @@ sem ele. A temperatura da CPU é o **Tctl/Tdie** do Ryzen (a leitura real do pro
 ### Se algo não abrir
 - O ícone da bandeja mostra o endereço atual do PC (se o roteador trocar o IP, use o do menu).
 - PC dormindo/desligado = painel mostra “sem conexão com o PC”.
-- Firewall: a regra **Snoop View 8090** está liberada para todas as redes (o Windows
-  tratava a sua Ethernet como “Pública”, o que bloqueava o tablet).
+- Firewall: menu da bandeja → **Acesso pelo tablet** mostra “liberado” ou “liberar…”.
+  Nesta máquina a regra **Snoop View 8090** vale para Domínio e Particular (a Ethernet é
+  “Particular”); se o Windows classificar a rede como “Pública”, o tablet fica bloqueado
+  até você liberar de novo. O próprio menu cria e remove a regra (um único pedido de
+  administrador). Não existe porta liberada por padrão: portas 80 e 443 também são
+  filtradas para conexões de entrada.
+- Não confunda liberação com endereço: o tablet precisa estar na mesma rede e o app
+  escutando. Sem administrador ele atende em 127.0.0.1 e no IP da máquina.
 - Temperatura da **CPU** em “—”: menu da bandeja → **Instalar driver de sensores (PawnIO)**
   e confirme o pedido de administrador (é o caso de uma cópia portátil em outro PC).
 - Para reiniciar o app: feche pelo menu da bandeja (**Sair**) e abra o atalho de novo.
@@ -106,8 +112,10 @@ roda de qualquer pasta ou pendrive, não cria atalhos e não grava início autom
 (é o arquivo `portatil.flag` que liga esse modo).
 
 - Copie a pasta, rode **SnoopView.exe** e use o menu da bandeja como sempre.
-- No primeiro uso em outro PC o Firewall pode pedir permissão (redes privadas); a porta é a
-  **TCP 8090**.
+- No primeiro uso em outro PC, abra o menu da bandeja → **Acesso pelo tablet: liberar…**
+  e confirme o pedido de administrador: o app cria a regra de entrada **TCP 8090** para
+  redes Particulares. A porta não é liberada por padrão em nenhum Windows, e portas 80
+  e 443 também são filtradas. Para bloquear depois, use **Remover liberação do tablet…**.
 - Se aparecer “porta ocupada”, feche a outra cópia (menu → **Sair**).
 - Sem permissão de administrador ele também abre: atende no IP da rede e em 127.0.0.1.
 - Ele grava `www\config.json` (layout, tema, indicadores, perfis e discos escolhidos) e o histórico local em

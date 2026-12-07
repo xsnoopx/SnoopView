@@ -1,5 +1,7 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
@@ -9,7 +11,9 @@ using System.Linq;
 using System.Management;
 using System.Net;
 using System.Net.NetworkInformation;
+using System.Reflection;
 using System.Runtime.InteropServices;
+using System.Security.Principal;
 using System.Text;
 using System.Threading;
 using System.Windows.Forms;
@@ -18,14 +22,21 @@ namespace SnoopMon
 {
     static class Program
     {
-        public const string AppVersion = "2.6.0";
-        public const string AppStage = "14";
+        public const string AppVersion = "2.7.0";
+        public const string AppStage = "15";
         public static DateTime StartedAt = DateTime.Now;
         public static Action SettingsChanged;
 
         [STAThread]
-        static void Main()
+        static void Main(string[] args)
         {
+            // Modo elevado usado pelo item "Acesso pelo tablet" da bandeja.
+            // Não cria janela, bandeja nem servidor: só aplica a regra e sai.
+            if (args != null && args.Length >= 2 && args[0] == "--tablet-access")
+            {
+                TabletAccess.Apply(string.Equals(args[1], "add", StringComparison.OrdinalIgnoreCase));
+                return;
+            }
             StartedAt = DateTime.Now;
             Application.EnableVisualStyles();
             ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
@@ -3444,6 +3455,206 @@ namespace SnoopMon
         }
     }
 
+    // ETAPA 15: liberar/remover a regra de entrada do firewall sem obrigar
+    // o usuário a abrir o painel do Windows. A leitura usa a API do firewall;
+    // a escrita roda em uma instância elevada do próprio app (um único UAC).
+    public static class TabletAccess
+    {
+        public const string RuleName = "Snoop View 8090";
+        const int RulePort = 8090;
+
+        public class State
+        {
+            public bool Exists;
+            public bool Enabled;
+        }
+
+        public static bool IsAdmin()
+        {
+            try
+            {
+                var id = WindowsIdentity.GetCurrent();
+                return new WindowsPrincipal(id).IsInRole(WindowsBuiltInRole.Administrator);
+            }
+            catch { return false; }
+        }
+
+        public static State Query()
+        {
+            var st = new State();
+            object policy = null;
+            try
+            {
+                var type = Type.GetTypeFromProgID("HNetCfg.FwPolicy2");
+                if (type != null)
+                {
+                    policy = Activator.CreateInstance(type);
+                    object rules = type.InvokeMember("Rules", BindingFlags.GetProperty, null, policy, null);
+                    var list = rules as IEnumerable;
+                    if (list != null)
+                    {
+                        foreach (object rule in list)
+                        {
+                            try
+                            {
+                                if (!string.Equals(Str(rule, "Name"), RuleName, StringComparison.OrdinalIgnoreCase)) continue;
+                                st.Exists = true;
+                                if (!Bool(rule, "Enabled")) continue;
+                                if (Int(rule, "Direction") != 1) continue;
+                                if (Int(rule, "Action") != 1) continue;
+                                if (Int(rule, "Protocol") != 6) continue;
+                                if (!Covers(Str(rule, "LocalPorts"), RulePort)) continue;
+                                st.Enabled = true;
+                                break;
+                            }
+                            catch { }
+                        }
+                    }
+                }
+            }
+            catch { }
+            finally
+            {
+                if (policy != null) { try { Marshal.FinalReleaseComObject(policy); } catch { } }
+            }
+            // Reserva para uma API de firewall indisponível: o netsh só é
+            // consultado quando a leitura por COM não encontrou a regra.
+            if (!st.Exists && RunNetsh("advfirewall firewall show rule name=\"" + RuleName + "\"") == 0)
+            {
+                st.Exists = true;
+                st.Enabled = true;
+            }
+            return st;
+        }
+
+        public static bool Apply(bool add)
+        {
+            if (add)
+            {
+                RunNetsh("advfirewall firewall delete rule name=\"" + RuleName + "\"");
+                RunNetsh("advfirewall firewall add rule name=\"" + RuleName +
+                    "\" dir=in action=allow protocol=TCP localport=" + RulePort +
+                    " profile=private,domain description=\"Acesso do tablet ao painel Snoop View\"");
+            }
+            else
+            {
+                RunNetsh("advfirewall firewall delete rule name=\"" + RuleName + "\"");
+            }
+            Thread.Sleep(350);
+            var st = Query();
+            if (add && !st.Enabled)
+            {
+                // Alguns Windows recusam a lista de perfis; o curinga mantém o
+                // tablet funcionando e pode ser removido pelo mesmo menu.
+                RunNetsh("advfirewall firewall delete rule name=\"" + RuleName + "\"");
+                RunNetsh("advfirewall firewall add rule name=\"" + RuleName +
+                    "\" dir=in action=allow protocol=TCP localport=" + RulePort +
+                    " profile=any description=\"Acesso do tablet ao painel Snoop View\"");
+                Thread.Sleep(350);
+                st = Query();
+            }
+            return add ? st.Enabled : !st.Exists;
+        }
+
+        // Devolve true quando a regra ficou no estado pedido. Em um app sem
+        // administrador, abre o próprio Snoop View com UAC e espera terminar.
+        public static bool ApplyElevated(bool add)
+        {
+            if (IsAdmin()) return Apply(add);
+            var psi = new ProcessStartInfo(Application.ExecutablePath,
+                "--tablet-access " + (add ? "add" : "remove"));
+            psi.UseShellExecute = true;
+            psi.Verb = "runas";
+            psi.WindowStyle = ProcessWindowStyle.Hidden;
+            try
+            {
+                using (var p = Process.Start(psi))
+                {
+                    if (p == null || !p.WaitForExit(30000)) return false;
+                }
+            }
+            catch (Win32Exception ex)
+            {
+                if (ex.NativeErrorCode == 1223) throw new OperationCanceledException();
+                return false;
+            }
+            Thread.Sleep(300);
+            var st = Query();
+            return add ? st.Enabled : !st.Exists;
+        }
+
+        static int RunNetsh(string args)
+        {
+            try
+            {
+                var psi = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "netsh.exe"), args);
+                psi.UseShellExecute = false;
+                psi.CreateNoWindow = true;
+                psi.RedirectStandardOutput = true;
+                psi.RedirectStandardError = true;
+                using (var p = Process.Start(psi))
+                {
+                    p.StandardOutput.ReadToEnd();
+                    p.StandardError.ReadToEnd();
+                    if (!p.WaitForExit(15000)) { try { p.Kill(); } catch { } return -1; }
+                    return p.ExitCode;
+                }
+            }
+            catch { return -1; }
+        }
+
+        static object Get(object rule, string name)
+        {
+            return rule.GetType().InvokeMember(name, BindingFlags.GetProperty, null, rule, null);
+        }
+
+        static string Str(object rule, string name)
+        {
+            try
+            {
+                object v = Get(rule, name);
+                return v == null ? "" : Convert.ToString(v, CultureInfo.InvariantCulture);
+            }
+            catch { return ""; }
+        }
+
+        static bool Bool(object rule, string name)
+        {
+            try { return Convert.ToBoolean(Get(rule, name), CultureInfo.InvariantCulture); }
+            catch { return false; }
+        }
+
+        static int Int(object rule, string name)
+        {
+            try { return Convert.ToInt32(Get(rule, name), CultureInfo.InvariantCulture); }
+            catch { return -1; }
+        }
+
+        static bool Covers(string ports, int port)
+        {
+            if (string.IsNullOrEmpty(ports)) return false;
+            string[] chunks = ports.Split(',');
+            for (int i = 0; i < chunks.Length; i++)
+            {
+                string part = chunks[i].Trim();
+                if (part == "*") return true;
+                int dash = part.IndexOf('-');
+                if (dash > 0)
+                {
+                    int a, b;
+                    if (int.TryParse(part.Substring(0, dash), NumberStyles.Integer, CultureInfo.InvariantCulture, out a) &&
+                        int.TryParse(part.Substring(dash + 1), NumberStyles.Integer, CultureInfo.InvariantCulture, out b) &&
+                        port >= a && port <= b) return true;
+                }
+                else
+                {
+                    int v;
+                    if (int.TryParse(part, NumberStyles.Integer, CultureInfo.InvariantCulture, out v) && v == port) return true;
+                }
+            }
+            return false;
+        }
+    }
     public class TrayApp : ApplicationContext
     {
         readonly NotifyIcon tray;
@@ -3453,6 +3664,7 @@ namespace SnoopMon
         readonly int port = 8090;
         int ticks;
         ToolStripMenuItem menuAuto;
+        ToolStripMenuItem menuTablet, menuTabletRemove;
 
         public TrayApp()
         {
@@ -3483,6 +3695,12 @@ namespace SnoopMon
             var addr = menu.Items.Add("Endereço do tablet: " + TabletUrl());
             ((ToolStripMenuItem)addr).Click += (s, e) => Clipboard.SetText(TabletUrl());
             menu.Items.Add("Copiar endereço para o tablet", null, (s, e) => Clipboard.SetText(TabletUrl()));
+            menuTablet = new ToolStripMenuItem("Acesso pelo tablet: verificando…");
+            menuTablet.Click += (s, e) => TabletAccessClicked();
+            menu.Items.Add(menuTablet);
+            menuTabletRemove = new ToolStripMenuItem("Remover liberação do tablet…");
+            menuTabletRemove.Click += (s, e) => RemoveTabletAccess();
+            menu.Items.Add(menuTabletRemove);
             menu.Items.Add("Configurações do painel…", null, (s, e) => Process.Start(new ProcessStartInfo(TabletUrl() + "?abrir=config") { UseShellExecute = true }));
             menu.Items.Add(new ToolStripSeparator());
             var autostart = new ToolStripMenuItem(Portable.On ? "Iniciar com o Windows (só na versão instalada)" : "Iniciar com o Windows") { CheckOnClick = true };
@@ -3509,8 +3727,10 @@ namespace SnoopMon
                 Visible = true
             };
             tray.DoubleClick += (s, e) => OpenPanel();
+            menu.Opening += (s, e) => RefreshTabletAccess();
             Program.SettingsChanged = ApplySettings;
             ApplySettings();
+            RefreshTabletAccess();
             if (AppSettings.TrayBalloon) ShowBalloon("Painel pronto em " + TabletUrl());
         }
 
@@ -3526,6 +3746,77 @@ namespace SnoopMon
             catch { }
         }
 
+        void RefreshTabletAccess()
+        {
+            try
+            {
+                var st = TabletAccess.Query();
+                if (menuTablet != null)
+                {
+                    menuTablet.Text = st.Enabled ? "Acesso pelo tablet: liberado" : "Acesso pelo tablet: liberar…";
+                    menuTablet.ToolTipText = st.Enabled
+                        ? "Regra de entrada TCP 8090 ativa. Use o item abaixo para remover."
+                        : "Cria a regra de entrada TCP 8090 no firewall (pede administrador uma vez).";
+                }
+                if (menuTabletRemove != null)
+                {
+                    menuTabletRemove.Visible = st.Exists;
+                    menuTabletRemove.Enabled = st.Exists;
+                }
+            }
+            catch { }
+        }
+
+        void TabletAccessClicked()
+        {
+            try
+            {
+                var st = TabletAccess.Query();
+                if (st.Enabled)
+                {
+                    ShowBalloon("O acesso pelo tablet já está liberado. Para bloquear, use “Remover liberação do tablet…” no menu.");
+                    return;
+                }
+                SetTabletAccess(true);
+            }
+            catch (Exception ex) { ShowBalloon("Não foi possível consultar o firewall: " + ex.Message); }
+        }
+
+        void RemoveTabletAccess()
+        {
+            if (MessageBox.Show("Remover a liberação do firewall para o tablet?\n\nO painel continua aberto neste PC, mas o tablet deixa de acessar o endereço até você liberar de novo.",
+                "Snoop View", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
+            SetTabletAccess(false);
+        }
+
+        void SetTabletAccess(bool add)
+        {
+            try
+            {
+                bool ok = TabletAccess.ApplyElevated(add);
+                RefreshTabletAccess();
+                if (!ok)
+                {
+                    ShowBalloon(add
+                        ? "Não foi possível liberar o acesso. A regra não foi criada; o painel continua só neste PC."
+                        : "Não foi possível remover a liberação. A regra continua como estava.");
+                    return;
+                }
+                ShowBalloon(add
+                    ? "Acesso do tablet liberado. Abra " + TabletUrl()
+                    : "Liberação removida. O tablet não acessa mais o painel até liberar de novo.");
+            }
+            catch (OperationCanceledException)
+            {
+                RefreshTabletAccess();
+                ShowBalloon("Liberação cancelada. O painel continua acessível só neste PC.");
+            }
+            catch (Exception ex)
+            {
+                RefreshTabletAccess();
+                ShowBalloon("Não foi possível alterar o firewall: " + ex.Message);
+            }
+        }
         public void ShowBalloon(string text)
         {
             try { if (tray != null) tray.ShowBalloonTip(5000, "Snoop View", text, ToolTipIcon.Info); }

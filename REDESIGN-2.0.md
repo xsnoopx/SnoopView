@@ -853,3 +853,52 @@ O Snoop View é um app de bandeja (sem janela principal); o navegador do tablet 
   `4367640B205F10AB61309327467ABD919780EDCD2B7E95913B87A3D61457E8D1`; o teste de fumaça
   do `SnoopView.exe` portátil respondeu `2.6.0` / `14` e serviu o painel com **0 erros de
   console**.
+
+## Etapa 15 — acesso pelo tablet no menu da bandeja
+
+### O que o menu faz
+
+- O item **Acesso pelo tablet** mostra o estado real da regra de entrada TCP 8090:
+  **liberado** quando existe uma regra ativa, ou **liberar…** quando não existe.
+  A leitura usa a API `HNetCfg.FwPolicy2`; se ela não estiver disponível, o app consulta
+  o `netsh` como reserva.
+- Em **liberar…**, o app pede administrador uma única vez. A instância elevada é o próprio
+  `SnoopView.exe` com `--tablet-access add`; ela não abre bandeja nem servidor, cria a regra
+  e termina. Em **Remover liberação do tablet…**, o mesmo caminho apaga a regra.
+- A regra nasce para **Domínio e Particular**, com ação Permitir, protocolo TCP e porta local
+  8090. Se o Windows recusar essa lista de perfis, o app tenta `profile=any` e informa o
+  resultado. O estado é conferido de novo depois da alteração, em vez de confiar no `netsh`.
+- Se o usuário cancelar o UAC, o app não muda nada e mostra **“Liberação cancelada”**. Se a
+  regra não puder ser criada, o balão diz que o painel continua só neste PC.
+
+### Limites e transparência
+
+- A etapa gerencia **firewall**, não a reserva de URL do HTTP.sys. Quando o app roda como
+  administrador (caso desta máquina), o curinga `http://+:8090/` já funciona; sem
+  administrador, ele continua atendendo no IP da rede e em 127.0.0.1, como antes.
+- Não existe porta de entrada liberada por padrão no Windows; 80 e 443 também são filtradas.
+  A regra é específica para a porta 8090 e para o perfil de rede, e pode ser removida pelo
+  mesmo menu.
+- O fluxo de UAC foi compilado e o caminho não elevado foi exercitado; o prompt real do
+  Windows não foi aberto nesta validação porque a sessão já estava elevada. O cancelamento
+  é tratado pelo código 1223 e não deixa a regra pela metade.
+
+### Verificação medida
+
+- `SnoopView.exe` **2.7.0 / etapa 15**, 193.536 B, SHA-256
+  `66DBCE2F6284BA181D54B6FCB0D144D0334D74F8DB7AD04D1941F26800FC2718`.
+- Chamada `--tablet-access remove`: a regra deixou de existir (`exists=False`) e o servidor
+  continuou escutando em 8090. Chamada `--tablet-access add`: a regra voltou ativa, com
+  perfis **Domínio,Particular**, TCP, porta 8090, ação Permitir.
+- Depois de restaurar: `http://192.168.1.240:8090/` respondeu **200** com 557.021 B e
+  `/api/live` respondeu **200**.
+- As sete telas em **1024×600** e **1024×552** continuaram com a página do tamanho da janela
+  e **0 erros de console**; a barra de configurações mediu 415/415 e 418/418 px, com 13 seções.
+- `www\config.json` real permaneceu em 6.989 B, SHA-256
+  `2D8E70BCCAF4CE75BC79D3EF4B9B0521D40E9C0E1FEA9C8DE48C49F482649B99`; o `config.json`
+  portátil permaneceu em `15796F2AF2D85037DE8CBC5F3925385B2DD7CCC1ADDB015574294DADAEBE8050`.
+- Portátil: ZIP com **35 entradas**, 6.187.007 B, SHA-256
+  `E598416268BACF4E45BDFF8531EAFCF8F9F4C6C2F0DD17E052A5868F19A48A01`, com
+  `history` vazio e sem CSV de teste. O `SnoopView.exe` portátil respondeu **2.7.0 / 15**
+  e serviu o painel de 557.021 B; o `LEIA-ME.txt` mantém BOM `239,187,191` e 204 CRLF.
+
