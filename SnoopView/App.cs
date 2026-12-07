@@ -18,9 +18,10 @@ namespace SnoopMon
 {
     static class Program
     {
-        public const string AppVersion = "2.2.0";
-        public const string AppStage = "10";
+        public const string AppVersion = "2.3.0";
+        public const string AppStage = "11";
         public static DateTime StartedAt = DateTime.Now;
+        public static Action SettingsChanged;
 
         [STAThread]
         static void Main()
@@ -1844,6 +1845,7 @@ namespace SnoopMon
 
         string boundMode = "";
         List<string> boundIps = new List<string>();
+        volatile bool loopAlive;
 
         public bool Start()
         {
@@ -1866,6 +1868,7 @@ namespace SnoopMon
                 listener = l;
                 boundMode = mode;
                 LastError = "";
+                loopAlive = true;
                 var t = new Thread(() => Loop(l)) { IsBackground = true };
                 t.Start();
                 return true;
@@ -1906,7 +1909,12 @@ namespace SnoopMon
         // a rede trocou de IP: reabre para o tablet nao perder o endereco
         public void Ensure()
         {
-            if (listener == null) { Start(); return; }
+            if (listener == null || !loopAlive)
+            {
+                AppSettings.Log("escuta: reiniciada (porta sem resposta)");
+                Start();
+                return;
+            }
             if (boundMode != "ips") return;
             var now = LanIps();
             if (now.Count == boundIps.Count)
@@ -2046,7 +2054,8 @@ namespace SnoopMon
             while (true)
             {
                 HttpListenerContext ctx;
-                try { ctx = l.GetContext(); } catch { return; }
+                try { ctx = l.GetContext(); }
+                catch { loopAlive = false; return; }
                 ThreadPool.QueueUserWorkItem(_ =>
                 {
                     try
@@ -2112,6 +2121,50 @@ namespace SnoopMon
                                     SendJson(ctx, sampler.Local.SetRetentionJson(days));
                             }
                             else SendJson(ctx, sampler.Local.StatusJson());
+                        }
+                        else if (path == "/api/local/sample")
+                        {
+                            // ETAPA 11: intervalo do historico local (10 s a 5 min)
+                            if (ctx.Request.HttpMethod == "POST")
+                            {
+                                if (!LocalOnly(ctx)) { SendJson(ctx, "{\"ok\":false,\"error\":\"apenas na rede local\"}", 403); }
+                                else
+                                {
+                                    var form = ParseForm(ReadBody(ctx, 1024));
+                                    int sec;
+                                    if (!form.ContainsKey("seconds") || !int.TryParse(form["seconds"], out sec))
+                                        SendJson(ctx, sampler.Local.ErrorJson("intervalo inválido"), 400);
+                                    else
+                                        SendJson(ctx, sampler.Local.SetSampleJson(sec));
+                                }
+                            }
+                            else SendJson(ctx, sampler.Local.StatusJson());
+                        }
+                        else if (path == "/api/app/settings")
+                        {
+                            // ETAPA 11: coleta, bandeja, inicializacao e formato padrao da exportacao
+                            if (ctx.Request.HttpMethod == "POST")
+                            {
+                                if (!LocalOnly(ctx)) { SendJson(ctx, "{\"ok\":false,\"error\":\"apenas na rede local\"}", 403); }
+                                else
+                                {
+                                    var form = ParseForm(ReadBody(ctx, 2048));
+                                    string err;
+                                    string json = AppSettings.Apply(form, out err);
+                                    if (err == null) AppSettings.Log("preferencia aplicada: " + string.Join(", ", new System.Collections.Generic.List<string>(form.Keys).ToArray()));
+                                    try { var cb = Program.SettingsChanged; if (cb != null) cb(); } catch { }
+                                    if (err != null)
+                                        SendJson(ctx, json.Substring(0, json.Length - 1) + ",\"error\":\"" + err.Replace("\"", "'") + "\"}", 400);
+                                    else
+                                        SendJson(ctx, json);
+                                }
+                            }
+                            else SendJson(ctx, AppSettings.Json());
+                        }
+                        else if (path == "/api/app/log")
+                        {
+                            // ETAPA 11: ultimos eventos automaticos do aplicativo (somente leitura)
+                            SendJson(ctx, AppSettings.LogJson());
                         }
                         else if (path == "/api/local/alert")
                         {
@@ -2284,6 +2337,7 @@ namespace SnoopMon
                     case "lock": return LockWorkStation();
                     case "monitoroff": SendMessage((IntPtr)0xFFFF, 0x0112, (IntPtr)0xF170, (IntPtr)2); return true;
                     case "shot": return Shot();
+                    case "panel": Process.Start(new ProcessStartInfo("http://127.0.0.1:8090/") { UseShellExecute = true }); return true;
                 }
             }
             catch { return false; }
@@ -3106,6 +3160,10 @@ namespace SnoopMon
         System.Windows.Forms.Timer timer;
         readonly int port = 8090;
         int ticks;
+        int collectMs;
+        bool sampling;
+        int lastSampleTick;
+        ToolStripMenuItem menuAuto;
 
         public TrayApp()
         {
@@ -3113,13 +3171,24 @@ namespace SnoopMon
             Thread.Sleep(300);
             sampler.Sample();
 
+            try { AppSettings.Init(sampler.Local.Dir); } catch { }
+            collectMs = AppSettings.CollectMs;
+
             server = new HttpServer(sampler, port);
             bool ok = server.Start();
 
-            timer = new System.Windows.Forms.Timer { Interval = 1000 };
+            // ETAPA 11: a coleta segue o intervalo escolhido; o tick e curto para a
+            // interface responder logo e para a porta nao ficar muda.
+            timer = new System.Windows.Forms.Timer { Interval = 500 };
             timer.Tick += (s, e) =>
             {
-                try { sampler.Sample(); } catch { }
+                if (!sampling && Environment.TickCount - lastSampleTick >= Math.Max(collectMs, 500) - 20)
+                {
+                    sampling = true;
+                    try { sampler.Sample(); } catch { }
+                    lastSampleTick = Environment.TickCount;
+                    sampling = false;
+                }
                 if (++ticks % 20 == 0) { try { server.Ensure(); } catch { } }
             };
             timer.Start();
@@ -3130,11 +3199,13 @@ namespace SnoopMon
             var addr = menu.Items.Add("Endereço do tablet: " + TabletUrl());
             ((ToolStripMenuItem)addr).Click += (s, e) => Clipboard.SetText(TabletUrl());
             menu.Items.Add("Copiar endereço para o tablet", null, (s, e) => Clipboard.SetText(TabletUrl()));
+            menu.Items.Add("Configurações do painel…", null, (s, e) => Process.Start(new ProcessStartInfo(TabletUrl() + "?abrir=config") { UseShellExecute = true }));
             menu.Items.Add(new ToolStripSeparator());
             var autostart = new ToolStripMenuItem(Portable.On ? "Iniciar com o Windows (só na versão instalada)" : "Iniciar com o Windows") { CheckOnClick = true };
             autostart.Checked = Autostart.Enabled;
             autostart.Enabled = !Portable.On;
             autostart.Click += (s, e) => Autostart.Set(autostart.Checked);
+            menuAuto = autostart;
             menu.Items.Add(autostart);
             var pawnSetup = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "extras", "PawnIO_setup.exe");
             if (!PawnIo.Installed && File.Exists(pawnSetup))
@@ -3154,6 +3225,27 @@ namespace SnoopMon
                 Visible = true
             };
             tray.DoubleClick += (s, e) => OpenPanel();
+            Program.SettingsChanged = ApplySettings;
+            ApplySettings();
+            if (AppSettings.TrayBalloon) ShowBalloon("Painel pronto em " + TabletUrl());
+        }
+
+        // ETAPA 11: o que muda na bandeja sem reiniciar o aplicativo
+        public void ApplySettings()
+        {
+            collectMs = AppSettings.CollectMs;
+            try
+            {
+                if (tray != null) tray.Text = "Snoop View" + (server != null && server.LastError.Length > 0 ? " (porta ocupada)" : "");
+                if (menuAuto != null) menuAuto.Checked = Autostart.Enabled;
+            }
+            catch { }
+        }
+
+        public void ShowBalloon(string text)
+        {
+            try { if (tray != null) tray.ShowBalloonTip(5000, "Snoop View", text, ToolTipIcon.Info); }
+            catch { }
         }
 
         string TabletUrl()

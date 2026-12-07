@@ -10,7 +10,7 @@ namespace SnoopMon
     // Nada é carregado inteiro em RAM: a consulta percorre os arquivos por streaming.
     public class LocalHistory
     {
-        public const int SampleSeconds = 30;
+        public const int SampleSeconds = AppSettings.DefaultHistorySec; // padrao da ETAPA 11 (ajustavel)
         public const int DefaultRetentionDays = 7;
         public const int MaxRetentionDays = 365;
         const long MaxBytes = 268435456L; // 256 MB
@@ -18,6 +18,7 @@ namespace SnoopMon
         readonly object sync = new object();
         readonly string dir;
         int retentionDays = DefaultRetentionDays;
+        int sampleSeconds = AppSettings.DefaultHistorySec;
         long nextSampleAt;
         long lastCleanupAt;
         long lastSampleAt;
@@ -130,6 +131,11 @@ namespace SnoopMon
                         int d;
                         if (int.TryParse(line.Substring(p + 1).Trim(), out d)) retentionDays = ClampDays(d);
                     }
+                    else if (line.Substring(0, p).Trim() == "sample")
+                    {
+                        int s;
+                        if (int.TryParse(line.Substring(p + 1).Trim(), out s)) sampleSeconds = ClampSample(s, sampleSeconds);
+                    }
                 }
             }
             catch { }
@@ -137,7 +143,13 @@ namespace SnoopMon
 
         void SaveSettings()
         {
-            try { File.WriteAllText(Path.Combine(dir, "settings.txt"), "retention=" + retentionDays.ToString(CultureInfo.InvariantCulture) + "\r\n", new UTF8Encoding(false)); } catch { }
+            try
+            {
+                File.WriteAllText(Path.Combine(dir, "settings.txt"),
+                    "retention=" + retentionDays.ToString(CultureInfo.InvariantCulture) + "\r\n" +
+                    "sample=" + sampleSeconds.ToString(CultureInfo.InvariantCulture) + "\r\n", new UTF8Encoding(false));
+            }
+            catch { }
         }
 
         static int ClampDays(int d)
@@ -147,6 +159,13 @@ namespace SnoopMon
             return d;
         }
 
+        // o gravador le os mesmos passos que a coleta, para nao encher o disco
+        static int ClampSample(int s, int fallback)
+        {
+            if (s < AppSettings.MinHistorySec || s > AppSettings.MaxHistorySec) return fallback;
+            return s;
+        }
+
         public void Add(Metrics m, long t)
         {
             if (m == null) return;
@@ -154,7 +173,7 @@ namespace SnoopMon
             lock (sync)
             {
                 if (nextSampleAt > 0 && t < nextSampleAt) return;
-                nextSampleAt = t + SampleSeconds * 1000L;
+                nextSampleAt = t + sampleSeconds * 1000L;
                 lastSampleAt = t;
                 try
                 {
@@ -453,6 +472,7 @@ namespace SnoopMon
                 });
                 long total = 0;
                 foreach (string f in files) { try { total += new FileInfo(f).Length; } catch { } }
+                int removed = 0;
                 while (total > MaxBytes && files.Count > 1)
                 {
                     string oldest = files[0];
@@ -460,14 +480,16 @@ namespace SnoopMon
                     TryDelete(oldest);
                     files.RemoveAt(0);
                     total -= len;
+                    removed++;
                 }
+                if (removed > 0) AppSettings.Log("historico: " + removed.ToString() + " arquivo(s) removido(s) acima de 256 MB");
             }
             catch { }
         }
 
         public string StatusJson()
         {
-            int days; lock (sync) days = retentionDays;
+            int days, sample; lock (sync) { days = retentionDays; sample = sampleSeconds; }
             long bytes = 0; int files = 0; long samples = 0;
             long from = 0, to = 0;
             foreach (string f in MetricFiles(dir))
@@ -500,7 +522,9 @@ namespace SnoopMon
             sb.Append("{\"ok\":true,\"retentionDays\":").Append(days)
               .Append(",\"defaultRetentionDays\":").Append(DefaultRetentionDays)
               .Append(",\"maxRetentionDays\":").Append(MaxRetentionDays)
-              .Append(",\"sampleSeconds\":").Append(SampleSeconds)
+              .Append(",\"sampleSeconds\":").Append(sample)
+              .Append(",\"sampleChoices\":[10,15,30,60,120,300]")
+              .Append(",\"defaultSampleSeconds\":").Append(AppSettings.DefaultHistorySec)
               .Append(",\"maxBytes\":").Append(MaxBytes)
               .Append(",\"bytes\":").Append(bytes)
               .Append(",\"files\":").Append(files)
@@ -519,6 +543,21 @@ namespace SnoopMon
             days = ClampDays(days);
             lock (sync) { retentionDays = days; SaveSettings(); }
             Cleanup();
+            return StatusJson();
+        }
+
+        // ETAPA 11: intervalo do historico local (10 s a 5 min)
+        public string SetSampleJson(int seconds)
+        {
+            lock (sync)
+            {
+                int fallback = sampleSeconds;
+                sampleSeconds = ClampSample(seconds, fallback);
+                // a proxima gravacao respeita o novo intervalo a partir de agora
+                if (sampleSeconds > fallback) nextSampleAt = Math.Max(nextSampleAt, lastSampleAt + sampleSeconds * 1000L);
+                SaveSettings();
+                AppSettings.Log("historico: gravando a cada " + sampleSeconds.ToString() + " s");
+            }
             return StatusJson();
         }
 

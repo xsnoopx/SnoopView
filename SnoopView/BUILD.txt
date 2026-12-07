@@ -9,7 +9,7 @@ Requisito: .NET Framework 4.8 instalado (Windows 10/11 ja tem).
    & "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe ^
      /out:SnoopView.new.exe /win32icon:icon.ico ^
      /r:System.Drawing.dll /r:System.Windows.Forms.dll /r:System.Management.dll /r:System.Core.dll ^
-     App.cs LocalHistory.cs Export.cs
+     App.cs LocalHistory.cs Export.cs Settings.cs
 
 3. Substitua o executavel:
 
@@ -37,7 +37,9 @@ O QUE E GERADO EM TEMPO DE EXECUCAO
 - www\config.json  (layout, tema, indicadores, perfis, cartoes e discos escolhidos no studio)
 - history\YYYY-MM-DD.csv        amostras de 30 em 30 s (22 colunas)
 - history\alerts-YYYY-MM-DD.csv alertas disparados/resolvidos (18 colunas)
-- history\settings.txt          retencao=N (nunca fica dentro do config.json)
+- history\settings.txt          retencao=N, amostra=Ns, inicio=N, balao=N e formato=csv|json|html
+- history\eventos.log           ultimas 60 linhas do que o app aplicou (configuracoes, historico)
+- history\export.txt            pasta escolhida para exportar (folder=...)
 - se a pasta do exe nao for gravavel, o historico vai para %LOCALAPPDATA%\SnoopView\history
 - o historico da central tecnica continua em memoria (1 amostra/s, ate 24 h) e zera ao
   fechar; o historico local e separado, persistente e gravado a cada 30 s
@@ -66,7 +68,7 @@ CENTRAL DE DIAGNOSTICO (ETAPA 07)
 - marcar analisado fica no localStorage sv.diag.v1, separado por periodo e por id
 - a central nao executa reparo, limpeza, overclock, troca de ventoinha ou encerramento
   de processo; a analise e apenas informativa e a lista de processos e somente leitura
-- AppStage em App.cs deve ser "10" para a versao aparecer no /api/system
+- AppStage em App.cs deve ser "11" para a versao aparecer no /api/system
 
 ESTUDIO VISUAL (ETAPA 08)
 - dez widgets: os seis cartoes originais + relogio, temperaturas, graficos e alertas;
@@ -128,6 +130,32 @@ EXPORTACAO (ETAPA 10)
   e o www nao carrega script, fonte ou imagem da internet
 - exportar nao altera /api/live, /api/history, config.json nem o historico local; os arquivos
   sao somente leitura do que ja existe
+
+CONTROLES E CONFIGURACOES (ETAPA 11)
+- tela de configuracoes, fora das sete abas: engrenagem no topo (ou #ajustes, ou ?abrir=config).
+  Doze secoes na ordem do pedido: frequencia, temperatura, velocidade, temas, alertas,
+  historico, inicializacao, bandeja, notificacoes, perfis, exportacao e restaurar
+- cada controle aplica na hora e grava sozinho: POST /api/app/settings (coleta 1..10 s,
+  balao da bandeja, formato de exportacao), POST /api/local/status?sample= (10..300 s) e
+  ?retention= (1..365 dias); o resto continua em /api/config (unidades, avisos, tema)
+- a coleta dos sensores e a pintura da tela sao frequencias separadas: collect (1..10 s)
+  define de quanto em quanto tempo o app le CPU, memoria, discos e rede; a tela pode
+  redesenhar mais rapido sem nova leitura. O texto embaixo do hero mostra as duas
+- unidades: temperatura em Celsius ou Fahrenheit (converte na hora, inclusive nos
+  graficos e nos limites das regras) e velocidade em automatico, MB/s ou Mbps
+- inicializacao com o Windows: HKCU\Software\Microsoft\Windows\CurrentVersion\Run,
+  valor SnoopView; na versao portatil o controle fica desligado e explica o motivo
+- bandeja: menu com painel, configuracoes e sair; balao ao abrir (ligavel); a tela de
+  configuracoes abre no navegador do PC com um clique
+- notificacoes: liga/desliga os quadros, prioridade minima (todas, atencao, critico) e
+  espera para repetir o mesmo texto (0, 1, 5, 10 min), com botao de aviso de teste
+- perfis: usa, edita e exclui na propria tela; criar, duplicar e renomear abrem o studio
+  na aba perfis; o perfil Padrao nunca pode ser excluido (o botao explica)
+- restaurar: layout, tema e preferencias do painel usam o restaurar-para-o-padrao do
+  studio; coleta+formato, bandeja e historico tem um botao cada, que mexe so na area
+- /api/app/log devolve as ultimas 12 linhas de eventos.log para a tela de configuracao
+- BUILD: Settings.cs entrou na lista de arquivos; sem System.Windows.Forms novo fora da
+  bandeja; /api/live e /api/history nao mudaram de contrato
 
 VERSAO PORTATIL
 A pasta SnoopView-Portatil\ (e o zip) e a mesma coisa com o arquivo portatil.flag

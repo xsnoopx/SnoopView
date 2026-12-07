@@ -1,4 +1,4 @@
-# Snoop View 2.0 — Etapas 01 a 10
+# Snoop View 2.0 — Etapas 01 a 11
 
 Redesenho completo da interface (glassmorphism premium / HUD) mantendo o contrato de dados e as seis telas originais (a Etapa 10 acrescentou a sétima tela nova, “exportar”).
 A Etapa 01 foi 100% `www\index.html` (CSS + módulo `SV2`). A Etapa 02 estendeu o `App.cs` com sensores novos e ligou cada cartão a uma ficha de detalhes ao vivo. A Etapa 03 transformou a aba Detalhes em uma central técnica com histórico real, estatísticas por intervalo e seleção de séries. A Etapa 04 transformou a aba Sistema em uma central de inventário do computador e de processos, somente leitura. A Etapa 05 acrescentou uma central de alertas configurável, com limites por sensor, histerese, silenciamento e histórico local. A Etapa 06 acrescentou o histórico persistente em arquivos locais, com retenção configurável, comparação de períodos, picos, médias, temperaturas máximas e ocorrências de alertas. A Etapa 07 acrescentou a **Central de Diagnóstico**, que cruza o histórico local com a leitura atual usando regras determinísticas e permite marcar achados como analisados. A Etapa 08 transformou o **Estúdio** em um editor visual completo: dez widgets, grade configurável, encaixe, redimensionamento, temas, cores personalizadas, perfis independentes, prévia e restauração do padrão. A Etapa 09 transformou esses perfis em **perfis completos**: cada um guarda layout, widgets, sensores, tema, cores, preferências, pontos dos gráficos e intervalo de atualização, com cinco perfis prontos (Completo, Gaming, Minimalista, Monitoramento térmico e Diagnóstico) e operações de criar, renomear, duplicar, excluir, ativar, exportar e importar. A Etapa 10 acrescentou a **exportação local**: uma tela (a oitava) para salvar histórico de sensores, hardware, alertas, diagnósticos, processos e desempenho em CSV, JSON ou relatório HTML, com filtro de período e de categoria, na pasta que você escolher — sem enviar nada para a internet.
@@ -530,7 +530,76 @@ Todas passam por `LocalOnly`: pedido vindo de endereço que não é da rede loca
 - A tela avisa antes de gerar: para um relatório mais curto, desligue **processos**.
 - A pasta escolhida pode ser em qualquer lugar do PC — inclusive um pendrive —, então quem decide para onde o arquivo vai é você.
 
+### Etapa 11 — controles e configurações
+
+Uma tela a mais, fora das sete pílulas: a **engrenagem** no canto direito do topo (ou `#ajustes`, ou `?abrir=config`) abre os ajustes do app em uma única página, com doze seções na coluna da esquerda — na ordem em que o pedido foi escrito. Cada controle vale na hora e é gravado sozinho; não existe botão “salvar”.
+
+### As doze seções
+
+| Seção | O que ajusta | Onde fica |
+|---|---|---|
+| **frequência** | leitura dos sensores (1, 2, 3, 5 ou 10 s) e ritmo de redesenho da tela | `history\settings.txt` (`collect=`) e `www\config.json` (`refresh`) |
+| **temperatura** | °C ou °F em cartões, gráficos, abas e limites das regras | `config.json` (`units.temp`) |
+| **velocidade** | automático (B/s, KB/s, MB/s), MB/s fixo ou Mbps | `config.json` (`units.speed`) |
+| **temas** | os seis temas, modo escuro/claro e papel de parede, com atalho para o editor | `config.json` (`theme`, `pal`) |
+| **alertas** | resumo das regras ativas, avisos, alertas guardados, leitura de processos e atalho para a central | `config.json` (`rules`, `procs`) |
+| **histórico** | gravar a cada 10…300 s, guardar de 1 a 365 dias, tamanho e arquivos em uso | `history\settings.txt` (`amostra=`, `retencao=`) |
+| **inicialização** | iniciar com o Windows (liga/desliga a chave de registro) | `HKCU\…\Run\SnoopView` |
+| **bandeja** | balão ao abrir e botão que abre o painel no navegador do PC | `history\settings.txt` (`balao=`) |
+| **notificações** | avisos ligados/desligados, prioridade mínima e espera para repetir, com aviso de teste | `config.json` (`notif`) |
+| **perfis** | ativar, criar, duplicar, renomear e excluir perfis completos | `config.json` (`profiles`) |
+| **exportação** | formato padrão (CSV, JSON ou HTML), pasta de destino e atalho para a tela exportar | `history\settings.txt` (`formato=`) e `history\export.txt` |
+| **restaurar** | layout, tema e preferências do painel; coleta+formato; bandeja; histórico | cada um na sua área |
+
+### Duas frequências, de propósito
+
+O pedido avisa para não ler demais a máquina. A tela separa **coleta** (quanto tempo o app espera para ler CPU, memória, discos e rede de novo) de **redesenho** (quantas vezes a página se repinta com o que já tem). A coleta é a que custa caro: no PC de teste, com a mesma tela aberta no Chrome, o processo ficou em **2,42 % de um núcleo coletando de 1 em 1 s** e **0,31 % coletando de 10 em 10 s** — oito vezes menos. O padrão continua 1 s; quem só quer olhar o painel de vez em quando pode ir para 5 ou 10 s sem perder nenhum alerta, porque a central de alertas usa a mesma amostra.
+
+O texto embaixo do título mostra as duas frequências em uso (“coleta 1 s · tela 1 s”), para não confundir uma com a outra.
+
+### Unidades sem migrar dados
+
+Trocar a temperatura para Fahrenheit não reescreve histórico, exportação nem `config.json`: a leitura continua em °C e a conversão acontece na hora de mostrar — inclusive nos limites das regras de alerta, que aparecem em °F quando a unidade é °F. O mesmo vale para a velocidade: bytes por segundo continuam sendo o dado guardado; a tela escolhe entre automático, MB/s e Mbps.
+
+### Como cada ajuste é aplicado
+
+| Ajuste | Caminho | Confirmação |
+|---|---|---|
+| coleta, balão, formato | `POST /api/app/settings` | `{"ok":true,…}` e linha em `history\eventos.log` |
+| amostra e retenção | `POST /api/local/status?sample=` / `?retention=` | o status volta com o valor novo |
+| unidades, temas, avisos, perfis | `POST /api/config` (o mesmo do studio) | `config.json` regravado |
+| iniciar com o Windows | `POST /api/app/settings` com `autostart=1/0` | a chave de registro aparece/some |
+| restaurar | os três do studio + três botões próprios | o rodapé diz o que voltou ao padrão |
+
+### Nada de tela sem resposta
+
+Enquanto as preferências do servidor não chegam, as seções que dependem delas mostram “lendo as preferências…” em vez de um interruptor que não faz nada. O rodapé repete a última ação (“preferência aplicada”, “aviso de teste enviado”, “perfil Padrão não pode ser excluído”) e o **eventos.log** guarda as 60 últimas linhas para conferir depois.
+
 ### Compatibilidade
+
+- `/api/live`, `/api/history`, `/api/system`, `/api/processes`, `/api/config` e as rotas locais e de exportação mantêm o contrato. `/api/app/settings` e `/api/app/log` são novas e só leem/gravam preferências próprias.
+- `www\config.json` continua aditivo: `units`, `notif` e as chaves antigas convivem; abrir o app com o arquivo de antes não muda nada até você tocar em um controle.
+- O histórico continua em °C e em bytes/s; a unidade é só de exibição, então nenhum arquivo antigo fica inconsistente.
+- Nada de reparo, limpeza, otimização ou encerramento: iniciar com o Windows é a única escrita fora das pastas do app (chave de registro do usuário) e é desfeita pelo mesmo interruptor.
+- CSS/JS de sempre (Chrome 81): sem `gap` em flex, sem `inset`, sem `aspect-ratio`; a tela de ajustes não carrega nada de fora.
+
+### Verificação
+
+- As doze seções cabem em 1024×600: coluna de 148 px com as doze abas em 413 px de altura e cada painel também em 413 px, sem rolagem e sem cortar o rodapé; nenhum erro de console em nenhuma das doze.
+- Frequência: 1 s → 5 s → **restaurar coleta e formato** voltou a 1 s e CSV (`collectMs` e `exportFormat` conferidos no `/api/app/settings`); a linha “preferencia aplicada: collectMs” aparece no `/api/app/log`.
+- Unidades: °C ↔ °F converteu os mesmos sensores na hora (48,4 °C / 49,8 °C viraram 119,1 °F / 121,6 °F) e os limites das regras acompanharam; velocidade em automático, MB/s e Mbps.
+- Temas: trocar de tema no seletor aplica na hora e mantém o perfil ativo; o tema escolhido sobrevive ao recarregar a página.
+- Alertas: o resumo mostra as regras ligadas e quantos alertas existem no histórico local; desligar a leitura de processos não afeta o resto do painel.
+- Histórico: amostra 30 s → 120 s → **restaurar histórico** voltou a 30 s e 7 dias (`/api/local/status`).
+- Inicialização: ligar criou `HKCU\…\Run\SnoopView`; desligar removeu a chave e o interruptor voltou sozinho ao estado real.
+- Bandeja: o balão ao abrir ligou/desligou pelo interruptor e o botão “abrir o painel no navegador” respondeu `{"ok":true}`.
+- Notificações: prioridade mínima e espera foram gravadas (`notif:{"on":1,"min":"crit","dedupe":300}`) e voltaram para atenção/1 min; o botão de teste mostrou o quadro “Aviso de teste” na hora.
+- Perfis: ativar **Completo** aplicou o tema neon; voltar para **Gaming** devolveu o tema ice. Excluir o perfil **Padrão** foi recusado com a mensagem certa e os seis perfis continuaram intactos.
+- Restaurar: com coleta em 5 s, **restaurar coleta e formato** voltou para 1 s; com amostra em 120 s, **restaurar histórico** voltou para 30 s.
+- Endereços diretos: `?abrir=config` e `#ajustes` abrem a tela já no primeiro painel; a engrenagem fica acesa enquanto os ajustes estão abertos e apaga ao voltar para o painel.
+- Header: sobram 10 px entre a última pílula e o “AO VIVO”; a engrenagem termina em 936 px de 996 px.
+
+## Compatibilidade
 
 - `/api/live`, `/api/history`, `/api/system`, `/api/processes`, `/api/config` e as rotas locais mantêm o mesmo contrato. As rotas de exportação são novas e só leem.
 - Exportar não altera `www\config.json`, o histórico local nem as configurações de refino/retenção. A única escrita fora da pasta de exportação é `history\export.txt` (a pasta escolhida).

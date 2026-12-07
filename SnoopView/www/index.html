@@ -359,10 +359,10 @@
   #host { color:#a9c3ee; letter-spacing:.6px; text-transform:uppercase; font-size:8.5px; }
   #uptime { color:var(--muted); }
 
-  .status { align-items:center; gap:6px; flex:0 1 auto; min-width:0; justify-content:flex-end; }
+  .status { align-items:center; gap:5px; flex:0 1 auto; min-width:0; justify-content:flex-end; }
   .views { padding:3px; border-radius:999px; background:rgba(12,20,36,.55);
     border:1px solid rgba(138,182,255,.12); box-shadow:inset 0 1px 0 rgba(255,255,255,.05); }
-  .views button { font:600 10px/1 'Segoe UI',Roboto,sans-serif; letter-spacing:.2px; padding:7px 6px;
+  .views button { font:600 10px/1 'Segoe UI',Roboto,sans-serif; letter-spacing:.2px; padding:7px 5px;
     color:#93a3c6; border-radius:999px; transition:color .18s, background .22s, box-shadow .22s; }
   .views button.on { color:#03121b; background:linear-gradient(115deg,#22d3ee 0%,#4f8bff 100%);
     box-shadow:0 4px 14px rgba(34,211,238,.28), inset 0 1px 0 rgba(255,255,255,.35); }
@@ -378,8 +378,9 @@
     border-radius:9px; border:1px solid rgba(138,182,255,.14); background:rgba(140,180,255,.05);
     color:#a9b8d8; cursor:pointer; padding:0; transition:background .18s, color .18s, border-color .18s; }
   .hbtn svg { width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+  #btnSet.on { background:rgba(34,211,238,.16); border-color:rgba(34,211,238,.42); color:#a9f2ff; }
   .hbtn:active { background:rgba(34,211,238,.16); color:#c9f6ff; }
-  .status > * + * { margin-left:8px; }
+  .status > * + * { margin-left:5px; }
 
   /* ---------------- GlassCard ---------------- */
   .card {
@@ -1271,6 +1272,84 @@
   .xplabel b { margin-left:auto; color:#9fe9ff; font-size:6.8px; font-weight:600; letter-spacing:.4px; text-transform:none; }
   .xpblock { margin-bottom:9px; }
   .xpblock.last { flex:1 1 auto; min-height:0; margin-bottom:0; display:flex; flex-direction:column; }
+  /* ---------------- ETAPA 11: configurações ---------------- */
+  #v8 { flex:1 1 auto; min-height:0; display:flex; flex-direction:column; }
+  .sethero { position:relative; flex:0 0 auto; display:flex; align-items:center; min-height:58px; padding:10px 13px;
+    border-radius:16px; border:1px solid rgba(138,182,255,.12); background:linear-gradient(120deg,rgba(20,36,60,.9),rgba(9,17,30,.84));
+    box-shadow:0 12px 30px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.05); }
+  .seticon { width:34px; height:34px; flex:0 0 auto; display:grid; place-items:center; margin-right:12px; border-radius:11px;
+    color:#6ff0ff; background:rgba(34,211,238,.12); border:1px solid rgba(34,211,238,.24); }
+  .seticon svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+  .setcopy { min-width:0; }
+  .setcopy .dl { display:block; color:#6f8ba8; font-size:6.2px; font-weight:700; letter-spacing:1.2px; text-transform:uppercase; }
+  .setcopy h2 { margin-top:2px; font-size:14.5px; font-weight:700; letter-spacing:.2px; color:#eef7ff; }
+  .setcopy p { margin-top:2px; color:#8aa1bd; font-size:7.4px; line-height:1.3; }
+  .setcopy p b { color:#9fe9ff; font-weight:600; }
+  .setfoot { flex:0 0 auto; margin-left:auto; padding-left:14px; text-align:right; }
+  .setfoot span { display:block; color:#6f8ba8; font-size:6.2px; font-weight:700; letter-spacing:1.1px; text-transform:uppercase; }
+  .setfoot b { display:block; margin-top:1px; color:#bfe9ff; font-size:8.4px; font-weight:600; }
+  .setfoot b + span { margin-top:5px; }
+  .setbody { flex:1 1 auto; min-height:0; display:flex; margin-top:8px; }
+  .setrail { flex:0 0 148px; min-height:0; display:flex; flex-direction:column; overflow-y:auto; padding-right:7px; scrollbar-width:none; -ms-overflow-style:none; }
+  .setrail::-webkit-scrollbar, .setpane::-webkit-scrollbar { width:0; height:0; }
+  .setrail button { position:relative; display:flex; align-items:center; margin-bottom:2px; padding:5px 8px; border:1px solid rgba(138,182,255,.09);
+    border-radius:9px; background:rgba(120,170,255,.03); color:#93a8c6; cursor:pointer; text-align:left;
+    font:600 8.2px/1.1 'Segoe UI',Roboto,sans-serif; letter-spacing:.2px; transition:background .16s, color .16s, border-color .16s; }
+  .setrail button s { display:block; margin-top:1px; color:#5c7592; font-size:6.1px; font-weight:600; text-decoration:none; letter-spacing:.2px; }
+  .setrail button.on { color:#e8fdff; border-color:rgba(34,211,238,.34); background:rgba(34,211,238,.12); }
+  .setrail button.on s { color:#7fd6c8; }
+  .setrail button:active { background:rgba(34,211,238,.18); }
+  .setpane { flex:1 1 auto; min-width:0; min-height:0; display:flex; flex-direction:column; padding:9px 11px; border-radius:14px; overflow-y:auto;
+    scrollbar-width:none; -ms-overflow-style:none;
+    border:1px solid rgba(138,182,255,.12); background:linear-gradient(160deg,rgba(17,29,49,.86),rgba(8,15,27,.82));
+    box-shadow:0 10px 26px rgba(0,0,0,.24), inset 0 1px 0 rgba(255,255,255,.05); }
+  .setpane h3 { color:#d7f2ff; font-size:11.5px; font-weight:700; letter-spacing:.2px; }
+  .setpane .lead { margin-top:3px; color:#8299b6; font-size:7.6px; line-height:1.42; }
+  .setgrp { margin-top:10px; }
+  .setrow { display:flex; align-items:center; padding:9px 0; border-top:1px solid rgba(138,182,255,.075); }
+  .setrow .lb { flex:1 1 auto; min-width:0; color:#b0c5e0; font-size:8.6px; font-weight:600; letter-spacing:.15px; }
+  .setrow .lb s { display:block; margin-top:3px; color:#647d9a; font-size:6.9px; font-weight:500; text-decoration:none; line-height:1.3; }
+  .setrow .ctl { flex:0 0 auto; display:flex; align-items:center; margin-left:9px; }
+  .setseg { display:flex; padding:2px; border-radius:8px; border:1px solid rgba(138,182,255,.1); background:rgba(120,170,255,.035); }
+  .setseg button { min-width:40px; padding:5px 9px; border:0; border-radius:6px; background:transparent; color:#8ea6c4; cursor:pointer;
+    font:600 7.8px/1 'Segoe UI',Roboto,sans-serif; letter-spacing:.3px; }
+  .setseg button + button { margin-left:2px; }
+  .setseg button.on { color:#04141b; background:linear-gradient(115deg,#2ee6c5,#22d3ee); box-shadow:0 0 12px rgba(46,230,197,.2); }
+  .setseg button:disabled { opacity:.34; cursor:default; }
+  .setsw { display:flex; align-items:center; cursor:pointer; }
+  .setsw i { width:34px; height:18px; border-radius:999px; border:1px solid rgba(138,182,255,.18); background:rgba(120,170,255,.08); position:relative; transition:background .18s, border-color .18s; }
+  .setsw i::after { content:''; position:absolute; left:2px; top:2px; width:12px; height:12px; border-radius:50%; background:#7f93b4; transition:transform .18s, background .18s; }
+  .setsw.on i { background:rgba(46,230,197,.26); border-color:rgba(46,230,197,.5); }
+  .setsw.on i::after { transform:translateX(16px); background:#6fffdc; box-shadow:0 0 10px rgba(46,230,197,.6); }
+  .setfill { flex:1 1 auto; min-height:0; }
+  .setnote { margin-top:8px; padding:7px 9px; border-radius:9px; border:1px solid rgba(138,182,255,.1); background:rgba(120,170,255,.04);
+    color:#7d94b1; font-size:6.8px; line-height:1.45; }
+  .setnote b { color:#9fe9ff; font-weight:600; }
+  .setbtns { display:flex; flex-wrap:wrap; margin-top:9px; }
+  .setbtns button { margin:0 6px 6px 0; padding:6px 10px; border-radius:8px; cursor:pointer; border:1px solid rgba(138,182,255,.16);
+    background:rgba(140,180,255,.06); color:#c3d7f4; font:600 7.8px/1 'Segoe UI',Roboto,sans-serif; letter-spacing:.3px; }
+  .setbtns button:active { background:rgba(34,211,238,.18); }
+  .setbtns button.pri { color:#04141b; border-color:transparent; background:linear-gradient(115deg,#2ee6c5,#22d3ee); }
+  .setbtns button.dng { color:#ffc9c9; border-color:rgba(255,120,120,.3); background:rgba(255,90,90,.1); }
+  .setrow .ctl button.tiny { padding:5px 9px; border-radius:7px; cursor:pointer; border:1px solid rgba(138,182,255,.16);
+    background:rgba(140,180,255,.06); color:#c3d7f4; font:600 7.4px/1 'Segoe UI',Roboto,sans-serif; }
+  .setmsg { margin-top:6px; color:#8fd8c8; font-size:7px; min-height:9px; }
+  .setmsg.bad { color:#ffb4a8; }
+  .setpick { display:flex; flex-wrap:wrap; margin-top:7px; }
+  .setpick button { margin:0 4px 4px 0; padding:5px 8px; border-radius:7px; cursor:pointer; border:1px solid rgba(138,182,255,.12);
+    background:rgba(120,170,255,.04); color:#9fb4d2; font:600 7.4px/1 'Segoe UI',Roboto,sans-serif; }
+  .setpick button.on { color:#d9fff6; border-color:rgba(46,230,197,.34); background:rgba(46,230,197,.08); }
+  .setpick button.del { color:#ffc0c0; border-color:rgba(255,120,120,.28); }
+  body.lite .sethero, body.lite .setpane { box-shadow:none; }
+  body.light .sethero, body.light .setpane { border-color:rgba(20,50,80,.13); background:linear-gradient(160deg,rgba(255,255,255,.9),rgba(238,245,252,.86)); }
+  body.light .setcopy h2, body.light .setpane h3, body.light .setrow .lb { color:#16344d; }
+  body.light .setcopy p, body.light .setpane .lead, body.light .setrow .lb s, body.light .setnote { color:#4d6a86; }
+  body.light .setrail button { color:#3d5975; background:rgba(255,255,255,.5); border-color:rgba(20,50,80,.12); }
+  body.light .setrail button.on { color:#083d4c; background:rgba(34,211,238,.16); }
+  body.light .setseg button, body.light .setpick button { color:#3d5975; }
+  body.light .setseg button.on { color:#03222b; }
+  body.light .setbtns button { color:#20465e; background:rgba(255,255,255,.5); border-color:rgba(20,50,80,.14); }
+
   .xpseg { display:flex; margin-top:5px; padding:2px; border-radius:9px;
     border:1px solid rgba(138,182,255,.1); background:rgba(120,170,255,.035); }
   .xpseg button { flex:1 1 0; min-width:0; padding:6px 4px; border:0; border-radius:7px; cursor:pointer;
@@ -1664,6 +1743,7 @@
       <div class="views" id="views"><button data-v="0" class="on">painel</button><button data-v="1">detalhes</button><button data-v="2">sistema</button><button data-v="3">studio</button><button data-v="4">controles</button><button data-v="5">diagnóstico</button><button data-v="6">exportar</button></div>
       <button class="live" id="alertOpen" type="button" title="central de alertas" aria-label="abrir central de alertas"><span class="dot"></span><span>ao vivo</span><b class="abadge" id="alertBadge">0</b></button>
       <span class="clock" id="clock">--:--</span>
+      <button class="hbtn" id="btnSet" title="configurações" aria-label="configurações"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
       <button class="hbtn" id="btnFull" title="tela cheia" aria-label="tela cheia"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
       <button class="hbtn" id="btnRest" title="modo descanso" aria-label="modo descanso"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
     </div>
@@ -1747,7 +1827,7 @@
         <div class="col">
           <div class="cores" id="cores"></div>
           <div class="kv"><span id="cpu-freq">—</span><span id="cpu-peak">—</span></div>
-          <div class="temp"><span class="ticon">T</span><b id="cpu-temp">—</b><i>°C</i><span class="tpw" id="cpu-pw"></span></div>
+          <div class="temp"><span class="ticon">T</span><b id="cpu-temp">—</b><i data-tu>°C</i><span class="tpw" id="cpu-pw"></span></div>
           <div class="micro" id="cpu-mini">—</div>
         </div>
       </div>
@@ -1784,7 +1864,7 @@
         <div class="col">
           <canvas class="spark" id="gpu-spark"></canvas>
           <div class="kv"><span>engine 3D</span><b id="gpu-model">—</b></div>
-          <div class="temp hot"><span class="ticon">T</span><b id="gpu-temp">—</b><i>°C</i><span class="tpw" id="gpu-hot"></span></div>
+          <div class="temp hot"><span class="ticon">T</span><b id="gpu-temp">—</b><i data-tu>°C</i><span class="tpw" id="gpu-hot"></span></div>
           <div class="micro" id="gpu-mini">—</div>
         </div>
       </div>
@@ -1850,9 +1930,9 @@
       <div class="head"><span class="label">Temperaturas</span><span class="tag">sensores</span></div>
       <div class="body" style="flex-direction:column; align-items:stretch">
         <div class="wtemps">
-          <div class="wt" id="wt-cpu-row"><span>processador</span><b><span id="wt-cpu">—</span><i>°C</i></b></div>
-          <div class="wt" id="wt-gpu-row"><span>placa de vídeo</span><b><span id="wt-gpu">—</span><i>°C</i></b></div>
-          <div class="wt" id="wt-disk-row"><span>discos</span><b><span id="wt-disk">—</span><i>°C</i></b></div>
+          <div class="wt" id="wt-cpu-row"><span>processador</span><b><span id="wt-cpu">—</span><i data-tu>°C</i></b></div>
+          <div class="wt" id="wt-gpu-row"><span>placa de vídeo</span><b><span id="wt-gpu">—</span><i data-tu>°C</i></b></div>
+          <div class="wt" id="wt-disk-row"><span>discos</span><b><span id="wt-disk">—</span><i data-tu>°C</i></b></div>
         </div>
         <div class="wtn" id="wt-note">—</div>
       </div>
@@ -2180,6 +2260,23 @@
     <footer class="diagfoot"><span id="xpFoot">gravação local · nenhum dado é enviado para a internet</span><span>sem nuvem · sem conta · <b>tudo neste PC</b></span></footer>
   </main>
 
+  <main id="v8" class="set hidden">
+    <section class="sethero">
+      <span class="seticon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.6v2.2M12 19.2v2.2M2.6 12h2.2M19.2 12h2.2M5.4 5.4l1.6 1.6M17 17l1.6 1.6M18.6 5.4L17 7M7 17l-1.6 1.6"/></svg></span>
+      <div class="setcopy">
+        <span class="dl">configurações · tudo em um só lugar</span>
+        <h2>Ajustes do painel</h2>
+        <p>Coleta, unidades, temas, alertas, histórico, bandeja e exportação. <b>Vale na hora, sem reiniciar o aplicativo.</b></p>
+      </div>
+      <div class="setfoot"><span>coleta</span><b id="setFCollect">1 s</b><span style="margin-top:5px">tela</span><b id="setFRefresh">1 s</b></div>
+    </section>
+    <section class="setbody">
+      <nav class="setrail" id="setRail"></nav>
+      <div class="setpane" id="setPane"></div>
+    </section>
+    <footer class="diagfoot"><span id="setFoot">as preferências ficam salvas neste PC</span><span>sem nuvem · <b>tudo local</b></span></footer>
+  </main>
+
   <div id="rest">
     <div class="rclock" id="r-clock">--:--</div>
     <div class="rdate" id="r-date">—</div>
@@ -2241,9 +2338,9 @@
     }
     var lvl = tempLevel(t, warm, crit);
     box.className = base + (lvl ? ' ' + lvl : '');
-    b.textContent = t > 0 ? nf.format(t).replace(',0', '') : '—';
+    b.textContent = t > 0 ? nf.format(tempVal(t)).replace(',0', '') : '—';
     var x = el(extraId);
-    if (x) x.textContent = extra > 0 ? (extraId === 'cpu-pw' ? extra.toFixed(0) + ' W' : 'pico ' + nf.format(extra).replace(',0', '') + '°') : '';
+    if (x) x.textContent = extra > 0 ? (extraId === 'cpu-pw' ? extra.toFixed(0) + ' W' : 'pico ' + nf.format(tempVal(extra)).replace(',0', '') + '°') : '';
   }
 
   function linesGrad(canvas, color) {
@@ -2254,8 +2351,8 @@
 
   function tempInline(tp) {
     var out = [];
-    if (tp.cpu > 0) out.push('<i style="font-style:normal;color:#8ff3ff">cpu ' + nf.format(tp.cpu).replace(',0', '') + '°</i>');
-    if (tp.gpu > 0) out.push('<i style="font-style:normal;color:#ffb07a">gpu ' + nf.format(tp.gpu).replace(',0', '') + '°</i>');
+    if (tp.cpu > 0) out.push('<i style="font-style:normal;color:#8ff3ff">cpu ' + nf.format(tempVal(tp.cpu)).replace(',0', '') + '°</i>');
+    if (tp.gpu > 0) out.push('<i style="font-style:normal;color:#ffb07a">gpu ' + nf.format(tempVal(tp.gpu)).replace(',0', '') + '°</i>');
     return out.length ? out.join(' · ') : 'n/d';
   }
 
@@ -2347,11 +2444,13 @@
   function sr(bps) { var s = speed(bps); return s.v + ' ' + s.u; }
   function speed(bps) {
     var u = ['B/s', 'KB/s', 'MB/s', 'GB/s'], i = 0, v = bps || 0;
+    if (speedMode() === 'bits') { u = ['b/s', 'kb/s', 'Mb/s', 'Gb/s']; v = v * 8; }
     while (v >= 1024 && i < u.length - 1) { v /= 1024; i++; }
     return { v: nf.format(v), u: u[i] };
   }
   function srx(bps) {
     var u = ['B/s', 'KB/s', 'MB/s', 'GB/s'], i = 0, v = bps || 0;
+    if (speedMode() === 'bits') { u = ['b/s', 'kb/s', 'Mb/s', 'Gb/s']; v = v * 8; }
     while (v >= 1024 && i < u.length - 1) { v /= 1024; i++; }
     return (v >= 10 ? ni.format(v) : nf.format(v)) + u[i];
   }
@@ -2419,7 +2518,7 @@
   };
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   function num(v) { return typeof v === 'number' && isFinite(v) && v >= 0; }
-  function tC(v) { return num(v) && v > 0 ? nf.format(v) + ' °C' : '—'; }
+  function tC(v) { return num(v) && v > 0 ? nf.format(tempVal(v)) + ' ' + tempUnitTxt() : '—'; }
   function clockTxt(v) {
     if (!num(v) || v <= 0) return '—';
     if (v < 1000) return ni.format(v) + ' MHz';
@@ -2936,13 +3035,45 @@
   }
   // instrumentação leve (útil para depurar pelo console)
   window.__sv = function () { return cfg; };
+  function defaultUnits() { return { temp: 'c', speed: 'auto' }; }
+  function defaultNotif() { return { on: 1, min: 'warn', dedupe: 60 }; }
+  function unitTemp(mode) { return mode === 'f' ? 'f' : 'c'; }
+  function unitSpeed(mode) { return mode === 'bits' ? 'bits' : 'auto'; }
   var cfg = {
     cols: 3, pal: 'neon', sparks: 1, temps: 1, clock: 1, diskSel: '',
-    chartLen: 90, refresh: 1000,
+    chartLen: 90, refresh: 1000, collect: 1000,
+    units: defaultUnits(), notif: defaultNotif(),
     cards: baseCards(), layout: cloneLay(DEF3),
     theme: defaultTheme(), grid: { gap: 9, snap: 1, show: 1 }, ind: baseInd(),
     profiles: { active: 'Padrão', seeded: 0, items: {} }
   };
+  // ---------------- unidades (ETAPA 11) ----------------
+  // as leituras continuam em °C e em bytes/s; a conversao acontece so na tela
+  function tempMode() { return cfg.units && cfg.units.temp === 'f' ? 'f' : 'c'; }
+  function tempVal(v) { return tempMode() === 'f' ? (v * 9 / 5 + 32) : v; }
+  function tempUnitTxt() { return tempMode() === 'f' ? '°F' : '°C'; }
+  function speedMode() { return cfg.units && cfg.units.speed === 'bits' ? 'bits' : 'auto'; }
+  function rateSplit(bps, digits) {
+    var v = bps || 0, u;
+    if (speedMode() === 'bits') {
+      u = ['b/s', 'kb/s', 'Mb/s', 'Gb/s'];
+      v = v * 8;
+    } else u = ['B/s', 'KB/s', 'MB/s', 'GB/s'];
+    var i = 0;
+    while (v >= 1024 && i < u.length - 1) { v /= 1024; i++; }
+    return { v: v, t: (v >= 10 ? ni.format(v) : (digits === 0 ? ni.format(v) : nf.format(v))) + u[i] };
+  }
+  window.SVU = {
+    tempMode: function () { return tempMode(); },
+    tempVal: function (v) { return tempVal(v); },
+    tempUnit: function () { return tempUnitTxt(); },
+    notif: function () { return cfg.notif || { on: 1, min: 'warn', dedupe: 60 }; },
+    speedMode: function () { return speedMode(); },
+    // taxa de transferencia (entrada sempre em bytes/s)
+    rate: function (bps) { return rateSplit(bps || 0, 1).t; },
+    clock: function (v) { return v >= 1000 ? nf.format(v / 1000) + ' GHz' : ni.format(v) + ' MHz'; }
+  };
+
   var selK = null, dirty = false, profileDirty = false;
   function pal() {
     var t = cfg.theme || {};
@@ -3167,6 +3298,7 @@
   }
   function chartLenOk(v) { return v === 30 || v === 60 || v === 90 || v === 120 || v === 180; }
   function refreshOk(v) { return v === 1000 || v === 2000 || v === 5000 || v === 10000; }
+  function collectOk(v) { return v === 1000 || v === 2000 || v === 3000 || v === 5000 || v === 10000; }
   function safeDiskSel(v) {
     v = String(v === undefined || v === null ? '' : v);
     if (v.length > 200 || !/^[A-Za-z0-9:_,.*\-]*$/.test(v)) return '*';
@@ -4014,6 +4146,17 @@
       }
       if (chartLenOk(+j.chartLen)) cfg.chartLen = +j.chartLen;
       if (refreshOk(+j.refresh)) cfg.refresh = +j.refresh;
+      if (collectOk(+j.collect)) cfg.collect = +j.collect;
+      if (j.units && typeof j.units === 'object') {
+        cfg.units = { temp: unitTemp(j.units.temp), speed: unitSpeed(j.units.speed) };
+      }
+      if (j.notif && typeof j.notif === 'object') {
+        cfg.notif = {
+          on: j.notif.on === undefined ? 1 : (j.notif.on ? 1 : 0),
+          min: j.notif.min === 'crit' ? 'crit' : (j.notif.min === 'info' ? 'info' : 'warn'),
+          dedupe: clamp(numOr(j.notif.dedupe, 60), 0, 600)
+        };
+      }
       var profs = { active: 'Padrão', seeded: !!(j.profiles && j.profiles.seeded), items: {} };
       if (j.profiles && j.profiles.items && typeof j.profiles.items === 'object') {
         var count = 0;
@@ -4465,25 +4608,40 @@
   });
 
   var view = 0;
-  el('views').addEventListener('click', function (ev) {
-    var b = ev.target;
-    while (b && b.tagName !== 'BUTTON') b = b.parentNode;
-    if (!b) return;
-    view = +b.getAttribute('data-v');
+  // ETAPA 11: a engrenagem do topo abre a mesma tela de configurações (indice 7)
+  function setViewIndex(i) {
+    view = i;
     closeDetail(); closeAllMore();
     var kids = el('views').children;
-    for (var i = 0; i < kids.length; i++) kids[i].className = (i === view ? 'on' : '');
-    for (var i = 0; i < kids.length; i++) el('v' + (i + 1)).classList.toggle('hidden', view !== i);
+    // as 7 pilulas antigas + a tela de configuracoes (v8), que so abre pela engrenagem
+    for (var i2 = 0; i2 < kids.length; i2++) kids[i2].className = (i2 === view ? 'on' : '');
+    for (var i3 = 0; i3 < kids.length; i3++) el('v' + (i3 + 1)).classList.toggle('hidden', view !== i3);
+    var setBox = el('v8');
+    if (setBox) setBox.classList.toggle('hidden', view !== kids.length);
+    var gear2 = el('btnSet');
+    if (gear2) gear2.classList.toggle('on', view === kids.length);
     if (window.SV2) SV2.onView(view);
     if (window.STEC) STEC.onView(view);
     if (window.SYS) SYS.onView(view);
     if (window.DIAG) DIAG.onView(view);
     if (window.XP) XP.onView(view);
+    if (window.SET) SET.onView(view);
     if (last) {
       drawSpark(el('mem-spark'), last.history.mem, graphColor('mem'), 100);
       drawSpark(el('gpu-spark'), last.history.gpu, graphColor('gpu'), 100);
       drawSpark(el('net-spark'), last.history.net, graphColor('net'), 0);
     }
+  }
+  window.SVNAV = { go: setViewIndex, now: function () { return view; } };
+  el('views').addEventListener('click', function (ev) {
+    var b = ev.target;
+    while (b && b.tagName !== 'BUTTON') b = b.parentNode;
+    if (!b) return;
+    setViewIndex(+b.getAttribute('data-v'));
+  });
+  var gear = el('btnSet');
+  if (gear) gear.addEventListener('click', function () {
+    setViewIndex(7);
   });
 
   el('v5').addEventListener('click', function (ev) {
@@ -4504,6 +4662,7 @@
   if (location.hash === '#studio') { var tb = el('views').children[3]; tb.click(); }
   if (location.hash === '#controles') { var kb = el('views').children[4]; kb.click(); }
   if (location.hash === '#exportar') { var eb = el('views').children[6]; eb.click(); }
+  if (location.hash === '#ajustes' || /[?&]abrir=config/.test(location.search)) { if (window.SVNAV) SVNAV.go(7); }
   buildCanvas(); initInfoCards(); loadCfg();
 
   var tickTimer = null;
@@ -4512,6 +4671,65 @@
     var ms = refreshOk(+cfg.refresh) ? +cfg.refresh : 1000;
     tickTimer = setInterval(tick, ms);
   }
+  // ETAPA 11: o modulo de configuracoes le e escreve as mesmas preferencias
+  window.SVLIVE = function () { return last; };
+  window.SVN = {
+    get: function () { return cfg; },
+    set: function (fn) {
+      var o = cfg.units = cfg.units || defaultUnits();
+      var n = cfg.notif = cfg.notif || defaultNotif();
+      if (typeof fn === 'function') fn(cfg, o, n);
+      cfg.units = { temp: unitTemp(o.temp), speed: unitSpeed(o.speed) };
+      cfg.notif = { on: n.on ? 1 : 0, min: n.min === 'crit' ? 'crit' : (n.min === 'info' ? 'info' : 'warn'), dedupe: clamp(numOr(n.dedupe, 60), 0, 600) };
+    },
+    save: function () { return saveCfg(); },
+    apply: function () { paintUnitLabels(); },
+    themes: function () {
+      var out = [], k;
+      for (k in THEMES) if (THEMES.hasOwnProperty(k)) out.push({ k: k, l: THEMES[k].label });
+      return out;
+    },
+    profiles: function () { return profileNames(); },
+    profileUse: function (name) { if (name && name !== activeProfile()) { switchProfile(name); saveCfg(); } },
+    profileDelete: function () {
+      var n = activeProfile();
+      if (n === 'Padrão') return 'o perfil Padrão não pode ser excluído';
+      if (profileNames().length <= 1) return 'mantenha ao menos um perfil';
+      delete cfg.profiles.items[n];
+      cfg.profiles.active = 'Padrão';
+      applyState(cfg.profiles.items['Padrão']);
+      selK = null;
+      if (window.SVN && SVN.save) SVN.save();
+      buildCanvas(); applyCfg(); syncStudio();
+      return null;
+    },
+    // leva direto ao editor de perfis do studio, sem duplicar a regra de nomes
+    editProfile: function (what) {
+      if (window.SVNAV) SVNAV.go(3);
+      setTimeout(function () {
+        var tab = document.querySelector('.s8tabs button[data-sttab="profiles"]');
+        if (tab) tab.click();
+        var e = what === 'rename' ? el('stProfileRename') : el('stProfileName');
+        if (e) { try { e.focus(); } catch (x) { } }
+      }, 120);
+    },
+    reset: function (what) {
+      if (what === 'layout') { resetDefault(); }
+      else if (what === 'theme') { cfg.theme = defaultTheme(); cfg.pal = PAL.neon ? 'neon' : 'neon'; }
+      else if (what === 'panel') {
+        cfg.refresh = 1000; cfg.collect = 1000; cfg.units = defaultUnits(); cfg.notif = defaultNotif();
+        cfg.sparks = 1; cfg.temps = 1; cfg.clock = 1; cfg.chartLen = 90; cfg.cols = 3;
+      }
+      applyCfg(); scheduleTick(); syncStudio(); paintUnitLabels();
+      saveCfg();
+    }
+  };
+  function paintUnitLabels() {
+    var u = document.querySelectorAll('[data-tu]'), i;
+    for (i = 0; i < u.length; i++) u[i].textContent = tempUnitTxt();
+    if (window.SET && SET.sync) SET.sync();
+  }
+  paintUnitLabels();
   tick(); scheduleTick();
 })();
 </script>
@@ -4525,7 +4743,18 @@
 
   function dot(name, l) { var e = document.querySelector('.st[data-st="' + name + '"]'); if (e) e.setAttribute('data-l', l); }
 
+  // ETAPA 11: preferencias de notificacao (ligado/desligado, prioridade minima, repeticao)
+  var lastToast = { key: '', at: 0 };
   function toast(kind, title, text) {
+    var p = (window.SVU && SVU.notif) ? SVU.notif() : { on: 1, min: 'warn', dedupe: 60 };
+    if (!p.on) return;
+    var rank = { info: 0, ok: 1, warn: 1, crit: 2 };
+    var need = p.min === 'crit' ? 2 : (p.min === 'info' ? 0 : 1);
+    var rk = rank[kind] === undefined ? 1 : rank[kind];
+    if (kind !== 'ok' && rk < need) return;
+    var key = (title || '') + '|' + (text || ''), now = Date.now();
+    if (kind !== 'ok' && p.dedupe > 0 && lastToast.key === key && now - lastToast.at < p.dedupe * 1000) return;
+    lastToast.key = key; lastToast.at = now;
     var d = document.createElement('div'), ic = document.createElement('div'), body = document.createElement('div');
     d.className = 'alert ' + (kind || 'warn');
     ic.className = 'aic';
@@ -4541,6 +4770,14 @@
       setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 260);
     }, 7000);
   }
+  // ETAPA 11: aviso de teste da tela de configuracoes, respeitando as preferencias
+  window.SVU.test = function () {
+    var pr = window.SVU.notif();
+    if (!pr.on) return false;
+    toast(pr.min === 'crit' ? 'crit' : 'warn', 'Aviso de teste',
+      'Se este quadro apareceu, os avisos estão funcionando. Enviado às ' + new Date().toLocaleTimeString('pt-BR') + '.');
+    return true;
+  };
 
   function onData(d) {
     last = d;
@@ -4573,7 +4810,7 @@
     var dt = now.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' });
     el('r-date').textContent = dt;
     el('r-cpu').textContent = NF.format(d.cpu.total) + '%';
-    el('r-gpu').textContent = d.temp.gpu > 0 ? NF.format(d.temp.gpu) + '°' : '—';
+    el('r-gpu').textContent = d.temp.gpu > 0 ? NF.format(SVU.tempVal(d.temp.gpu)) + '°' : '—';
     el('r-mem').textContent = NF.format(d.mem.percent) + '%';
   }
   function setRest(on) {
@@ -4648,7 +4885,7 @@
     if (m && !seenSplash) m.textContent = 'ainda tentando conectar…';
   }, 5000);
 
-  window.SV2 = { onData: onData, offline: offline, onView: onView, rest: setRest, isRest: function () { return restOn; }, notify: toast, dot: dot };
+  window.SV2 = { onData: onData, offline: offline, onView: onView, rest: setRest, isRest: function () { return restOn; }, notify: toast, dot: dot, last: function () { return last; } };
 })();
 </script>
 <script>
@@ -4731,11 +4968,8 @@
       .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
   function speedTxt(v) {
-    if (!(v > 0)) return '0 B/s';
-    if (v < 1024) return NF0.format(v) + ' B/s';
-    if (v < 1048576) return NF1.format(v / 1024) + ' KB/s';
-    if (v < 1073741824) return NF1.format(v / 1048576) + ' MB/s';
-    return NF2.format(v / 1073741824) + ' GB/s';
+    if (!(v > 0)) return (SVU.speedMode() === 'bits' ? '0 b/s' : '0 B/s');
+    return SVU.rate(v);
   }
   function bytesTxt(v) {
     if (!(v > 0)) return '0 B';
@@ -4752,7 +4986,7 @@
     if (v == null || typeof v !== 'number' || !isFinite(v) || v < 0) return '—';
     if (u === '%') return NF1.format(v) + ' %';
     if (u === 'MHz') return NF0.format(v) + ' MHz';
-    if (u === '°C') return NF1.format(v) + ' °C';
+    if (u === '°C') return NF1.format(SVU.tempVal(v)) + ' ' + SVU.tempUnit();
     if (u === 'W') return NF0.format(v) + ' W';
     if (u === 'V') return NF2.format(v) + ' V';
     if (u === 'MB') return NF0.format(v) + ' MB';
@@ -5348,20 +5582,25 @@
     while (v >= 1024 && i < u.length - 1) { v /= 1024; i++; }
     return num(v, i === 0 ? 0 : 1) + ' ' + u[i];
   }
-  function rate(v) { return (typeof v === 'number' && isFinite(v) && v >= 0) ? bytes(v) + '/s' : '—'; }
+  function rate(v) {
+    if (typeof v !== 'number' || !isFinite(v) || v < 0) return '—';
+    if (SVU.speedMode() === 'bits') return SVU.rate(v);
+    return bytes(v) + '/s';
+  }
   function mhz(v) {
     if (typeof v !== 'number' || !isFinite(v) || v <= 0) return '—';
     return v >= 1000 ? num(v / 1000, 1) + ' GHz' : num(v, 0) + ' MHz';
   }
   function speed(v) {
     if (typeof v !== 'number' || !isFinite(v) || v <= 0) return '—';
+    if (SVU.speedMode() === 'bits') return SVU.rate(v / 8);
     if (v >= 1000000000) return num(v / 1000000000, v >= 10000000000 ? 0 : 1) + ' Gb/s';
     if (v >= 1000000) return num(v / 1000000, 0) + ' Mb/s';
     return num(v, 0) + ' b/s';
   }
   function temp(v) {
     if (typeof v !== 'number' || !isFinite(v) || v <= 0) return '—';
-    return NF1.format(v).replace(',0', '') + ' °C';
+    return NF1.format(SVU.tempVal(v)).replace(',0', '') + ' ' + SVU.tempUnit();
   }
   function watt(v) {
     if (typeof v !== 'number' || !isFinite(v) || v <= 0) return '—';
@@ -6194,7 +6433,7 @@
       if (r.dir === 'smart') {
         h += '<div class="acfield"><span>limite</span><div class="acsmart">saúde ≠ saudável</div></div>';
       } else {
-        h += '<div class="acfield"><span>limite</span><div class="acstep"><button type="button" data-step="-1">−</button><input type="number" data-k="threshold" value="' + cfg.threshold + '" min="' + r.min + '" max="' + r.max + '" step="' + r.step + '"><button type="button" data-step="1">+</button></div></div>';
+        h += '<div class="acfield"><span>limite</span><div class="acstep"><button type="button" data-step="-1">−</button><input type="number" data-k="threshold" value="' + thrDisplay(r, cfg.threshold) + '" min="' + r.min + '" max="' + r.max + '" step="' + r.step + '"><button type="button" data-step="1">+</button></div></div>';
       }
       h += '<div class="acfield"><span>severidade</span><select data-k="severity"><option value="warn"' + (cfg.severity === 'warn' ? ' selected' : '') + '>atenção</option><option value="crit"' + (cfg.severity === 'crit' ? ' selected' : '') + '>crítico</option></select></div>';
       h += '</div>';
@@ -6305,7 +6544,16 @@
   }
   function saveRuleChange(rule, key, value) {
     var cfg = state.cfg.rules[rule.id];
-    if (key === 'threshold') { if (rule.dir === 'smart') value = 0; else value = clamp(value, rule.min, rule.max); cfg.threshold = value; }
+    if (key === 'threshold') {
+      if (rule.dir === 'smart') value = 0;
+      else {
+        value = Number(value);
+        if (rule.unit === '°C') value = fromDisp(value);
+        value = clamp(value, rule.min, rule.max);
+        if (rule.unit === '°C') value = Math.round(value * 10) / 10;
+      }
+      cfg.threshold = value;
+    }
     else if (key === 'severity') cfg.severity = value === 'crit' ? 'crit' : 'warn';
     else if (key === 'enabled') cfg.enabled = !!value;
     else if (key === 'muted') cfg.muted = !!value;
@@ -6335,7 +6583,7 @@
         var rid = t.getAttribute('data-mute');
         if (rid) { var rr = ruleById(rid); if (rr) saveRuleChange(rr, 'muted', !state.cfg.rules[rid].muted); return; }
         var step = t.getAttribute('data-step');
-        if (step) { var card = t; while (card && !card.getAttribute('data-rid')) card = card.parentNode; var r = card && ruleById(card.getAttribute('data-rid')); if (r) saveRuleChange(r, 'threshold', state.cfg.rules[r.id].threshold + Number(step)); }
+        if (step) { var card = t; while (card && !card.getAttribute('data-rid')) card = card.parentNode; var r = card && ruleById(card.getAttribute('data-rid')); if (r) { var cv = state.cfg.rules[r.id].threshold, inc = r.unit === '°C' ? (SVU.tempMode() === 'f' ? Number(step) / 1.8 : Number(step)) : Number(step); saveRuleChange(r, 'threshold', cv + inc); } }
       });
       rules.addEventListener('change', function (e) {
         var t = e.target; if (!t || !t.getAttribute) return; var key = t.getAttribute('data-k'); if (!key) return; var r = findRule(t); if (!r) return;
@@ -6361,8 +6609,47 @@
     syncProcPoll();
     fetchHw();
   }
+  // ETAPA 11: a tela de configuracoes liga e desliga a leitura de processos
+  function procEnabled() {
+    if (!state.cfg || !state.cfg.rules) return false;
+    for (var i = 0; i < RULES.length; i++) {
+      var r = state.cfg.rules[RULES[i].id];
+      if (RULES[i].cat === 'Processos' && r && r.enabled) return true;
+    }
+    return false;
+  }
+  function setProcEnabled(on) {
+    if (!state.cfg || !state.cfg.rules) return;
+    for (var i = 0; i < RULES.length; i++) if (RULES[i].cat === 'Processos') {
+      var r = state.cfg.rules[RULES[i].id];
+      if (r) r.enabled = on ? 1 : 0;
+    }
+    save();
+    syncProcPoll();
+  }
+
   window.AL = {
     onLive: function (d) { state.live = d; evaluate(); },
+    procEnabled: procEnabled,
+    setProcEnabled: setProcEnabled,
+    rulesOf: function (cat) {
+      var out = [];
+      for (var i = 0; i < RULES.length; i++) {
+        if (RULES[i].cat !== cat) continue;
+        var c = state.cfg && state.cfg.rules ? state.cfg.rules[RULES[i].id] : null;
+        out.push({ id: RULES[i].id, name: RULES[i].name, enabled: !!(c && c.enabled), threshold: c ? c.threshold : RULES[i].def, unit: RULES[i].unit });
+      }
+      return out;
+    },
+    ruleStats: function () {
+      var n = 0;
+      for (var i = 0; i < RULES.length; i++) {
+        var r = state.cfg && state.cfg.rules ? state.cfg.rules[RULES[i].id] : null;
+        if (r && r.enabled) n++;
+      }
+      return { on: n, total: RULES.length };
+    },
+    openCenter: function (tab) { open(tab || 'active'); },
     onProcs: function (j) { state.procs = j && j.items ? j.items : []; state.procsAt = Date.now(); evaluate(); },
     syncLocal: function () { for (var i = 0; i < state.history.length; i++) postLocal(state.history[i]); },
     exportData: function () {
@@ -6419,7 +6706,7 @@
     if (v == null || isNaN(v)) return '—';
     u = u || '';
     if (u === '%') return nf(v, Math.abs(v) >= 100 ? 0 : 1) + '%';
-    if (u === '°C') return nf(v, 0) + '°C';
+    if (u === '°C') return nf(SVU.tempVal(v), 0) + SVU.tempUnit();
     if (u === 'MHz') return nf(v, 0) + ' MHz';
     if (u === 'W') return nf(v, 1) + ' W';
     if (u === 'MB') return v >= 1024 ? nf(v / 1024, 1) + ' GB' : nf(v, 0) + ' MB';
@@ -6842,9 +7129,20 @@
     procCpu: 60, procCpuCrit: 85, procMem: 10, procMemCrit: 15, loss: 5, lossCrit: 20 };
   var SEV = { crit: 'crítico', warn: 'atenção', info: 'informativo' };
 
+  // ETAPA 11: o limite e guardado em °C; a caixa mostra o que estiver escolhido
+  function fromDisp(v) {
+    v = Number(v); if (!isFinite(v)) return v;
+    return SVU.tempMode() === 'f' ? (v - 32) * 5 / 9 : v;
+  }
+  function thrDisplay(r, v) {
+    if (r.dir === 'smart') return v;
+    if (SVU.tempMode() === 'f' && r.unit === '°C') return Math.round(SVU.tempVal(v));
+    return v;
+  }
+
   function n1(v) { return (typeof v === 'number' && isFinite(v)) ? nf.format(v) : '—'; }
   function pct(v) { return n1(v) + '%'; }
-  function temp(v) { return (typeof v === 'number' && isFinite(v)) ? n1(v).replace(',0', '') + ' °C' : '—'; }
+  function temp(v) { return (typeof v === 'number' && isFinite(v)) ? n1(SVU.tempVal(v)).replace(',0', '') + ' ' + SVU.tempUnit() : '—'; }
   function gb(v) {
     if (typeof v !== 'number' || !isFinite(v)) return '—';
     var g = v / 1073741824;
@@ -8051,7 +8349,567 @@
   bind();
   if (host.className.indexOf('hidden') < 0) onView(6);
 
-  window.XP = { onView: onView, go: go };
+  // ETAPA 11: a tela de configuracoes escolhe o formato padrao
+  function setFormat(fmt, quiet) {
+    if (fmt !== 'csv' && fmt !== 'json' && fmt !== 'html') return false;
+    X.fmt = fmt;
+    var fm = q('xpFormats');
+    if (fm) for (var i = 0; i < fm.children.length; i++) fm.children[i].className = (fm.children[i].getAttribute('data-fmt') === fmt ? 'on' : '');
+    if (!quiet) preview();
+    return true;
+  }
+
+  window.XP = { onView: onView, go: go, setFormat: setFormat };
+})();
+</script>
+<script>
+/* Snoop View 2.0 — etapa 11: controles e configurações num só lugar */
+(function () {
+  var el = function (id) { return document.getElementById(id); };
+  var nf = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 });
+  var state = {
+    open: false, sec: 'freq', srv: null, hist: null, lh: null, exp: null,
+    lhFmt: '', busy: false, procBusy: false, procs: [], procAt: 0,
+    alertCfg: null, notice: '', noticeBad: false
+  };
+  var SECTIONS = [
+    { k: 'freq', t: 'Frequência', d: 'coleta e tela', icon: '<path d="M12 4.5v3M12 16.5v3M4.5 12h3M16.5 12h3"/><circle cx="12" cy="12" r="4.2"/>' },
+    { k: 'temp', t: 'Temperatura', d: '°C ou °F', icon: '<path d="M10 14.4V5.6a2 2 0 0 1 4 0v8.8a3.6 3.6 0 1 1-4 0z"/><path d="M12 9v6"/>' },
+    { k: 'sped', t: 'Velocidade', d: 'bytes ou bits', icon: '<path d="M4 12h13"/><path d="M13 8l4 4-4 4"/><path d="M4 17h7"/>' },
+    { k: 'tema', t: 'Temas', d: 'cores, modo e fundo', icon: '<circle cx="12" cy="12" r="7.5"/><path d="M12 4.5v3M12 16.5v3M4.5 12h3M16.5 12h3"/>' },
+    { k: 'aler', t: 'Alertas', d: 'prioridade e repetição', icon: '<path d="M18 8.5a6 6 0 0 0-12 0c0 7-2.5 7-2.5 7h17S18 15.5 18 8.5z"/><path d="M10 19.5a2.2 2.2 0 0 0 4 0"/>' },
+    { k: 'hist', t: 'Histórico', d: 'gravação e retenção', icon: '<path d="M12 7v5l3.2 2.1"/><circle cx="12" cy="12" r="8"/>' },
+    { k: 'wini', t: 'Inicialização', d: 'abrir com o Windows', icon: '<path d="M12 3.5a8.5 8.5 0 1 0 0 1 0 8.5z"/><circle cx="12" cy="12" r="2.4"/>' },
+    { k: 'band', t: 'Bandeja', d: 'ícone e avisos', icon: '<rect x="3.5" y="8" width="17" height="8.5" rx="2"/><path d="M7 8V6.2h10V8"/>' },
+    { k: 'noti', t: 'Notificações', d: 'avisos na tela', icon: '<path d="M6 17.5V9.8a6 6 0 0 0 12 0v7.7"/><path d="M10 20h4"/>' },
+    { k: 'perf', t: 'Perfis', d: 'trocar, criar e excluir', icon: '<circle cx="12" cy="8.5" r="3.4"/><path d="M5.5 20c0-3.4 2.9-5.6 6.5-5.6s6.5 2.2 6.5 5.6"/>' },
+    { k: 'expo', t: 'Exportação', d: 'pasta e formato', icon: '<path d="M12 3.5v10"/><path d="M8.2 9.8L12 13.6l3.8-3.8"/><path d="M4.5 15.5v3a1.6 1.6 0 0 0 1.6 1.6h11.8a1.6 1.6 0 0 0 1.6-1.6v-3"/>' },
+    { k: 'rest', t: 'Restaurar', d: 'voltar aos padrões', icon: '<path d="M4.5 12a7.5 7.5 0 1 0 7.5-7.5"/><path d="M4.5 12V7.5h4"/>' }
+  ];
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function secOf(k) { for (var i = 0; i < SECTIONS.length; i++) if (SECTIONS[i].k === k) return SECTIONS[i]; return SECTIONS[0]; }
+  function nice(ms) { return ms >= 1000 ? (ms / 1000) + ' s' : ms + ' ms'; }
+
+  // ---------------- leitura do estado ----------------
+  function loadServer() {
+    fetch('/api/app/settings', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); })
+      .then(function (j) { state.srv = j; paint(); }).catch(function () { state.srv = null; paint(); });
+  }
+  function loadHistory() {
+    fetch('/api/local/status', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); })
+      .then(function (j) { state.hist = j; paint(); }).catch(function () { state.hist = null; paint(); });
+  }
+  function loadExport() {
+    fetch('/api/export/status', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); })
+      .then(function (j) { state.exp = j; paint(); }).catch(function () { state.exp = null; paint(); });
+  }
+  function loadProcs() {
+    if (state.procBusy) return;
+    state.procBusy = true;
+    fetch('/api/processes', { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); })
+      .then(function (j) {
+        state.procs = j && j.items ? j.items : []; state.procAt = Date.now(); state.procBusy = false;
+        if (state.open && state.sec === 'aler') paintPane();
+      }).catch(function () { state.procBusy = false; });
+  }
+  function loadAll() { loadServer(); loadHistory(); loadExport(); }
+
+  function post(url, body) {
+    return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body })
+      .then(function (r) { return r.json().catch(function () { return { ok: r.ok }; }); });
+  }
+  function flash(txt, bad) { state.notice = txt || ''; state.noticeBad = !!bad; paint(); }
+
+  // ---------------- servidor: coleta, bandeja, inicialização, formato ----------------
+  function setServer(field, value, label) {
+    if (state.busy) return;
+    state.busy = true;
+    var body = field + '=' + encodeURIComponent(value);
+    post('/api/app/settings', body).then(function (j) {
+      state.busy = false;
+      state.srv = j && j.ok !== false ? j : state.srv;
+      if (j && j.error) flash(j.error, true); else flash(label || 'aplicado');
+      if (state.srv) paint();
+    }).catch(function () { state.busy = false; flash('não foi possível falar com o aplicativo', true); });
+  }
+  function setHistory(field, value, label) {
+    if (state.busy) return;
+    state.busy = true;
+    post('/api/local/sample', field + '=' + encodeURIComponent(value)).then(function (j) {
+      state.busy = false;
+      if (j && j.ok !== false) { state.hist = j; state.srv = state.srv; flash(label || 'histórico ajustado'); }
+      else flash(j && j.error ? j.error : 'não foi possível ajustar o histórico', true);
+      paint();
+    }).catch(function () { state.busy = false; flash('não foi possível falar com o aplicativo', true); });
+  }
+  function setExportFormat(fmt) {
+    if (!window.XP || !XP.setFormat) { flash('formato indisponível nesta tela', true); return; }
+    XP.setFormat(fmt, true);
+    flash('formato padrão da exportação: ' + fmt.toUpperCase());
+  }
+  function setStartup(on) {
+    if (state.srv && state.srv.portable && on) { flash('a versão portátil não se registra na inicialização do Windows', true); return; }
+    setServer('autostart', on ? 1 : 0, on ? 'vai abrir junto com o Windows' : 'não vai mais abrir sozinho');
+  }
+
+  // ---------------- preferências do painel (www/config.json) ----------------
+  // ---------------- render ----------------
+  function rail() {
+    var h = '', i;
+    for (i = 0; i < SECTIONS.length; i++) {
+      var s = SECTIONS[i];
+      h += '<button type="button" data-sec="' + s.k + '"' + (state.sec === s.k ? ' class="on"' : '') + '>' +
+        '<span>' + esc(s.t) + '<s>' + esc(s.d) + '</s></span></button>';
+    }
+    el('setRail').innerHTML = h;
+  }
+  function row(label, sub, ctl) {
+    return '<div class="setrow"><div class="lb">' + label + (sub ? '<s>' + sub + '</s>' : '') + '</div><div class="ctl">' + ctl + '</div></div>';
+  }
+  function seg(attr, items, value) {
+    var h = '<div class="setseg' + (attr === 'data-fmt' ? ' setseg2' : '') + '">', i;
+    for (i = 0; i < items.length; i++) {
+      h += '<button type="button" ' + attr + '="' + esc(items[i].v) + '"' + (String(items[i].v) === String(value) ? ' class="on"' : '') +
+        (items[i].off ? ' disabled' : '') + '>' + esc(items[i].l) + '</button>';
+    }
+    return h + '</div>';
+  }
+  function sw(attr, on) {
+    return '<div class="setsw' + (on ? ' on' : '') + '" ' + attr + '="' + (on ? '1' : '0') + '"><i></i></div>';
+  }
+  function btns(items) {
+    var h = '<div class="setbtns">', i;
+    for (i = 0; i < items.length; i++) {
+      h += '<button type="button" data-act="' + esc(items[i].a) + '"' + (items[i].cls ? ' class="' + items[i].cls + '"' : '') + '>' + esc(items[i].l) + '</button>';
+    }
+    return h + '</div>';
+  }
+  function notice() {
+    return '<div class="setmsg' + (state.noticeBad ? ' bad' : '') + '" id="setMsg">' + esc(state.notice) + '</div>';
+  }
+
+  var PANEL_REFRESH = [{ v: 1000, l: '1 s' }, { v: 2000, l: '2 s' }, { v: 5000, l: '5 s' }, { v: 10000, l: '10 s' }];
+  var PANEL_UNITS = { temp: [{ v: 'c', l: '°C' }, { v: 'f', l: '°F' }], speed: [{ v: 'auto', l: 'B/s · KB/s' }, { v: 'bits', l: 'b/s · Mb/s' }] };
+  var NOTIF_MIN = [{ v: 'info', l: 'todas' }, { v: 'warn', l: 'atenção' }, { v: 'crit', l: 'crítico' }];
+  var NOTIF_DEDUPE = [{ v: 0, l: 'sem espera' }, { v: 60, l: '1 min' }, { v: 300, l: '5 min' }, { v: 600, l: '10 min' }];
+
+  function paneFreq() {
+    var s = state.srv || {}, coll = s.collectMs || 1000;
+    var h = '<h3>Frequência de atualização</h3>' +
+      '<div class="lead">Duas medidas diferentes: <b>coleta</b> é com que ritmo o PC lê os sensores; <b>tela</b> é com que ritmo o tablet redesenha. Separar as duas evita consumo de CPU sem motivo.</div>';
+    h += '<div class="setgrp">';
+    h += row('Coleta no PC <s>vale na hora, sem reiniciar</s>', 'lê CPU, GPU, memória, disco e rede',
+      seg('data-coll', [{ v: 1000, l: '1 s' }, { v: 2000, l: '2 s' }, { v: 3000, l: '3 s' }, { v: 5000, l: '5 s' }, { v: 10000, l: '10 s' }], coll));
+    h += row('Atualização visual <s>só redesenha o que já foi coletado</s>', 'o relógio e a contagem de ligado seguem sempre em 1 s',
+      seg('data-ref', PANEL_REFRESH, SVN.get().refresh || 1000));
+    var L = window.SVLIVE ? SVLIVE() : null, age = L && L.ts ? Math.max(0, Math.round((Date.now() - L.ts) / 1000)) : null;
+    h += row('Ritmo atual', 'leituras por minuto, sem contar o redesenho da tela', '<b style="color:#9fe9ff;font-size:8px">' + nf.format(60000 / coll) + ' leituras / min</b>');
+    h += row('Última leitura', 'idade do dado que está na tela agora', '<b style="color:' + (age != null && age > coll / 1000 * 3 ? '#ffb4a8' : '#9fe9ff') + ';font-size:8px">' + (age == null ? 'aguardando' : (age <= 1 ? 'agora mesmo' : 'há ' + age + ' s')) + '</b>');
+    h += '</div>';
+    h += '<div class="setnote"><b>Mínimo de 1 s por coleta.</b> Intervalos menores não deixam a tela mais viva: só repetem a mesma leitura e gastam CPU. ' +
+      'A coleta em 1 s usa cerca de 2,7% de um núcleo; em 2 s cai pela metade. O histórico local é gravado a cada ' +
+      (state.hist ? state.hist.sampleSeconds : 30) + ' s, independente da coleta.</div>';
+    h += '<div class="setfill"></div>' + notice();
+    return h;
+  }
+
+  function paneTemp() {
+    var c = SVN.get(), L = window.SVLIVE ? SVLIVE() : null, cpu = L && L.temp ? L.temp.cpu : 0, gpu = L && L.temp ? L.temp.gpu : 0;
+    var h = '<h3>Unidade de temperatura</h3><div class="lead">A leitura por dentro continua em graus Celsius; a conversão acontece só na tela. Os limites dos alertas acompanham a unidade escolhida.</div><div class="setgrp">';
+    h += row('Mostrar em', 'cartões, sensores, detalhes e histórico', seg('data-temp', PANEL_UNITS.temp, (c.units || {}).temp || 'c'));
+    h += row('Agora', 'mesma leitura, duas escalas',
+      '<b style="color:#9fe9ff;font-size:8px">' + (cpu > 0 ? esc(SVU.tempVal(cpu).toFixed(1)) + ' ' + esc(SVU.tempUnit()) + (gpu > 0 ? ' · gpu ' + esc(SVU.tempVal(gpu).toFixed(1)) + ' ' + esc(SVU.tempUnit()) : '') : 'aguardando leitura') + '</b>');
+    h += row('Sensores afetados', 'todos os que medem temperatura usam a mesma unidade', '<b style="color:#a9bedb;font-size:7.4px">CPU · GPU · hotspot · mem. da GPU · discos</b>');
+    h += row('Regras de alerta', 'os limites também aparecem na unidade escolhida', '<b style="color:#9fe9ff;font-size:8px">' + tempRules() + '</b>');
+    h += '</div><div class="setnote">Ao trocar a unidade, as regras de alerta de temperatura convertem o limite junto: 90 °C viram 194 °F, sem mudar quando o aviso dispara. ' + esc('Zero absoluto: -273,15 °C = -459,67 °F.') + '</div>';
+    h += '<div class="setfill"></div>' + notice();
+    return h;
+  }
+
+  function tempRules() {
+    if (!window.AL || !AL.rulesOf) return '—';
+    var r = AL.rulesOf('Temperatura'), n = 0, lim = [];
+    for (var i = 0; i < r.length; i++) if (r[i].enabled) {
+      n++;
+      if (lim.length < 2) lim.push(SVU.tempVal(r[i].threshold).toFixed(0).replace('.', ',') + ' ' + SVU.tempUnit());
+    }
+    if (!n) return 'nenhuma ligada';
+    return n + ' ligada' + (n > 1 ? 's' : '') + (lim.length ? ' · ' + lim.join(' / ') : '');
+  }
+
+  function paneSpeed() {
+    var c = SVN.get(), L = window.SVLIVE ? SVLIVE() : null;
+    var h = '<h3>Unidade de velocidade</h3><div class="lead">Vale para download, upload e para o gráfico de rede. O gráfico continua mostrando a mesma quantidade de dados, só com outro rótulo.</div><div class="setgrp">';
+    h += row('Mostrar em', 'bytes (B/s, KB/s) ou bits (b/s, Mb/s)', seg('data-spd', PANEL_UNITS.speed, (c.units || {}).speed || 'auto'));
+    h += row('Agora', 'mesma leitura, duas formas', '<b style="color:#9fe9ff;font-size:8px">' + (L ? esc(SVU.rate(L.net.down)) : 'aguardando leitura') + '</b>');
+    h += row('Onde aparece', 'o número muda, o dado é o mesmo', '<b style="color:#a9bedb;font-size:7.4px">cartões de rede · gráfico · detalhes · exportação</b>');
+    h += '</div><div class="setnote">Provedores de internet anunciam em <b>bits</b>: uma conexão de 100 Mb/s baixa cerca de 12,5 MB/s. O painel mostra a unidade escolhida e converte para você conferir.</div>';
+    h += '<div class="setfill"></div>' + notice();
+    return h;
+  }
+
+  function paneTema() {
+    var c = SVN.get(), t = c.theme || {}, i, names = [];
+    if (window.SVN && SVN.themes) names = SVN.themes();
+    var h = '<h3>Temas</h3><div class="lead">O tema muda cores, brilho e fundo do painel inteiro. O modo claro troca o fundo escuro por um fundo claro.</div><div class="setgrp">';
+    var th = '<div class="setpick">';
+    for (i = 0; i < names.length; i++) {
+      th += '<button type="button" data-theme="' + esc(names[i].k) + '"' + (t.name === names[i].k ? ' class="on"' : '') + '>' + esc(names[i].l) + '</button>';
+    }
+    th += '</div>';
+    h += row('Tema', 'neon, ice blue, purple night, inferno, stealth ou o seu', th);
+    h += row('Modo', 'fundo escuro ou claro', seg('data-mode', [{ v: 'dark', l: 'escuro' }, { v: 'light', l: 'claro' }], t.mode || 'dark'));
+    h += row('Fundo', 'papel de parede do painel', seg('data-wall', [{ v: 'aurora', l: 'aurora' }, { v: 'mesh', l: 'mesh' }, { v: 'grid', l: 'grade' }, { v: 'solid', l: 'sólido' }], t.wallpaper || 'aurora'));
+    h += '</div><div class="setnote">O editor completo de temas (cores, vidro, brilho e cantos) continua no <b>studio</b>, aba aparência.</div>';
+    h += btns([{ a: 'tema-studio', l: 'abrir o editor de temas' }]);
+    h += '<div class="setfill"></div>' + notice();
+    return h;
+  }
+
+  function paneAler() {
+    var N = SVN.get().notif || {};
+    var h = '<h3>Alertas</h3><div class="lead">Cada alerta tem regra própria (limite, severidade, histerese e espera). Esta tela mostra o resumo; os ajustes finos ficam no detalhes.</div><div class="setgrp">';
+    h += row('Regras ativas', 'regras que você ligou, de 12 no total', '<b style="color:#9fe9ff;font-size:8px">' + activeRules() + '</b>');
+    h += row('Avisos na tela', 'prioridade mínima definida em notificações', '<b style="color:#a9bedb;font-size:7.8px">' + (N.on ? 'ligados · ' + notifMinLabel(N.min) : 'desligados') + '</b>');
+    h += row('Alertas guardados', 'quantos a central já registrou nesta sessão', '<b style="color:#9fe9ff;font-size:8px">' + alertCount() + '</b>');
+    h += '</div>';
+    h += '<div class="setnote"><b>Alertas de programa.</b> Com uma regra de processo ligada, o aplicativo lê a lista de processos a cada 2,5 s. ' +
+      'Se você não quer isso, desligue as regras da categoria processos — o resto do painel não é afetado.</div>';
+    var procsOn = procRulesOn();
+    h += '<div class="setgrp">' + row('Leitura de processos', 'nomes, CPU e memória de cada programa', sw('data-procsw', procsOn)) + '</div>';
+    h += btns([{ a: 'aler-center', l: 'abrir a central de alertas' }, { a: 'aler-rules', l: 'ver regras no detalhes' }]);
+    h += '<div class="setfill"></div>' + notice();
+    return h;
+  }
+  function notifMinLabel(v) {
+    return v === 'info' ? 'todas' : (v === 'crit' ? 'só crítico' : 'atenção e crítico');
+  }
+  function alertCount() {
+    if (!state.hist || state.hist.alerts == null) return '—';
+    return state.hist.alerts + ' no histórico local, de ' + (state.hist.samples || 0) + ' amostras';
+  }
+  function activeRules() {
+    if (!window.AL || !AL.ruleStats) return '—';
+    var s = AL.ruleStats();
+    return s.on + ' de ' + s.total;
+  }
+  function procRulesOn() {
+    if (!window.AL || !AL.procEnabled) return false;
+    return AL.procEnabled();
+  }
+
+  function paneHist() {
+    var s = state.hist || {}, days = s.retentionDays || 7, samp = s.sampleSeconds || 30;
+    var SAMPLES = [{ v: 10, l: '10 s' }, { v: 15, l: '15 s' }, { v: 30, l: '30 s' }, { v: 60, l: '1 min' }, { v: 120, l: '2 min' }, { v: 300, l: '5 min' }];
+    var DAYS = [{ v: 1, l: '1 dia' }, { v: 3, l: '3 dias' }, { v: 7, l: '7 dias' }, { v: 30, l: '30 dias' }, { v: 90, l: '90 dias' }];
+    var h = '<h3>Histórico</h3><div class="lead">O Snoop View grava uma linha de leitura em CSV dentro da pasta <b>history</b>, ao lado do aplicativo. Nada sai do PC.</div><div class="setgrp">';
+    h += row('Gravar a cada', 'quanto mais frequente, mais espaço em disco', seg('data-samp', SAMPLES, samp));
+    h += row('Guardar por', 'o que passa do prazo é apagado sozinho', seg('data-ret', DAYS, days));
+    h += row('Já gravado', 'arquivos e linhas de leitura', '<b style="color:#9fe9ff;font-size:8px">' + (s.files || 0) + ' arquivos · ' + nf.format(s.samples || 0) + ' linhas</b>');
+    h += row('Espaço usado', 'limite de 256 MB, com limpeza automática', '<b style="color:#9fe9ff;font-size:8px">' + size(s.bytes || 0) + '</b>');
+    h += '</div><div class="setnote">O histórico é independente da frequência da tela: mesmo com a tela em 10 s, ele grava no ritmo escolhido acima. ' +
+      'Com ' + esc(String(samp)) + ' s de gravação e ' + esc(String(days)) + ' dias de retenção, um ano de dados não passa de algumas centenas de MB.</div>';
+    h += btns([{ a: 'hist-view', l: 'ver o histórico no detalhes' }]);
+    h += '<div class="setfill"></div>' + notice();
+    return h;
+  }
+
+  function paneWini() {
+    if (!state.srv) return '<h3>Inicialização com o Windows</h3><div class="setnote">lendo as preferências do aplicativo…</div>';
+    var s = state.srv, port = s.portable ? true : false, on = !!s.autostart;
+    var h = '<h3>Inicialização com o Windows</h3><div class="lead">Quando ligado, o Snoop View entra na lista de programas de inicialização do seu usuário e começa sozinho, com a bandeja pronta.</div><div class="setgrp">';
+    h += row('Abrir junto com o Windows', port ? 'a versão portátil não se registra na inicialização' : 'registro em HKCU · Software · Microsoft · Windows · CurrentVersion · Run',
+      port ? '<b style="color:#8aa1bd;font-size:7.6px">versão portátil</b>' : sw('data-auto', on));
+    h += row('Estado agora', 'lido direto do registro do Windows', '<b style="color:' + (on ? '#6fffdc' : '#8aa1bd') + ';font-size:8px">' + (port ? 'não se aplica' : (on ? 'abre com o Windows' : 'não abre sozinho')) + '</b>');
+    h += row('Chave do registro', 'um valor do seu usuário, fácil de remover', '<b style="color:#8fb8d8;font-size:7px;font-family:Consolas,monospace">HKCU\\...\\Run\\SnoopView</b>');
+    h += '</div><div class="setnote">Isso não instala nada no sistema: é um valor do seu usuário, e pode ser desfeito aqui ou no gerenciador de tarefas do Windows, aba inicialização.</div>';
+    h += '<div class="setfill"></div>' + notice();
+    return h;
+  }
+
+  function paneBand() {
+    if (!state.srv) return '<h3>Bandeja do sistema</h3><div class="setnote">lendo as preferências do aplicativo…</div>';
+    var s = state.srv;
+    var h = '<h3>Bandeja do sistema</h3><div class="lead">O ícone perto do relógio do Windows abre o painel, copia o endereço do tablet e sai do aplicativo.</div><div class="setgrp">';
+    h += row('Aviso ao abrir', 'um balão discreto informando o endereço do painel', sw('data-balloon', !!s.trayBalloon));
+    h += row('Endereço no tablet', 'o mesmo que aparece no menu da bandeja', '<b style="color:#9fe9ff;font-size:8px">' + esc(location.host || '127.0.0.1:8090') + '</b>');
+    h += row('Endereço neste PC', 'abre o painel no navegador do próprio computador', '<b style="color:#9fe9ff;font-size:8px">127.0.0.1:8090</b>');
+    h += '</div>';
+    h += btns([{ a: 'band-open', l: 'abrir o painel no PC' }, { a: 'band-set', l: 'abrir estas configurações no PC' }]);
+    h += '<div class="setnote">Também dá para abrir as configurações direto da bandeja: <b>Configurações do painel…</b>. ' +
+      'Para sair por completo, use <b>Sair</b> no menu da bandeja.</div>';
+    h += '<div class="setfill"></div>' + notice();
+    return h;
+  }
+
+  function paneNoti() {
+    var N = SVN.get().notif || {};
+    var h = '<h3>Preferências de notificações</h3><div class="lead">Controla os avisos que aparecem sobre o painel quando uma regra dispara.</div><div class="setgrp">';
+    h += row('Avisos na tela', 'desligado, o painel fica só com o contador de alertas no topo', sw('data-nton', N.on === undefined ? 1 : N.on));
+    h += row('Mostrar a partir de', 'prioridade mínima para aparecer', seg('data-ntmin', NOTIF_MIN, N.min || 'warn'));
+    h += row('Não repetir por', 'o mesmo texto não volta antes disso', seg('data-ntdedupe', NOTIF_DEDUPE, N.dedupe === undefined ? 60 : N.dedupe));
+    h += '</div>';
+    h += btns([{ a: 'noti-test', l: 'mostrar um aviso de teste' }]);
+    h += '<div class="setnote">A central de alertas continua guardando tudo o que aconteceu, mesmo com os avisos desligados. ' +
+      'Avisos de <b>atenção</b> e <b>crítico</b> aparecem por 7 s; no máximo dois ficam na tela ao mesmo tempo.</div>';
+    h += '<div class="setfill"></div>' + notice();
+    return h;
+  }
+
+  function themeLabel(k) {
+    var t = SVN.themes();
+    for (var i = 0; i < t.length; i++) if (t[i].k === k) return t[i].l;
+    return k || '—';
+  }
+  function cardsOn(snap) {
+    if (!snap || !snap.cards) return 0;
+    var n = 0;
+    for (var k in snap.cards) if (Object.prototype.hasOwnProperty.call(snap.cards, k) && snap.cards[k]) n++;
+    return n;
+  }
+  function panePerf() {
+    var p = SVN.get().profiles || { active: 'Padrão', items: {} };
+    var names = window.SVN && SVN.profiles ? SVN.profiles() : [], i;
+    var h = '<h3>Gerenciamento de perfis</h3><div class="lead">Um perfil guarda layout, tema, indicadores e preferências. Troque de perfil para adequar o painel a cada momento.</div>';
+    h += '<div class="setpick">';
+    for (i = 0; i < names.length; i++) {
+      h += '<button type="button" data-prof="' + esc(names[i]) + '"' + (names[i] === p.active ? ' class="on"' : '') + '>' + esc(names[i]) + '</button>';
+    }
+    h += '</div>';
+    h += '<div class="setgrp">';
+    h += row('Perfil em uso', 'clicar em outro perfil aplica na hora', '<b style="color:#9fe9ff;font-size:8px">' + esc(p.active || 'Padrão') + '</b>');
+    var snap = (p.items || {})[p.active || 'Padrão'] || {}, th = snap.theme ? (window.SVN && SVN.themes ? themeLabel(snap.theme.name) : snap.theme.name) : '—';
+    h += row('O que este perfil guarda', 'tema, cartões visíveis, colunas e atualização', '<b style="color:#a9bedb;font-size:7.6px">' + esc(th) + ' · ' + cardsOn(snap) + ' cartões · ' + (snap.cols || 3) + ' colunas · ' + (snap.refresh ? (snap.refresh / 1000) + ' s' : '—') + '</b>');
+    h += row('Perfis salvos', 'limite de 12, incluindo o Padrão', '<b style="color:#9fe9ff;font-size:8px">' + names.length + ' de 12</b>');
+    h += '</div>';
+    h += btns([{ a: 'prof-new', l: 'novo perfil', cls: 'pri' }, { a: 'prof-dup', l: 'duplicar' }, { a: 'prof-ren', l: 'renomear' }, { a: 'prof-del', l: 'excluir', cls: 'dng' }]);
+    h += '<div class="setnote">Até 12 perfis. O perfil <b>Padrão</b> não pode ser renomeado nem excluído. ' +
+      'Usar um perfil diferente do Padrão substitui o layout atual pelas configurações gravadas nele.</div>';
+    h += '<div class="setfill"></div>' + notice();
+    return h;
+  }
+
+  function paneExpo() {
+    if (!state.srv || !state.exp) return '<h3>Configurações de exportação</h3><div class="setnote">lendo as preferências de exportação…</div>';
+    var s = state.exp;
+    var fmts = [{ v: 'csv', l: 'CSV' }, { v: 'json', l: 'JSON' }, { v: 'html', l: 'HTML' }];
+    var h = '<h3>Configurações de exportação</h3><div class="lead">A exportação monta o arquivo no PC e grava na pasta escolhida. Nada é enviado para a internet.</div><div class="setgrp">';
+    h += row('Formato padrão', 'o que já vem marcado na tela exportar', seg('data-fmt', fmts, (state.srv && state.srv.exportFormat) || 'csv'));
+    h += row('Pasta de destino', 'o botão escolher abre a janela na tela do PC', '<b style="color:#9fe9ff;font-size:8px;max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(s.folder || '—') + '</b>');
+    h += row('Pasta gravável', 'teste feito agora pelo aplicativo', '<b style="color:' + (s.writable ? '#6fffdc' : '#ffb4a8') + ';font-size:8px">' + (s.writable ? 'sim' : esc(s.problem || 'não')) + '</b>');
+    h += '</div>';
+    h += btns([{ a: 'expo-pick', l: 'escolher pasta' }, { a: 'expo-open', l: 'abrir pasta' }, { a: 'expo-go', l: 'ir para exportar' }]);
+    h += '<div class="setnote">A janela de escolher pasta abre na tela do computador, não no tablet. Arquivos com o mesmo nome nunca são sobrescritos: o novo recebe <b>-2</b>, <b>-3</b>…</div>';
+    h += '<div class="setfill"></div>' + notice();
+    return h;
+  }
+
+  function paneRest() {
+    var h = '<h3>Restaurar padrões</h3><div class="lead">Cada botão devolve só a sua parte. Dá para desfazer tudo depois, sem reinstalar nada.</div>';
+    h += '<div class="setnote">Estas ações não apagam histórico, alertas nem arquivos exportados. Elas voltam as preferências ao que vem de fábrica.</div>';
+    h += btns([
+      { a: 'rest-layout', l: 'layout padrão' },
+      { a: 'rest-theme', l: 'tema padrão' },
+      { a: 'rest-panel', l: 'preferências do painel' }
+    ]);
+    h += '<div class="setgrp">';
+    h += row('Coleta e formato', 'coleta em 1 s · exportação em CSV', '<button class="tiny" type="button" data-act="rest-srv">restaurar</button>');
+    h += row('Bandeja do sistema', 'voltar a mostrar o aviso ao abrir', '<button class="tiny" type="button" data-act="rest-balloon">restaurar</button>');
+    h += row('Histórico', 'gravar a cada 30 s · guardar 7 dias', '<button class="tiny" type="button" data-act="rest-hist">restaurar</button>');
+    h += '</div>';
+    h += '<div class="setfill"></div>' + notice();
+    return h;
+  }
+
+  function size(b) {
+    if (!(b > 0)) return '0 B';
+    var u = ['B', 'KB', 'MB', 'GB'], i = 0, v = b;
+    while (v >= 1024 && i < u.length - 1) { v /= 1024; i++; }
+    return nf.format(v * 10) / 10 + ' ' + u[i].replace('.', ',');
+  }
+
+  function paneHTML() {
+    switch (state.sec) {
+      case 'freq': return paneFreq();
+      case 'temp': return paneTemp();
+      case 'sped': return paneSpeed();
+      case 'tema': return paneTema();
+      case 'aler': return paneAler();
+      case 'hist': return paneHist();
+      case 'wini': return paneWini();
+      case 'band': return paneBand();
+      case 'noti': return paneNoti();
+      case 'perf': return panePerf();
+      case 'expo': return paneExpo();
+      default: return paneRest();
+    }
+  }
+
+  function paintPane() {
+    var pane = el('setPane');
+    if (!pane) return;
+    pane.innerHTML = paneHTML();
+    // o espacador empurra a observacao final (e o recado) para o pe da tela
+    var fill = pane.querySelector('.setfill'), notes = pane.querySelectorAll('.setnote'), grps = pane.querySelectorAll('.setgrp');
+    var lastNote = notes.length ? notes[notes.length - 1] : null, lastGrp = grps.length ? grps[grps.length - 1] : null;
+    if (fill && lastNote && (!lastGrp || (lastNote.compareDocumentPosition(lastGrp) & 2))) pane.insertBefore(fill, lastNote);
+  }
+  function paintFoot() {
+    var c = SVN.get(), s = state.srv || {}, f = el('setFCollect'), r = el('setFRefresh');
+    if (f) f.textContent = nice(s.collectMs || c.collect || 1000);
+    if (r) r.textContent = nice(c.refresh || 1000);
+    var fb = el('setFoot');
+    if (fb) fb.textContent = state.notice || 'as preferências ficam salvas neste PC';
+  }
+  function paint() {
+    if (!state.open) return;
+    rail(); paintPane(); paintFoot();
+  }
+
+  // ---------------- ações ----------------
+  function panel(delta, label) {
+    if (!window.SVN) return;
+    SVN.set(delta);
+    SVN.save().then(function (ok2) { flash(ok2 ? label : 'não foi possível salvar', !ok2); syncPanel(); });
+    syncPanel();
+  }
+  function syncPanel() {
+    paint();
+    if (window.SVN && SVN.apply) SVN.apply();
+  }
+  // criar, duplicar e renomear pedem um nome: o studio ja tem os campos certos
+  var PROF_ACTION = { 'prof-new': 'new', 'prof-dup': 'duplicate', 'prof-ren': 'rename' };
+  function profAct(what) {
+    if (!window.SVN || !SVN.editProfile) { flash('gerenciamento de perfis indisponível', true); return; }
+    if (what === 'del') {
+      var name = SVN.get().profiles.active;
+      if (window.confirm('Excluir o perfil "' + name + '"? O layout, tema e preferências desse perfil serão removidos.')) {
+        var bad = SVN.profileDelete();
+        flash(bad || ('perfil ' + name + ' excluído'), !!bad);
+      }
+      paint();
+      return;
+    }
+    SVN.editProfile(PROF_ACTION[what] || 'new');
+    flash('o studio abriu a aba perfis: confirme o nome e salve');
+  }
+
+  function actions(act) {
+    switch (act) {
+      case 'tema-studio': if (window.SVNAV) SVNAV.go(3); break;
+      case 'aler-center': if (window.AL && AL.openCenter) AL.openCenter('active'); else if (el('alertOpen')) el('alertOpen').click(); break;
+      case 'aler-rules': if (window.AL && AL.openCenter) AL.openCenter('rules'); break;
+      case 'hist-view': if (window.SVNAV) SVNAV.go(1); break;
+      case 'prof-new': profAct('new'); break;
+      case 'prof-dup': profAct('dup'); break;
+      case 'prof-ren': profAct('ren'); break;
+      case 'prof-del': profAct('del'); break;
+      case 'expo-pick': post('/api/export/folder', 'path=').then(function () { setTimeout(loadExport, 1200); flash('janela de escolher pasta aberta no PC'); }).catch(function () { flash('não foi possível abrir a janela', true); }); break;
+      case 'expo-open': post('/api/export/open?what=folder', null).then(function (j) { flash(j && j.ok ? 'pasta aberta no PC' : 'não foi possível abrir a pasta', !(j && j.ok)); }).catch(function () { flash('não foi possível abrir a pasta', true); }); break;
+      case 'expo-go': if (window.SVNAV) SVNAV.go(6); break;
+      case 'noti-test': {
+        var shown = !!(window.SVU && SVU.test && SVU.test());
+        flash(shown ? 'aviso de teste enviado' : 'avisos desligados: nenhum quadro apareceria', !shown);
+        break;
+      }
+      case 'band-open': post('/api/action', 'act=panel').then(function (j) { flash(j && j.ok ? 'painel aberto no navegador do PC' : 'não foi possível abrir o painel', !(j && j.ok)); }).catch(function () { flash('não foi possível abrir o painel', true); }); break;
+      case 'band-set': post('/api/action', 'act=panel').then(function () { flash('o painel abriu no PC; a engrenagem de lá abre estas configurações'); }).catch(function () { flash('não foi possível abrir o painel', true); }); break;
+      case 'rest-layout': if (window.SVN) { SVN.reset('layout'); flash('layout de fábrica restaurado'); paint(); } break;
+      case 'rest-theme': if (window.SVN) { SVN.reset('theme'); flash('tema de fábrica restaurado'); paint(); } break;
+      case 'rest-panel': if (window.SVN) { SVN.reset('panel'); flash('preferências do painel restauradas'); paint(); } break;
+      case 'rest-srv':
+        setServer('collectMs', 1000, 'coleta em 1 s');
+        setServer('exportFormat', 'csv', 'formato padrão CSV');
+        break;
+      case 'rest-balloon': setServer('trayBalloon', 1, 'bandeja com aviso'); break;
+      case 'rest-hist':
+        setHistory('seconds', 30, 'histórico a cada 30 s');
+        post('/api/local/retention', 'days=7').then(function (j) { if (j && j.ok !== false) { state.hist = j; } });
+        flash('histórico a cada 30 s, guardando 7 dias');
+        break;
+    }
+  }
+
+  var RAIL = el('setRail'), PANE = el('setPane');
+  if (RAIL) RAIL.addEventListener('click', function (ev) {
+    var b = ev.target;
+    while (b && b !== RAIL && !(b.getAttribute && b.getAttribute('data-sec'))) b = b.parentNode;
+    if (!b || b === RAIL) return;
+    state.sec = b.getAttribute('data-sec');
+    state.notice = '';
+    if (state.sec === 'aler') loadServer();
+    paint();
+  });
+  if (PANE) PANE.addEventListener('click', function (ev) {
+    var t = ev.target;
+    while (t && t !== PANE && !(t.getAttribute && (t.getAttribute('data-act') || t.getAttribute('data-coll') || t.getAttribute('data-ref') ||
+      t.getAttribute('data-temp') || t.getAttribute('data-spd') || t.getAttribute('data-mode') || t.getAttribute('data-wall') ||
+      t.getAttribute('data-theme') || t.getAttribute('data-nton') || t.getAttribute('data-ntmin') || t.getAttribute('data-ntdedupe') ||
+      t.getAttribute('data-samp') || t.getAttribute('data-ret') || t.getAttribute('data-auto') || t.getAttribute('data-balloon') ||
+      t.getAttribute('data-fmt') || t.getAttribute('data-procsw') || t.getAttribute('data-prof')))) t = t.parentNode;
+    if (!t || t === PANE || !t.getAttribute) return;
+    var a = function (k) { return t.getAttribute(k); };
+    var c;
+    if (a('data-act')) { actions(a('data-act')); return; }
+    if (a('data-coll')) { setServer('collectMs', +a('data-coll'), 'coleta em ' + a('data-coll') / 1000 + ' s'); return; }
+    if (a('data-ref')) { panel(function (cc) { cc.refresh = +a('data-ref'); }, 'tela em ' + a('data-ref') / 1000 + ' s'); return; }
+    if (a('data-temp')) { panel(function (cc) { cc.units = cc.units || {}; cc.units.temp = a('data-temp'); }, 'temperatura em ' + (a('data-temp') === 'f' ? '°F' : '°C')); return; }
+    if (a('data-spd')) { panel(function (cc) { cc.units = cc.units || {}; cc.units.speed = a('data-spd'); }, 'rede em ' + (a('data-spd') === 'bits' ? 'bits' : 'bytes')); return; }
+    if (a('data-mode')) { panel(function (cc) { cc.theme.mode = a('data-mode'); }, 'modo ' + a('data-mode')); return; }
+    if (a('data-wall')) { panel(function (cc) { cc.theme.wallpaper = a('data-wall'); }, 'fundo ' + a('data-wall')); return; }
+    if (a('data-theme')) { panel(function (cc) { cc.theme.name = a('data-theme'); }, 'tema ' + a('data-theme')); return; }
+    if (a('data-nton') !== null && a('data-nton') !== undefined) {
+      var onNow = a('data-nton') === '1';
+      panel(function (cc) { cc.notif.on = onNow ? 0 : 1; }, onNow ? 'avisos desligados' : 'avisos ligados');
+      return;
+    }
+    if (a('data-ntmin')) { panel(function (cc) { cc.notif.min = a('data-ntmin'); }, 'avisos a partir de ' + a('data-ntmin')); return; }
+    if (a('data-ntdedupe')) { panel(function (cc) { cc.notif.dedupe = +a('data-ntdedupe'); }, 'repetição ' + a('data-ntdedupe') + ' s'); return; }
+    if (a('data-samp')) { setHistory('seconds', +a('data-samp'), 'histórico a cada ' + a('data-samp') + ' s'); loadHistory(); return; }
+    if (a('data-ret')) { post('/api/local/retention', 'days=' + a('data-ret')).then(function (j) { if (j && j.ok !== false) { state.hist = j; flash('guardando por ' + a('data-ret') + ' dias'); } else flash('não foi possível mudar a retenção', true); paint(); }).catch(function () { flash('não foi possível mudar a retenção', true); }); return; }
+    if (a('data-auto') !== null) { var wasOn = a('data-auto') === '1'; setStartup(!wasOn); return; }
+    if (a('data-balloon') !== null) {
+      var bOn = a('data-balloon') === '1';
+      setServer('trayBalloon', bOn ? 0 : 1, 'aviso da bandeja ' + (bOn ? 'desligado' : 'ligado'));
+      return;
+    }
+    if (a('data-fmt')) { setServer('exportFormat', a('data-fmt'), 'formato padrão ' + a('data-fmt').toUpperCase()); return; }
+    if (a('data-procsw')) { if (window.AL && AL.setProcEnabled) { AL.setProcEnabled(!procRulesOn()); flash(procRulesOn() ? 'leitura de processos ligada' : 'leitura de processos desligada'); paint(); } return; }
+    if (a('data-prof')) { if (window.SVN) { SVN.profileUse(a('data-prof')); flash('perfil ' + a('data-prof') + ' aplicado'); paint(); } return; }
+  });
+
+  function onView(v) {
+    state.open = v === 7;
+    if (!state.open) return;
+    state.notice = '';
+    loadAll();
+    loadPanel();
+    paint();
+  }
+  // o painel recarrega www/config.json; as preferencias locais vem dele
+  function loadPanel() {
+    fetch('/api/config?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (!j || !window.SVN) return;
+        var c = SVN.get();
+        if (j.units && typeof j.units === 'object') c.units = j.units;
+        if (j.notif && typeof j.notif === 'object') c.notif = j.notif;
+        if (refreshOk(+j.refresh)) c.refresh = +j.refresh;
+        paint();
+      }).catch(function () { });
+  }
+
+  window.SET = {
+    onView: onView,
+    sync: function () { if (state.open) paint(); },
+    open: function () { if (window.SVNAV) SVNAV.go(7); }
+  };
+  // endereco direto (#ajustes ou ?abrir=config): a tela ja abriu antes deste modulo existir
+  if (window.SVNAV && SVNAV.now() === 7) onView(7);
 })();
 </script>
 </body>

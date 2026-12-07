@@ -16,14 +16,14 @@ além das **temperaturas e potências** da CPU e da GPU e da **temperatura de ca
 | Porta | 8090 (TCP, liberada no firewall do Windows) |
 | Inicia com o Windows | sim (chave HKCU\...\Run\SnoopView) |
 | Pasta | `Tab3-SM-T211\SnoopView` (exe + `www\index.html`); a versão portátil é `SnoopView-Portatil\` |
-| Aparência | marca Snoop View, seis temas, editor visual com perfis completos, 6 telas |
+| Aparência | marca Snoop View, seis temas, editor visual com perfis completos, 7 telas + a tela de configurações |
 | Temperaturas | **CPU, GPU e discos: o app lê sozinho** (CPU pelo driver PawnIO). Afterburner é opcional |
 
 ### Como usar no tablet
 1. Tablet na horizontal, Wi-Fi no mesmo roteador do PC.
 2. Abra o Chrome e digite `192.168.1.240:8090` (vale salvar como favorito).
 3. **Toque uma vez na tela** para entrar em tela cheia (some a barra do Chrome).
-4. Use as pílulas do topo: **painel**, **detalhes**, **sistema**, **studio**, **controles**, **diagnóstico** e **exportar**.
+4. Use as pílulas do topo: **painel**, **detalhes**, **sistema**, **studio**, **controles**, **diagnóstico** e **exportar**. A **engrenagem** à direita abre as configurações.
 
 ### O que tem em cada tela
 - **painel** — no padrão, 6 cartões: processador (anel + 16 núcleos + GHz + **°C e watts**),
@@ -55,6 +55,11 @@ além das **temperaturas e potências** da CPU e da GPU e da **temperatura de ca
   alterado automaticamente — a central só informa.
 - **exportar** — salva os dados do painel em arquivos no seu PC (CSV, JSON ou relatório
   HTML), com filtro de período e de categoria. Nada sai para a internet (detalhes abaixo).
+- **configurações** — a engrenagem no canto direito do topo (não é uma pílula) abre os
+  ajustes do app, com doze seções na coluna da esquerda: frequência de coleta, unidade de
+  temperatura, unidade de velocidade, temas, alertas, histórico, iniciar com o Windows,
+  bandeja do sistema, notificações, perfis, exportação e restaurar padrões. Cada mudança
+  vale na hora e é gravada sozinha; o rodapé diz o que foi aplicado na última ação.
 
 ### Temperaturas (CPU, GPU e discos)
 O Snoop View lê os sensores **sozinho** — não precisa do Afterburner nem de outro programa
