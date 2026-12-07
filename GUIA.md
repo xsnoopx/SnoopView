@@ -400,6 +400,30 @@ uma com o seu desenho e o rótulo, e a que está aberta preenchida em azul. O re
 
 Se algo parecer grande demais, volte para 100% nos botões − e +: de 88% a 124% nada é
 cortado (medido nos dez cartões, nas três pontas).
+### Tempo do PC, botão de doação e servidor reiniciável (Etapa 20)
+
+- **O tempo do PC saiu do “ao vivo”** e virou um balão próprio, à esquerda dele, com a hora
+  na frente: bolinha vermelha, `pc ligado`, o chip com o tempo (`1h 39m`) e `desde 13:59`.
+  O “ao vivo” ficou só com a bolinha, o nome e o contador de alertas.
+- O valor vem do `uptime` do `/api/live`, que é o tempo do **PC ligado** — não o tempo em
+  que o app está aberto. Reiniciar o Snoop View não zera o número.
+- **Doação**: entre os dois balões há um botão amarelo que abre um cartão com a mesma cara dos
+  cartões do painel (título, texto e linhas de ação). Fecha com outro toque no botão, com
+  Escape ou com um toque fora. A chave Pix e o link ficam em `DONATE`, no começo do bloco de
+  interface do `index.html`; enquanto estiverem vazios, o cartão mostra “fale com quem te
+  passou o snoop view”. Com a chave preenchida aparece **copiar chave**; com o link,
+  **abrir página**.
+- **“tablet” virou “dispositivo”** no menu da bandeja e nos textos do painel, porque o app
+  agora vai para outras telas. A descrição da regra de firewall também mudou (é o texto que
+  aparece no Windows). Os caminhos e o funcionamento são os mesmos.
+- No menu da bandeja, logo abaixo de **Remover liberação do dispositivo…**, entrou
+  **Reiniciar servidor (porta ocupada)…**: ele fecha a escuta da 8090 e abre de novo, avisa o
+  resultado e, se a porta continuar presa, mostra o erro e oferece listar os processos que
+  estão nela (`netstat -ano`). Serve para quando outro programa pegou a porta ou quando a
+  escuta morreu sozinha — o app não precisa ser fechado.
+- Se a porta já estiver presa quando o app abre, agora aparece um aviso na bandeja em vez de
+  o painel ficar mudo.
+
 ### Onde fica tudo (caminhos)
 
 | O quê | Caminho |

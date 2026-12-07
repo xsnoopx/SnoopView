@@ -22,8 +22,8 @@ namespace SnoopMon
 {
     static class Program
     {
-        public const string AppVersion = "3.1.0";
-        public const string AppStage = "19";
+        public const string AppVersion = "3.2.0";
+        public const string AppStage = "20";
         public static DateTime StartedAt = DateTime.Now;
         public static Action SettingsChanged;
 
@@ -3534,7 +3534,7 @@ namespace SnoopMon
                 RunNetsh("advfirewall firewall delete rule name=\"" + RuleName + "\"");
                 RunNetsh("advfirewall firewall add rule name=\"" + RuleName +
                     "\" dir=in action=allow protocol=TCP localport=" + RulePort +
-                    " profile=private,domain description=\"Acesso do tablet ao painel Snoop View\"");
+                    " profile=private,domain description=\"Acesso ao painel Snoop View pela rede\"");
             }
             else
             {
@@ -3549,7 +3549,7 @@ namespace SnoopMon
                 RunNetsh("advfirewall firewall delete rule name=\"" + RuleName + "\"");
                 RunNetsh("advfirewall firewall add rule name=\"" + RuleName +
                     "\" dir=in action=allow protocol=TCP localport=" + RulePort +
-                    " profile=any description=\"Acesso do tablet ao painel Snoop View\"");
+                    " profile=any description=\"Acesso ao painel Snoop View pela rede\"");
                 Thread.Sleep(350);
                 st = Query();
             }
@@ -3664,7 +3664,7 @@ namespace SnoopMon
         readonly int port = 8090;
         int ticks;
         ToolStripMenuItem menuAuto;
-        ToolStripMenuItem menuTablet, menuTabletRemove;
+        ToolStripMenuItem menuTablet, menuTabletRemove, menuRestart;
 
         public TrayApp()
         {
@@ -3692,15 +3692,21 @@ namespace SnoopMon
             var menu = new ContextMenuStrip();
             menu.Items.Add("Snoop View — abrir painel", null, (s, e) => OpenPanel());
             menu.Items.Add(new ToolStripSeparator());
-            var addr = menu.Items.Add("Endereço do tablet: " + TabletUrl());
+            var addr = menu.Items.Add("Endereço do dispositivo: " + TabletUrl());
             ((ToolStripMenuItem)addr).Click += (s, e) => Clipboard.SetText(TabletUrl());
-            menu.Items.Add("Copiar endereço para o tablet", null, (s, e) => Clipboard.SetText(TabletUrl()));
-            menuTablet = new ToolStripMenuItem("Acesso pelo tablet: verificando…");
+            menu.Items.Add("Copiar endereço para o dispositivo", null, (s, e) => Clipboard.SetText(TabletUrl()));
+            menuTablet = new ToolStripMenuItem("Acesso pelo dispositivo: verificando…");
             menuTablet.Click += (s, e) => TabletAccessClicked();
             menu.Items.Add(menuTablet);
-            menuTabletRemove = new ToolStripMenuItem("Remover liberação do tablet…");
+            menuTabletRemove = new ToolStripMenuItem("Remover liberação do dispositivo…");
             menuTabletRemove.Click += (s, e) => RemoveTabletAccess();
             menu.Items.Add(menuTabletRemove);
+            // ETAPA 20: a porta pode ficar presa por uma escuta morta ou por outro programa.
+            // Este item fecha e reabre a escuta sem precisar sair e abrir o app de novo.
+            menuRestart = new ToolStripMenuItem("Reiniciar servidor (porta ocupada)…");
+            menuRestart.ToolTipText = "fecha e reabre a escuta da porta " + port + " e mostra o resultado";
+            menuRestart.Click += (s, e) => RestartServer();
+            menu.Items.Add(menuRestart);
             menu.Items.Add("Configurações do painel…", null, (s, e) => Process.Start(new ProcessStartInfo(TabletUrl() + "?abrir=config") { UseShellExecute = true }));
             menu.Items.Add(new ToolStripSeparator());
             var autostart = new ToolStripMenuItem(Portable.On ? "Iniciar com o Windows (só na versão instalada)" : "Iniciar com o Windows") { CheckOnClick = true };
@@ -3732,6 +3738,8 @@ namespace SnoopMon
             ApplySettings();
             RefreshTabletAccess();
             if (AppSettings.TrayBalloon) ShowBalloon("Painel pronto em " + TabletUrl());
+            // ETAPA 20: se a porta já estiver presa no arranque, avisa em vez de ficar mudo.
+            if (!ok) ShowBalloon("A porta " + port + " não abriu" + (string.IsNullOrEmpty(server.LastError) ? "." : ": " + server.LastError) + " Use “Reiniciar servidor (porta ocupada)…” no menu.");
         }
 
         // ETAPA 11: o que muda na bandeja sem reiniciar o aplicativo
@@ -3753,7 +3761,7 @@ namespace SnoopMon
                 var st = TabletAccess.Query();
                 if (menuTablet != null)
                 {
-                    menuTablet.Text = st.Enabled ? "Acesso pelo tablet: liberado" : "Acesso pelo tablet: liberar…";
+                    menuTablet.Text = st.Enabled ? "Acesso pelo dispositivo: liberado" : "Acesso pelo dispositivo: liberar…";
                     menuTablet.ToolTipText = st.Enabled
                         ? "Regra de entrada TCP 8090 ativa. Use o item abaixo para remover."
                         : "Cria a regra de entrada TCP 8090 no firewall (pede administrador uma vez).";
@@ -3774,7 +3782,7 @@ namespace SnoopMon
                 var st = TabletAccess.Query();
                 if (st.Enabled)
                 {
-                    ShowBalloon("O acesso pelo tablet já está liberado. Para bloquear, use “Remover liberação do tablet…” no menu.");
+                    ShowBalloon("O acesso pelo dispositivo já está liberado. Para bloquear, use “Remover liberação do dispositivo…” no menu.");
                     return;
                 }
                 SetTabletAccess(true);
@@ -3784,7 +3792,7 @@ namespace SnoopMon
 
         void RemoveTabletAccess()
         {
-            if (MessageBox.Show("Remover a liberação do firewall para o tablet?\n\nO painel continua aberto neste PC, mas o tablet deixa de acessar o endereço até você liberar de novo.",
+            if (MessageBox.Show("Remover a liberação do firewall para outros dispositivos?\n\nO painel continua aberto neste PC, mas o dispositivo deixa de acessar o endereço até você liberar de novo.",
                 "Snoop View", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
             SetTabletAccess(false);
         }
@@ -3803,8 +3811,8 @@ namespace SnoopMon
                     return;
                 }
                 ShowBalloon(add
-                    ? "Acesso do tablet liberado. Abra " + TabletUrl()
-                    : "Liberação removida. O tablet não acessa mais o painel até liberar de novo.");
+                    ? "Acesso liberado para a rede. Abra " + TabletUrl()
+                    : "Liberação removida. Outros dispositivos não acessam mais o painel até liberar de novo.");
             }
             catch (OperationCanceledException)
             {
@@ -3821,6 +3829,50 @@ namespace SnoopMon
         {
             try { if (tray != null) tray.ShowBalloonTip(5000, "Snoop View", text, ToolTipIcon.Info); }
             catch { }
+        }
+
+        // ETAPA 20: fecha a escuta e tenta de novo na mesma porta. Serve para porta presa
+        // por uma escuta morta ou por outro programa que liberou o lugar nesse meio-tempo.
+        void RestartServer()
+        {
+            try
+            {
+                server.Stop();
+                Thread.Sleep(350);
+                bool ok = server.Start();
+                string state = ok ? ("escutando em " + TabletUrl()) : ("porta " + port + " sem resposta" + (string.IsNullOrEmpty(server.LastError) ? "" : ": " + server.LastError));
+                try { AppSettings.Log("bandeja: servidor reiniciado (" + state + ")"); } catch { }
+                ShowBalloon(ok ? "Servidor reiniciado. Painel em " + TabletUrl() : "A porta " + port + " não abriu. " + server.LastError);
+                if (ok) return;
+                if (MessageBox.Show("A porta " + port + " continua sem abrir.\n\n" + server.LastError +
+                        "\n\nO caso comum é outro programa escutando nessa porta. Quer ver quais processos estão nela?",
+                        "Snoop View", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.Yes)
+                    ShowPortOwners();
+            }
+            catch (Exception ex) { ShowBalloon("Não foi possível reiniciar o servidor: " + ex.Message); }
+        }
+
+        void ShowPortOwners()
+        {
+            try
+            {
+                var psi = new ProcessStartInfo("netstat", "-ano") { RedirectStandardOutput = true, UseShellExecute = false, CreateNoWindow = true };
+                using (var p = Process.Start(psi))
+                {
+                    string txt = p.StandardOutput.ReadToEnd();
+                    p.WaitForExit(3000);
+                    var sb = new StringBuilder();
+                    foreach (var line in txt.Split('\n'))
+                    {
+                        if (line.IndexOf(":" + port + " ", StringComparison.Ordinal) < 0) continue;
+                        if (line.IndexOf("LISTENING", StringComparison.OrdinalIgnoreCase) < 0) continue;
+                        sb.AppendLine(line.Trim());
+                    }
+                    MessageBox.Show(sb.Length > 0 ? sb.ToString() : "Nada escutando na porta " + port + " neste instante.",
+                        "Porta " + port, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+            }
+            catch (Exception ex) { MessageBox.Show("Não foi possível listar a porta: " + ex.Message, "Snoop View"); }
         }
 
         string TabletUrl()

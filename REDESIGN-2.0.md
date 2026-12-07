@@ -1155,3 +1155,49 @@ O Snoop View é um app de bandeja (sem janela principal); o navegador do tablet 
 - Caminho do aplicativo:
   `C:\Users\xsnoo\OneDrive\Área de Trabalho\Tab3-SM-T211\SnoopView\SnoopView.exe`.
   Tablet: `http://192.168.1.240:8090/`.
+
+## Etapa 20 — o tempo do PC em selo próprio, botão de doação e reinício da escuta
+
+### O que mudou
+
+- **Selo do tempo.** O `#liveUp` saiu do balão “ao vivo” e virou um balão próprio, antes
+  dele, com a hora na frente: bolinha vermelha, `pc ligado`, chip com o tempo e
+  `desde HH:MM`. O `uptime` continua vindo do `/api/live` (tempo do PC ligado) e a hora de
+  ligar é calculada como `agora − uptime`, então nada novo precisou entrar no contrato.
+- **Botão de doação** entre os dois balões, com um cartão suspenso desenhado com as mesmas
+  peças dos cartões do painel (borda de 1 px, gradiente, raio 14, título em caixa alta).
+  Abre/fecha por toque, fecha com Escape ou com toque fora; a chave e o link ficam em
+  `DONATE` e as linhas aparecem só quando estão preenchidos.
+- **“tablet” → “dispositivo”** no menu da bandeja, nas mensagens, no texto da regra de
+  firewall e em 12 textos do painel (PT/EN/ES). Identificadores internos (`TabletUrl`,
+  `TabletAccess`, `--tablet-access`) ficaram como estão: são só nomes de código.
+- **Reiniciar servidor (porta ocupada)…** no menu, abaixo de “Remover liberação do
+  dispositivo…”: `server.Stop()` → espera 350 ms → `server.Start()`, grava no
+  `history\eventos.log` e mostra o resultado; se falhar, exibe o `LastError` e oferece
+  listar quem está na porta com `netstat -ano`. No arranque, se a porta já estiver presa,
+  aparece um balão avisando em vez de o painel ficar mudo.
+
+### Medições (Chrome 158, janela de 1024×600, página real servida pelo app)
+
+- Cabeçalho em **63 px** nas três escalas; `.status` com **663 px** de largura e borda
+  direita em **1010 px** (não encosta na borda de 1024). Balões: `pc ligado` **184 px**,
+  `doação` **88 px**, `ao vivo` **92 px** (antes eram 501 px com o tempo dentro).
+- Cartão de doação: **296 × 132 px**, canto direito em **1010 px** e base em **182 px** —
+  dentro da tela, sem corte; fecha com Escape (`hidden = true`) e reabre pelo botão.
+- Idiomas: `pt` → `pc ligado`/`doação`; `en` → `pc on`/`donate`; `es` →
+  `pc encendido`/`donar`; “desde” vira “since” e o resto do painel segue igual.
+- Os 9 blocos de script passaram no `check-syntax.js` (**0 erros**) e as quatro execuções
+  no navegador terminaram com **“no console errors”**. `/api/live` 200 com 8.436 B,
+  `/api/system` com `"app":{"version":"3.2.0","stage":"20"}`.
+- Tema claro: o cartão troca para branco (fundo `#fff` → `#f1f7fb`, título `#12303f`) e
+  as linhas ficam legíveis; o balão do tempo mantém o vermelho suave.
+
+### Arquivos
+
+- `SnoopView.exe` **3.2.0 / etapa 20**, 196.096 B, SHA-256
+  `740D0BEBF8BBC35E46440A5E5660C5ADD2B4A26C9759E521BE835EC169513D70`.
+- `www\index.html` 645.346 B, SHA-256
+  `FE9095657A18ABAF6E66A253D73C9FE3D8A696B511E22390B3DBCF119B68B135`.
+- Caminho do aplicativo:
+  `C:\Users\xsnoo\OneDrive\Área de Trabalho\Tab3-SM-T211\SnoopView\SnoopView.exe`.
+  Tablet: `http://192.168.1.240:8090/`.

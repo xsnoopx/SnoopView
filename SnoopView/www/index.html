@@ -968,6 +968,49 @@
   .live span, .live b { white-space:nowrap; }
   .live .lvtime { font-size:7.2px; letter-spacing:.2px; color:#8fd9f0; font-variant-numeric:tabular-nums; text-transform:none; font-weight:600; opacity:.92; }
   .live .abadge { background:rgba(34,211,238,.16); border-color:rgba(34,211,238,.26); color:#d6fbff; }
+  /* ETAPA 20: selo com o tempo do PC (a hora na frente) e botão de doação que abre
+     um cartão com a mesma linguagem visual dos cartões do painel. */
+  .live.up { border-color:rgba(255,107,107,.30); background:linear-gradient(180deg, rgba(255,107,107,.14), rgba(255,107,107,.04));
+    box-shadow:0 0 14px rgba(255,107,107,.12), 0 0 10px rgba(255,107,107,.08) inset; color:#ffc9c9; }
+  .live.up .dot { background:var(--red); animation:pulseCrit 1.8s infinite; }
+  .live.up .lvsep { background:rgba(255,107,107,.28); }
+  .live.up .lvtime { color:#ffb0b0; }
+  .live .utime { font-size:7.6px; letter-spacing:.3px; font-weight:700; color:#fff2f2; background:rgba(255,107,107,.20);
+    border:1px solid rgba(255,107,107,.34); border-radius:999px; padding:1.5px 5px; font-variant-numeric:tabular-nums; }
+  .live.dn { -webkit-appearance:none; appearance:none; border:1px solid rgba(251,191,36,.26); cursor:pointer; font-family:inherit;
+    background:linear-gradient(180deg, rgba(251,191,36,.13), rgba(251,191,36,.04)); color:#ffe2a6;
+    box-shadow:0 0 14px rgba(251,191,36,.10), 0 0 10px rgba(251,191,36,.08) inset; transition:border-color .2s, background .2s, box-shadow .2s; }
+  .live.dn[aria-expanded="true"] { border-color:rgba(251,191,36,.46); background:linear-gradient(180deg, rgba(251,191,36,.20), rgba(251,191,36,.06)); }
+  .dnico, .dncar { width:9px; height:9px; fill:none; stroke:#fbbf24; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; flex:0 0 auto; }
+  .dncar { width:7px; height:7px; transition:transform .18s ease; }
+  .live.dn[aria-expanded="true"] .dncar { transform:rotate(180deg); }
+  .status { position:relative; }
+  .dcard { position:absolute; top:calc(100% + 8px); right:0; width:296px; padding:11px 12px 10px; border-radius:14px; z-index:80;
+    border:1px solid rgba(34,211,238,.20); background:linear-gradient(165deg, rgba(12,30,44,.985), rgba(6,16,25,.985));
+    box-shadow:0 18px 44px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.06); }
+  .dcard[hidden] { display:none; }
+  .dchead { display:flex; align-items:center; }
+  .dcic { width:26px; height:26px; flex:0 0 auto; margin-right:8px; border-radius:9px; display:flex; align-items:center; justify-content:center;
+    background:rgba(251,191,36,.13); border:1px solid rgba(251,191,36,.26); }
+  .dcic svg { width:12px; height:12px; fill:none; stroke:#fbbf24; stroke-width:2; }
+  .dct b { display:block; font-size:9px; letter-spacing:.9px; text-transform:uppercase; color:#eaf7ff; }
+  .dct span { display:block; font-size:7.2px; letter-spacing:.3px; color:#7fa5ba; margin-top:2px; }
+  .dctext { margin:8px 0 6px; font-size:7.8px; line-height:1.5; color:#b9d5e3; }
+  .dcrow { display:flex; align-items:center; justify-content:space-between; padding:6px 0 5px; border-top:1px solid rgba(255,255,255,.07); }
+  .dcrow[hidden] { display:none; }
+  .dck { font-size:7.2px; letter-spacing:.9px; text-transform:uppercase; color:#7fa5ba; }
+  .dcnote { font-size:7.4px; color:#8fb0c2; }
+  .dcbtn { -webkit-appearance:none; appearance:none; font-family:inherit; font-size:7.4px; letter-spacing:.5px; text-transform:uppercase;
+    color:#0a1620; background:linear-gradient(180deg,#8fe7ff,#45c8ea); border:0; border-radius:999px; padding:4px 9px; cursor:pointer;
+    font-weight:700; box-shadow:0 4px 12px rgba(34,211,238,.25); }
+  .dcfoot { margin-top:7px; padding-top:6px; border-top:1px solid rgba(255,255,255,.07); font-size:7px; letter-spacing:.3px; color:#6f93a6; text-align:center; }
+  body.light .dcard { background:linear-gradient(165deg,#ffffff,#f1f7fb); border-color:rgba(20,50,80,.14); box-shadow:0 18px 40px rgba(20,50,80,.18); }
+  body.light .dct b { color:#12303f; } body.light .dct span, body.light .dck, body.light .dcnote { color:#5b7c8f; }
+  body.light .dctext { color:#3d5c70; } body.light .dcrow, body.light .dcfoot { border-top-color:rgba(20,50,80,.10); }
+  body.light .dcfoot { color:#6b8a9c; }
+  body.light .live.up { color:#8a4b4b; border-color:rgba(255,107,107,.34); background:linear-gradient(180deg,rgba(255,107,107,.12),rgba(255,107,107,.03)); }
+  body.light .live.up .lvtime { color:#a56161; } body.light .live .utime { color:#7a2f2f; background:rgba(255,107,107,.14); border-color:rgba(255,107,107,.30); }
+  body.light .live.dn { color:#8a6a12; border-color:rgba(200,140,20,.30); background:linear-gradient(180deg,rgba(251,191,36,.14),rgba(251,191,36,.04)); }
   .live.alarm { color:#ffd18a; border-color:rgba(251,191,36,.32); background:linear-gradient(180deg, rgba(251,191,36,.14), rgba(251,191,36,.04)); }
   .live.alarm .lvsep { background:rgba(251,191,36,.32); }
   .live.alarm .lvtime { color:#ffd68a; }
@@ -1961,12 +2004,22 @@
     </div>
     <div class="status">
       
-      <button class="live" id="alertOpen" type="button" title="central de alertas" aria-label="abrir central de alertas"><span class="dot"></span><span>ao vivo</span><b class="abadge" id="alertBadge">0</b><span class="lvsep"></span><span class="lvtime" id="liveUp">—</span></button>
+      <button class="live up" id="upPill" type="button" title="tempo do computador ligado" aria-label="tempo do computador ligado"><span class="dot"></span><span class="ulab" data-t="pc ligado">pc ligado</span><b class="utime" id="upChip">—</b><span class="lvsep"></span><span class="lvtime lvsince" id="upSince">—</span></button>
+      <button class="live dn" id="donOpen" type="button" aria-haspopup="dialog" aria-expanded="false" title="apoie o snoop view" aria-label="apoie o snoop view"><svg class="dnico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.9 13a4.6 4.6 0 0 1 6.5-6.5l.6.6.6-.6A4.6 4.6 0 0 1 19.1 13z"/></svg><span class="dnlab" data-t="doação">doação</span><svg class="dncar" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      <button class="live" id="alertOpen" type="button" title="central de alertas" aria-label="abrir central de alertas"><span class="dot"></span><span>ao vivo</span><b class="abadge" id="alertBadge">0</b></button>
       <span class="clock" id="clock">--:--</span>
       <div class="fsgroup" id="fsGroup"><button type="button" id="fsMinus" title="diminuir o texto de todo o painel" aria-label="diminuir o texto">−</button><b id="fsVal">100%</b><button type="button" id="fsPlus" title="aumentar o texto de todo o painel" aria-label="aumentar o texto">+</button></div>
       <button class="hbtn" id="btnSet" title="configurações" aria-label="configurações"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
       <button class="hbtn" id="btnFull" title="tela cheia" aria-label="tela cheia"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
       <button class="hbtn" id="btnRest" title="modo descanso" aria-label="modo descanso"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
+      <div class="dcard" id="donCard" role="dialog" aria-label="apoie o snoop view" hidden>
+        <div class="dchead"><span class="dcic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.9 13a4.6 4.6 0 0 1 6.5-6.5l.6.6.6-.6A4.6 4.6 0 0 1 19.1 13z"/></svg></span><div class="dct"><b>apoie o snoop view</b><span>gratuito, sem anúncios, sem nuvem</span></div></div>
+        <p class="dctext" id="dcText">o painel lê os sensores deste PC e não manda nada para fora. se ele ajuda no seu dia a dia, você pode retribuir: qualquer valor mantém o projeto vivo.</p>
+        <div class="dcrow" id="dcPixRow" hidden><span class="dck">pix</span><button class="dcbtn" id="dcPix" type="button">copiar chave</button></div>
+        <div class="dcrow" id="dcUrlRow" hidden><span class="dck">site</span><button class="dcbtn" id="dcUrl" type="button">abrir página</button></div>
+        <div class="dcrow" id="dcNoneRow"><span class="dck">apoio</span><span class="dcnote">fale com quem te passou o snoop view</span></div>
+        <div class="dcfoot">obrigado por usar o snoop view.</div>
+      </div>
     </div>
   <div class="views" id="views"><button data-v="0" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="12.5" rx="2.4"/><path d="M9 20.5h6M12 17v3.5"/></svg><span class="vl">painel</span></button><button data-v="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h10.5M4 17.5h13.5"/></svg><span class="vl">detalhes</span></button><button data-v="2"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/><path d="M10 3v3.5M14 3v3.5M10 17.5V21M14 17.5V21M3 10h3.5M3 14h3.5M17.5 10H21M17.5 14H21"/></svg><span class="vl">sistema</span></button><button data-v="3"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="3"/><circle cx="12" cy="13.5" r="3.2"/><path d="M8.5 7 9.8 4.6h4.4L15.5 7"/></svg><span class="vl">estúdio</span></button><button data-v="4"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h9M18 7.5h2M4 16.5h4M12.5 16.5H20"/><circle cx="15.5" cy="7.5" r="2.2"/><circle cx="9.5" cy="16.5" r="2.2"/></svg><span class="vl">controles</span></button><button data-v="5"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12.5h3.6l2.3-6.2 3.6 12 2.6-5.8H21"/></svg><span class="vl">diagnóstico</span></button><button data-v="6"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10.5M8 10.8l4 4 4-4M5 19.5h14"/></svg><span class="vl">exportar</span></button></div></header>
 
@@ -2479,7 +2532,7 @@
           <span class="t">como funciona</span>
           <p>O Snoop View monta o arquivo e grava direto na pasta escolhida. Nada é enviado para a internet.</p>
           <p>Se já existir um arquivo com o mesmo nome, o novo recebe <b>-2</b>, <b>-3</b>… e nenhum é sobrescrito.</p>
-          <p>A janela de escolher pasta abre na tela do computador, não no tablet.</p>
+          <p>A janela de escolher pasta abre na tela do computador, não no dispositivo.</p>
         </div>
       </div>
       <aside class="xppanel xpside">
@@ -2523,7 +2576,7 @@
 
 </div>
 </div>
-<div class="offline" id="offline"><div class="obox"><div class="oic">!</div><b>sem conexão com o PC</b><p id="offMsg">verifique se o app está aberto na bandeja e se o tablet está na mesma rede</p><div class="spin"></div></div></div>
+<div class="offline" id="offline"><div class="obox"><div class="oic">!</div><b>sem conexão com o PC</b><p id="offMsg">verifique se o app está aberto na bandeja e se o dispositivo está na mesma rede</p><div class="spin"></div></div></div>
 
 <script>
   /* ================= Etapa 18 - idiomas (pt-BR, en, es) ================= */
@@ -2599,7 +2652,14 @@
     'prioridade dos avisos': 'alert priority',
     'trocar, criar, excluir': 'switch, create, delete',
     'avisos sobre o painel': 'notices about the panel',
-    'aviso e crítico no tablet': 'warning and critical on the tablet',
+    'aviso e crítico no dispositivo': 'warning and critical on the device',
+    'pc ligado': 'pc on',
+    'doação': 'donate',
+    'desde': 'since',
+    'copiado': 'copied',
+    'copiar chave': 'copy key',
+    'tempo do computador ligado': 'computer on time',
+    'apoie o snoop view': 'support snoop view',
     'ícone perto do relógio': 'icon next to the clock',
     'visível no painel': 'visible on the panel',
     'oculto': 'hidden',
@@ -2686,7 +2746,14 @@
     'prioridade dos avisos': 'prioridad de avisos',
     'trocar, criar, excluir': 'cambiar, crear, borrar',
     'avisos sobre o painel': 'avisos sobre el panel',
-    'aviso e crítico no tablet': 'aviso y crítico en la tablet',
+    'aviso e crítico no dispositivo': 'aviso y crítico en el dispositivo',
+    'pc ligado': 'pc encendido',
+    'doação': 'donar',
+    'desde': 'desde',
+    'copiado': 'copiado',
+    'copiar chave': 'copiar clave',
+    'tempo do computador ligado': 'tiempo del equipo encendido',
+    'apoie o snoop view': 'apoya snoop view',
     'ícone perto do relógio': 'icono junto al reloj',
     'visível no painel': 'visible en el panel',
     'oculto': 'oculto',
@@ -2740,7 +2807,63 @@
     var g = document.getElementById('fsPlus'); if (g) g.setAttribute('aria-label', t('aumentar o texto'));
     var s = document.getElementById('stLang'); if (s) s.value = LANG;
     var h = document.documentElement; if (h) h.setAttribute('lang', LANG === 'pt' ? 'pt-BR' : LANG);
+    var up = document.getElementById('upPill');
+    if (up) { up.title = t('tempo do computador ligado'); up.setAttribute('aria-label', t('tempo do computador ligado')); }
+    var dn = document.getElementById('donOpen');
+    if (dn) { dn.title = t('apoie o snoop view'); dn.setAttribute('aria-label', t('apoie o snoop view')); }
+    var dcard = document.getElementById('donCard');
+    if (dcard) dcard.setAttribute('aria-label', t('apoie o snoop view'));
   }
+
+  /* ETAPA 20: botão de doação. O cartão usa a mesma linguagem dos cartões do painel
+     e abre logo abaixo do botão; fecha com outro toque, Escape ou toque fora.
+     Chave e link ficam em DONATE, no começo deste bloco, para trocar sem mexer no resto. */
+  var DONATE = { pix: '', url: '' };
+  function initDonate() {
+    var b = document.getElementById('donOpen'), card = document.getElementById('donCard');
+    if (!b || !card) return;
+    var gid = function (id) { return document.getElementById(id); };
+    var pixRow = gid('dcPixRow'), urlRow = gid('dcUrlRow'), noneRow = gid('dcNoneRow');
+    if (pixRow) pixRow.hidden = !DONATE.pix;
+    if (urlRow) urlRow.hidden = !DONATE.url;
+    if (noneRow) noneRow.hidden = !!(DONATE.pix || DONATE.url);
+    var open = false;
+    function show(v) { open = v; card.hidden = !v; b.setAttribute('aria-expanded', v ? 'true' : 'false'); }
+    b.addEventListener('click', function (ev) { ev.stopPropagation(); show(!open); });
+    document.addEventListener('pointerdown', function (ev) {
+      if (!open) return;
+      if (card.contains(ev.target) || b.contains(ev.target)) return;
+      show(false);
+    }, true);
+    document.addEventListener('keydown', function (ev) {
+      if (open && (ev.key === 'Escape' || ev.key === 'Esc')) show(false);
+    });
+    var cp = gid('dcPix');
+    if (cp) cp.addEventListener('click', function () {
+      if (!DONATE.pix) return;
+      var done = function () {
+        cp.textContent = t('copiado');
+        setTimeout(function () { cp.textContent = t('copiar chave'); }, 1600);
+        if (window.SVU && SVU.notify) { try { SVU.notify(t('copiado'), 'ok'); } catch (e) {} }
+      };
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(DONATE.pix).then(done, done); return; }
+      } catch (e) { }
+      var ta = document.createElement('textarea');
+      ta.value = DONATE.pix;
+      ta.setAttribute('readonly', 'readonly');
+      ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (e2) { }
+      document.body.removeChild(ta);
+      done();
+    });
+    var op = gid('dcUrl');
+    if (op) op.addEventListener('click', function () { if (DONATE.url) window.open(DONATE.url, '_blank'); });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initDonate);
+  else initDonate();
   function setLang(v, silent) {
     LANG = (v === 'en' || v === 'es') ? v : 'pt';
     HL.write({ lang: LANG });
@@ -3058,6 +3181,14 @@
     var d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
     return d > 0 ? d + 'd ' + h + 'h' : h + 'h ' + m + 'min';
   }
+  // ETAPA 20: a hora em que o PC ligou, calculada do tempo ligado que vem do /api/live.
+  function bootClock(s) {
+    if (!(s > 0)) return '—';
+    var d = new Date(Date.now() - s * 1000);
+    if (isNaN(d.getTime())) return '—';
+    return pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+  function sinceBoot(s) { return s > 0 ? t('desde') + ' ' + bootClock(s) : '—'; }
   function setCores(cores) {
     if (coreBars.length !== cores.length) {
       el('cores').innerHTML = ''; coreBars = [];
@@ -5507,7 +5638,8 @@
       setTxt('host', d.host);
       // ETAPA 19: o tempo ligado agora mora no selo "ao vivo". No canto do nome fica
       // só a contagem em minutos, curta: nada se cruza com as abas do meio.
-      setTxt('liveUp', upShort(d.uptime));
+      setTxt('upChip', upShort(d.uptime));
+      setTxt('upSince', sinceBoot(d.uptime));
       setTxt('clock', new Date().toLocaleTimeString('pt-BR'));
 
       if (view === 0) paintCards(d);
@@ -5516,7 +5648,7 @@
       offline.classList.add('on');
       var om = el('offMsg');
       if (om) om.textContent = (e && e.conn)
-        ? 'verifique se o app está aberto na bandeja e se o tablet está na mesma rede'
+        ? 'verifique se o app está aberto na bandeja e se o dispositivo está na mesma rede'
         : 'erro: ' + (e && e.message ? e.message : e);
       if (window.SV2) SV2.offline(true);
     } finally {
@@ -9641,7 +9773,7 @@
   function paneFreq() {
     var s = state.srv || {}, coll = s.collectMs || 1000;
     var h = '<h3>Frequência de atualização</h3>' +
-      '<div class="lead">Duas medidas diferentes: <b>coleta</b> é com que ritmo o PC lê os sensores; <b>tela</b> é com que ritmo o tablet redesenha. Separar as duas evita consumo de CPU sem motivo.</div>';
+      '<div class="lead">Duas medidas diferentes: <b>coleta</b> é com que ritmo o PC lê os sensores; <b>tela</b> é com que ritmo o dispositivo redesenha. Separar as duas evita consumo de CPU sem motivo.</div>';
     h += '<div class="setgrp">';
     h += row('Coleta no PC <s>vale na hora, sem reiniciar</s>', 'lê CPU, GPU, memória, disco e rede',
       seg('data-coll', [{ v: 1000, l: '1 s' }, { v: 2000, l: '2 s' }, { v: 3000, l: '3 s' }, { v: 5000, l: '5 s' }, { v: 10000, l: '10 s' }], coll));
@@ -9732,10 +9864,10 @@
     h += row('Som nos alertas', 'desligado, os avisos ficam apenas visuais', sw('data-sndon', sg.on));
     h += row('Som do aviso', 'quando uma regra de atenção dispara', soundSelect('data-sndwarn', sg.warn, 'som do aviso'));
     h += row('Som crítico', 'quando uma regra crítica dispara', soundSelect('data-sndcrit', sg.crit, 'som do alerta crítico'));
-    h += row('Volume', 'volume só dos alertas, independente do tablet', '<div class="setrange"><input type="range" min="0" max="100" step="5" value="' + sg.volume + '" data-sndvol aria-label="volume dos alertas"><output id="sndVolOut">' + sg.volume + '%</output></div>');
+    h += row('Volume', 'volume só dos alertas, independente do dispositivo', '<div class="setrange"><input type="range" min="0" max="100" step="5" value="' + sg.volume + '" data-sndvol aria-label="volume dos alertas"><output id="sndVolOut">' + sg.volume + '%</output></div>');
     h += '</div>';
     h += btns([{ a: 'snd-test-warn', l: 'testar aviso' }, { a: 'snd-test-crit', l: 'testar crítico' }]);
-    h += '<div class="setnote"><b>Som local.</b> São 10 sons WAV que acompanham o aplicativo. O Chrome do tablet só libera áudio depois de um toque na tela: o primeiro <b>testar</b> já libera e, a partir daí, os alertas tocam sozinhos. A escolha e o volume ficam guardados neste navegador.</div>';
+    h += '<div class="setnote"><b>Som local.</b> São 10 sons WAV que acompanham o aplicativo. O Chrome do dispositivo só libera áudio depois de um toque na tela: o primeiro <b>testar</b> já libera e, a partir daí, os alertas tocam sozinhos. A escolha e o volume ficam guardados neste navegador.</div>';
     h += btns([{ a: 'aler-center', l: 'abrir a central de alertas' }, { a: 'aler-rules', l: 'ver regras no detalhes' }]);
     h += '<div class="setfill"></div>' + notice();
     return h;
@@ -9789,9 +9921,9 @@
   function paneBand() {
     if (!state.srv) return '<h3>Bandeja do sistema</h3><div class="setnote">lendo as preferências do aplicativo…</div>';
     var s = state.srv;
-    var h = '<h3>Bandeja do sistema</h3><div class="lead">O ícone perto do relógio do Windows abre o painel, copia o endereço do tablet e sai do aplicativo.</div><div class="setgrp">';
+    var h = '<h3>Bandeja do sistema</h3><div class="lead">O ícone perto do relógio do Windows abre o painel, copia o endereço do dispositivo e sai do aplicativo.</div><div class="setgrp">';
     h += row('Aviso ao abrir', 'um balão discreto informando o endereço do painel', sw('data-balloon', !!s.trayBalloon));
-    h += row('Endereço no tablet', 'o mesmo que aparece no menu da bandeja', '<b style="color:#9fe9ff;font-size:8px">' + esc(location.host || '127.0.0.1:8090') + '</b>');
+    h += row('Endereço do dispositivo', 'o mesmo que aparece no menu da bandeja', '<b style="color:#9fe9ff;font-size:8px">' + esc(location.host || '127.0.0.1:8090') + '</b>');
     h += row('Endereço neste PC', 'abre o painel no navegador do próprio computador', '<b style="color:#9fe9ff;font-size:8px">127.0.0.1:8090</b>');
     h += '</div>';
     h += btns([{ a: 'band-open', l: 'abrir o painel no PC' }, { a: 'band-set', l: 'abrir estas configurações no PC' }]);
@@ -9858,7 +9990,7 @@
     h += row('Pasta gravável', 'teste feito agora pelo aplicativo', '<b style="color:' + (s.writable ? '#6fffdc' : '#ffb4a8') + ';font-size:8px">' + (s.writable ? 'sim' : esc(s.problem || 'não')) + '</b>');
     h += '</div>';
     h += btns([{ a: 'expo-pick', l: 'escolher pasta' }, { a: 'expo-open', l: 'abrir pasta' }, { a: 'expo-go', l: 'ir para exportar' }]);
-    h += '<div class="setnote">A janela de escolher pasta abre na tela do computador, não no tablet. Arquivos com o mesmo nome nunca são sobrescritos: o novo recebe <b>-2</b>, <b>-3</b>…</div>';
+    h += '<div class="setnote">A janela de escolher pasta abre na tela do computador, não no dispositivo. Arquivos com o mesmo nome nunca são sobrescritos: o novo recebe <b>-2</b>, <b>-3</b>…</div>';
     h += '<div class="setfill"></div>' + notice();
     return h;
   }
@@ -10002,7 +10134,7 @@
       seg('data-fmt', [{ v: 'csv', l: 'CSV' }, { v: 'json', l: 'JSON' }, { v: 'txt', l: 'TXT' }], (srv.exportFormat || 'csv')), '', 'expo');
     h += ocard('geral-noti', ICON_SVG.noti, 'notificações', 'avisos sobre o painel', N.on !== 0,
       '', '<div class="lb">' + (N.on !== 0 ? 'a partir de ' + notifMinLabel(N.min) : 'sem avisos') + '</div>', 'noti');
-    h += ocard('geral-snd', ICON_SVG.snd, 'sons', 'aviso e crítico no tablet', !!sg.on,
+    h += ocard('geral-snd', ICON_SVG.snd, 'sons', 'aviso e crítico no dispositivo', !!sg.on,
       '', '<div class="lb">' + (sg.on ? 'toca nos alertas' : 'só na tela') + '</div>', 'aler');
     h += ocard('geral-wini', ICON_SVG.wini, 'inicialização', 'abrir com o Windows', srv.portable ? null : !!srv.autostart,
       '', '<div class="lb">' + (srv.portable ? 'versão portátil' : (srv.autostart ? 'abre sozinho' : 'abre no clique')) + '</div>', 'wini');
@@ -10067,7 +10199,7 @@
     for (var i = 0; i < presets.length; i++) h += '<button type="button" data-fontset="' + presets[i] + '"' + (pct === presets[i] ? ' class="on"' : '') + '>' + presets[i] + '%</button>';
     h += '</div></div></section>';
     h += '</div>';
-    h += '<div class="setnote"><b>No tablet, use também os botões − e + do topo</b>, ao lado da engrenagem: eles aparecem só aqui. A escala fica guardada no navegador do tablet, junto com o tema.</div>';
+    h += '<div class="setnote"><b>No dispositivo, use também os botões − e + do topo</b>, ao lado da engrenagem: eles aparecem só aqui. A escala fica guardada no navegador do dispositivo, junto com o tema.</div>';
     h += '<div class="setfill"></div>' + notice();
     return h;
   }
