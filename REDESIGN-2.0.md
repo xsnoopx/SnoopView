@@ -965,3 +965,51 @@ O Snoop View é um app de bandeja (sem janela principal); o navegador do tablet 
   na porta 8090 e a página servida saiu do pacote (6.986 B de config). O `config.json`
   portátil continuou em `15796F2AF2D85037DE8CBC5F3925385B2DD7CCC1ADDB015574294DADAEBE8050`.
 
+
+## Etapa 17 — ajustes que não fogem da tela (e caminho do aplicativo)
+
+### O que mudou
+
+- `www\index.html`: o painel de ajustes (`.setpane`) e o rail de seções passam
+  `overscroll-behavior:contain`, `touch-action:pan-y` e `overflow-anchor:none`; a lista
+  nunca repassa o arrasto do dedo para a página.
+- Novo vigia `keepScrolled()` em `SET.onView`: se a página por fora do painel rolar
+  (dedo na borda, roda do mouse, gesto do sistema), a posição volta a zero na hora.
+  Ele só lê e zera posição de rolagem; conteúdo, `config.json` e contratos de
+  `/api/live` e `/api/history` continuam intactos.
+- `App.cs`: versão **2.9.0 / etapa 17**. Nenhuma rota, JSON ou campo novo.
+
+### Verificação medida
+
+- Antes da correção, num navegador real (CDP): no tablet/`1024×600` o quadro fixo
+  `#board` media 543×318 px e o painel de ajustes começava em y=0 com a página
+  rolando 974 px — dava para arrastar o painel inteiro para fora da vista. Era isto
+  a “página com erro”.
+- Depois: `scrollHeight` da página = 0, o painel móvel mede 0 px de excedente, o
+  quadro fica em 543×318 (idêntico ao `1024×600` escalado) e forçar `scrollTop` de
+  fora volta a **0** em menos de 350 ms, com `paneTop` em 152 constante.
+- Trocas de tela: **56 trocas, 0 erros de console**, página viva no fim.
+- Ajustes → Aparência: 19 cliques (abas, 6 temas, claro/escuro, cor, brilho,
+  transparência e cor vertical) e um **salvar** pela aba Aparência: painel continuou
+  de pé, o servidor devolveu o tema salvo (`custom`, `dark`, brilho 90,
+  transparência 40) e `/api/live` seguiu em 200.
+- Sintaxe: **8 scripts, 0 erros**. `final-check` sem erro de console.
+- `SnoopView.exe` **2.9.0 / etapa 17**, 193.536 B, SHA-256
+  `D8FDE474C5037528C70710295F4804A8DE84EC1D9AC464E8ACE468413E118E8B`; servindo
+  5241 B em `/api/live` e `"app":{"version":"2.9.0","stage":"17"}` em `/api/system`.
+- `www\index.html`: 568.944 B, SHA-256
+  `1DE952638589E96D85617D9268C21FFB20D3D1A9242260D6A3FBDBC87DE3716A`.
+- `www\config.json` do usuário devolvido byte a byte: 6.989 B, SHA-256
+  `2D8E70BCCAF4CE75BC79D3EF4B9B0521D40E9C0E1FEA9C8DE48C49F482649B99`
+  (`notif` = `{"on":1,"min":"crit","dedupe":60}`).
+- Portátil sincronizado: `SnoopView.exe` e `www\index.html` iguais; uma pasta
+  `www\sons\sons` duplicada (10 WAV repetidos) saiu. ZIP com **44 entradas**,
+  6.713.544 B, SHA-256
+  `EE1C0FA52103951F3A748BA06BB10A347E43CA32EB65FD0DE2E356766F8B0461`, `history` vazio.
+- Backup desta etapa: `Backups\index-2.8.0-etapa16-antes-correcao.html`,
+  `Backups\SnoopView-2.8.0-etapa16-antes.exe`,
+  `Backups\SnoopView-2.8.0-etapa16.exe`,
+  `Backups\SnoopView-Portatil-etapa15.zip` e `Backups\SnoopView-2.7.0-etapa15\`.
+- Caminho do aplicativo (sempre o mesmo):
+  `C:\Users\xsnoo\OneDrive\Área de Trabalho\Tab3-SM-T211\SnoopView\SnoopView.exe`.
+  Tablet: `http://192.168.1.240:8090/`.

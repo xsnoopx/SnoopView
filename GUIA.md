@@ -348,6 +348,28 @@ Os dez áudios são WAV locais com licença **CC0 1.0** (domínio público), do 
 [Larpea — notification sound effects](https://larpea.com/tools/notification-sound-effects).
 Nenhum som original do Windows, do Android ou de celular é usado, e o painel continua sem
 buscar nada na internet: o servidor local entrega os arquivos de `www\sons`.
+### Ajustes não saem mais da tela (Etapa 17)
+Ao editar o visual no **Studio**, às vezes a tela toda saía do lugar: a página de ajustes é
+mais alta que o painel fixo de 1024×600 e, ao arrastar o dedo na lista, o tablet rolava a
+página inteira em vez de só a lista. O painel sumia da vista e parecia erro.
+
+Agora a lista de ajustes não repassa o arrasto para a página, e se algo rolar por fora a
+posição volta sozinha. Se acontecer de novo, toque na engrenagem e aperte F5 — nenhum ajuste
+salvo é perdido.
+
+### Onde fica tudo (caminhos)
+
+| O quê | Caminho |
+| --- | --- |
+| Aplicativo (é este arquivo que você abre) | `C:\Users\xsnoo\OneDrive\Área de Trabalho\Tab3-SM-T211\SnoopView\SnoopView.exe` |
+| Página do painel (o visual) | `...\SnoopView\www\index.html` |
+| Ajustes salvos pelo Studio | `...\SnoopView\www\config.json` |
+| Log do aplicativo | `...\SnoopView\history\eventos.log` |
+| Versão portátil (pasta) | `...\Tab3-SM-T211\SnoopView-Portatil\` |
+| Versão portátil (ZIP) | `...\Tab3-SM-T211\SnoopView-Portatil.zip` |
+| Cópias antigas | `...\Tab3-SM-T211\Backups\` |
+| Endereço no tablet | `http://192.168.1.240:8090/` |
+
 ### Editar o visual
 O layout é um HTML só: `SnoopView\www\index.html`. Salve o arquivo e aperte F5 no
 navegador — não precisa recompilar. O executável só muda se você editar `App.cs`

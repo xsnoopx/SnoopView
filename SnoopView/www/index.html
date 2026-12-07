@@ -1308,7 +1308,7 @@
   .setrail button.on { color:#e8fdff; border-color:rgba(34,211,238,.34); background:rgba(34,211,238,.12); }
   .setrail button.on s { color:#7fd6c8; }
   .setrail button:active { background:rgba(34,211,238,.18); }
-  .setpane { flex:1 1 auto; min-width:0; min-height:0; display:flex; flex-direction:column; padding:9px 11px; border-radius:14px; overflow-y:auto;
+  .setpane { flex:1 1 auto; min-width:0; min-height:0; display:flex; flex-direction:column; padding:9px 11px; border-radius:14px; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch;
     scrollbar-width:none; -ms-overflow-style:none;
     border:1px solid rgba(138,182,255,.12); background:linear-gradient(160deg,rgba(17,29,49,.86),rgba(8,15,27,.82));
     box-shadow:0 10px 26px rgba(0,0,0,.24), inset 0 1px 0 rgba(255,255,255,.05); }
@@ -1366,6 +1366,7 @@
   body.light .setseg button, body.light .setpick button { color:#3d5975; }
   body.light .setseg button.on { color:#03222b; }
   body.light .setbtns button { color:#20465e; background:rgba(255,255,255,.5); border-color:rgba(20,50,80,.14); }
+  .setbody, .setrail, .setpane, .s8pane, .s8tabs, .s8themegrid, .setlist { touch-action:pan-y; overflow-anchor:none; }
 
   .xpseg { display:flex; margin-top:5px; padding:2px; border-radius:9px;
     border:1px solid rgba(138,182,255,.1); background:rgba(120,170,255,.035); }
@@ -9389,9 +9390,49 @@
     var out = el('sndVolOut'); if (out) out.textContent = vv + '%';
   });
 
+  // ETAPA 17: no tablet, arrastar o dedo dentro da lista de ajustes fazia a
+  // tela inteira rolar junto; o painel fixo saia da vista e parecia erro.
+  // O painel agora nao repassa a rolagem e, se algo rolar por fora desse
+  // quadro, a posicao volta sozinha. Nada e reescrito no conteudo.
+  var SCROLLERS = '.setpane, .setrail, .s8pane, .acRulesPane, .acHistoryPane, #app, #board';
+  var scrollers = [];
+  var busy = false;
+  function keepScrolled() {
+    if (busy) return;
+    var box = document.getElementById('v8');
+    if (!box || box.className.indexOf('hidden') >= 0) return;
+    var nuts = [document.scrollingElement, document.body];
+    var nodes = box.querySelectorAll(SCROLLERS);
+    for (var i = 0; i < nodes.length; i++) nuts.push(nodes[i]);
+    busy = true;
+    for (var j = 0; j < nuts.length; j++) {
+      var n = nuts[j];
+      if (n && (n.scrollTop !== 0 || n.scrollLeft !== 0)) { n.scrollTop = 0; n.scrollLeft = 0; }
+    }
+    if (window.scrollX || window.scrollY) window.scrollTo(0, 0);
+    setTimeout(function () { busy = false; }, 60);
+  }
+  function bindScrollGuard() {
+    if (scrollers.length) return;
+    var list = [window, document, document.body];
+    var box = document.getElementById('v8');
+    if (box) list.push(box);
+    var extra = document.querySelectorAll('.setbody, .s8body, .setrail, .setpane, .setcard, .s8pane');
+    for (var i = 0; i < extra.length; i++) list.push(extra[i]);
+    for (var j = 0; j < list.length; j++) {
+      var n = list[j];
+      if (!n || !n.addEventListener) continue;
+      n.addEventListener('scroll', keepScrolled, { passive: true });
+      scrollers.push(n);
+    }
+  }
+
   function onView(v) {
     state.open = v === 7;
     if (!state.open) return;
+    bindScrollGuard();
+    if (!state.open) return;
+    keepScrolled();
     state.notice = '';
     loadAll();
     loadPanel();
