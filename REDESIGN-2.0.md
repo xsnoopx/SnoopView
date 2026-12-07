@@ -540,12 +540,15 @@ Todas passam por `LocalOnly`: pedido vindo de endereço que não é da rede loca
 ### Verificação
 
 - CSV completo em 251 ms: 6 arquivos (`-sensores.csv` 77,3 KB com 458 amostras, `-alertas.csv` 901 B, `-hardware.csv` 2,0 KB, `-processos.csv` 7,9 KB com 202 linhas, `-desempenho.csv` 2,0 KB com 21 séries, `-diagnosticos.csv` 70 B só com o cabeçalho por não haver achado).
-- JSON em 72,6 KB, com todas as chaves esperadas e `enviado_para_internet: false`; HTML de 19,1 KB aberto em `file://` com cartões, tabela de sensores e hardware renderizados.
+- JSON em 80,9 KB, com todas as chaves esperadas, `enviado_para_internet: false`, 20 séries, **55 itens de hardware**, 4 alertas, 216 processos e 20 séries de desempenho; HTML de 19,4 KB aberto em `file://` com 5 tabelas, incluindo as **55 linhas do inventário de hardware** (sistema, processador, pentes de memória, GPU, discos e rede) e nenhum script ou link externo.
 - Segundo arquivo no mesmo minuto recebeu `-relatorio-2.html`; nenhum arquivo existente foi sobrescrito.
 - Filtros: **24 h** + só hardware e processos gerou exatamente 2 arquivos; **período** 05/12 → 06/12 mostrou o intervalo escolhido (`05/12 00:00 → 06/12 23:26`); **30 dias** ficou desligado porque a retenção é de 7 dias.
-- Unidades conferidas: memória e discos em GB (não mais bytes), temperature indisponível como célula vazia em vez de `-1`.
+- Unidades conferidas: memória e discos em GB (não mais bytes), temperatura indisponível como célula vazia em vez de `-1`.
 - Janela de pasta: abrir e fechar deixa a pasta intacta e responde `{"ok":false,"canceled":true}`.
-- Segurança: `name=..%2F..%2Fevil.txt` foi bloqueado e reaproveitou a abertura da pasta; nenhum arquivo criado fora da pasta escolhida.
+- Segurança: `name=..%2F..%2Fevil.txt` foi bloqueado e reaproveitou a abertura da pasta; uma extensão diferente de csv/json/html responde `{"ok":false,"error":"formato não permitido"}`; nada foi criado fora da pasta escolhida.
+- Rotas de escrita (`save`, `raw`, `open`, `folder`) recusam GET com **405**.
+- Header do painel: os sete botões de tela cabem agora em 1024 px sem estourar a largura (o `scrollWidth` era 1029 px e voltou a 1024 px).
+- Depois dos ajustes finais a verificação foi refeita: as sete telas abrem em 1024×600 sem rolagem, sem erro de console e com o painel ao vivo funcionando (relógio e CPU atualizando).
 - Tema claro e escuro conferidos em 1024×600 sem erro de console e sem rolagem de página.
 ## Compatibilidade
 
