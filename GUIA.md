@@ -132,14 +132,16 @@ começam desligados; os seis primeiros são o painel de sempre.
 | Gesto | O que faz |
 |---|---|
 | **tocar num chip de widget** | liga ou desliga o widget. O contador mostra quantos estão ativos (ex.: `6 de 10`). |
-| **arrastar um bloco** | move o widget pela grade. Ao soltar em cima de **um** bloco do mesmo tamanho, os dois trocam de lugar; se não couber, o bloco volta. |
-| **puxar o canto** (quadradinho colorido) | redimensiona o widget. O mínimo é 2×2 e o máximo é a borda da grade. |
-| **setas do teclado** (no PC) | movem o bloco selecionado de célula em célula, para ajuste fino. |
-| **tocar num bloco** | seleciona e abre as ferramentas: nome, tamanho, `−`/`+` de largura e altura, indicadores e **ocultar**. |
+| **arrastar um bloco** | move o widget pela grade. Em lugar vazio, ele fica; sobre **um** bloco do mesmo tamanho, os dois trocam; se não couber, volta e o aviso explica. |
+| **puxar o canto** (quadradinho colorido) | redimensiona o widget. O mínimo é 2×2 e o máximo é a borda da grade. O canto é maior para o dedo. |
+| **setas do teclado** (no PC) ou **← ↑ ↓ →** no painel | movem o bloco selecionado de célula em célula, para ajuste fino. |
+| **tocar num bloco** | seleciona e abre as ferramentas: nome, posição, tamanho, `−`/`+` de largura e altura, **← ↑ ↓ →** e **ocultar**. |
 
-O mini painel usa a mesma grade do painel de verdade: **12 colunas por 6 linhas**. Arraste
-para um lugar vazio e solte — se o lugar estiver ocupado, o bloco volta e a etiqueta avisa.
-Cartão baixinho (2 linhas) entra no modo compacto, com anel menor, para o conteúdo não cortar.
+O mini painel usa a mesma grade do painel de verdade: **12 colunas por 6 linhas**. O selo ao
+lado de **Studio** mostra quantas células estão livres — `grade cheia` quando as 72 estão
+ocupadas. Nesse caso, toque no bloco e use `−` (ou **ocultar** um widget) para abrir espaço;
+blocos do mesmo tamanho ainda podem trocar de lugar. Cartão baixinho (2 linhas) entra no modo
+compacto, com anel menor, para o conteúdo não cortar.
 
 | Controles de layout | O que faz |
 |---|---|
@@ -165,6 +167,11 @@ Cartão baixinho (2 linhas) entra no modo compacto, com anel menor, para o conte
 Se apagar o `config.json`, o painel volta ao padrão. O estúdio não muda o que o app mede,
 só o que aparece na tela. A escolha dos discos também fica gravada ali (chave `diskSel`):
 `"*"` = todos, `"C:"`/`"D:"` = aquele disco, vazio = o disco do sistema.
+
+Se o navegador tiver barra de endereço (a área útil fica 1024×552, por exemplo), o painel se
+ajusta por zoom do próprio navegador, não por uma imagem reduzida: o texto continua nítido.
+Os cartões ficaram com fundo um pouco mais sólido e os rótulos com mais contraste para ler
+de longe, sem perder o tema de vidro.
 
 ### Perfis prontos (completo, gaming, minimalista…)
 Na primeira vez o app já traz cinco perfis prontos, além do **Padrão** (que guarda a tela

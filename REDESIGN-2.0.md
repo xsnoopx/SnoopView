@@ -795,3 +795,61 @@ A versão anterior também está em `Backups\SnoopView-backup-2026-12-06.zip`.
 ## Bandeja do Windows
 
 O Snoop View é um app de bandeja (sem janela principal); o navegador do tablet não pode minimizar o app do PC. O botão de descanso cumpre o papel de “deixar fora do caminho” e a dica na tela lembra que o app continua na bandeja.
+
+## Etapa 14 — Estúdio utilizável e painel nítido
+
+### Arrastar, trocar e redimensionar sem adivinhar
+
+- O editor agora sabe quantas células estão livres: `freeCells()` conta a área visível dos
+  cartões e o selo ao lado de **Studio** mostra `N livres` ou **grade cheia**. A dica muda
+  junto e o rodapé diz o que fazer quando as 72 células estão ocupadas.
+- Arrastar para um lugar vazio move; soltar sobre um bloco **do mesmo tamanho** troca os dois;
+  qualquer outra colisão devolve o bloco e explica o motivo, sem alterar o layout.
+- O bloco selecionado ganhou **← ↑ ↓ →** além das setas do teclado. Os botões `−`/`+` têm
+  27×27 px, ficam desabilitados quando o limite foi atingido e o canto de redimensionar passou
+  a 34×34 px, com `touch-action:none` para o dedo não rolar a página no meio do gesto.
+- Aumentar demais não “teleporta” mais o widget para longe: o editor recusa, mantém a posição
+  e avisa. Diminuir abre espaço de verdade, e o contador de livres é atualizado na hora.
+- O arraste usa ponteiro e, como reserva, `touchstart`; a flag `dragActive` impede que os dois
+  caminhos iniciem dois movimentos no mesmo toque. O aviso de grade cheia só aparece depois
+  que o arraste começou — um toque simples não dispara mais o aviso.
+
+### Nitidez no tamanho real do tablet
+
+- `fit()` passou a usar **CSS `zoom`** quando o navegador oferece suporte: o painel é
+  desenhado em 1024×600 e ampliado/reduzido pelo próprio motor de layout, em vez de virar
+  uma imagem esticada por `transform`. Em 1024×552 a escala ficou `0,92`, o `transform`
+  ficou `none` e o quadro mediu 942,08×552 px, centralizado em left 41,39 px.
+- O fallback por `transform: scale()` continua para navegador sem `zoom`; nesse caso o
+  comportamento é o anterior.
+- O fundo dos cartões escuros ficou mais sólido no ponto de partida, sem perder a faixa de
+  transparência: a curva vai de `0,60` (quase opaco) a `0,20` no máximo do controle. Rótulos
+  e tags ganharam contraste; o desfoque padrão caiu de 6 para 4 px, e quem já tem um valor
+  salvo continua com o valor salvo.
+- A fonte e as imagens continuam todas locais. Não entrou nenhuma URL externa, biblioteca ou
+  fonte de CDN.
+
+### Verificação medida
+
+- Sintaxe: **7 scripts, 0 erros**.
+- Em **1024×600** e **1024×552**, as sete telas abriram com `scrollWidth`/`scrollHeight`
+  iguais à janela (painéis internos rolam dentro do próprio painel) e **0 erros de console**.
+  Em 600 a barra de configurações mediu 415/415 px; em 552, 418/418 px, com as 13 seções
+  presentes. O selo de sensores ficou `sensores 34/35 · 1 sem sensor`.
+- Estúdio em 1024×600: 8 blocos, **72/72 células**, selo **grade cheia**. Selecionar o
+  processador mostrou `col 1 · lin 1`; `−` levou de `[1,1,4,2]` para `[1,1,3,2]` e o selo
+  para `2 livres`; a seta → levou para `[2,1,3,2]`, posição `col 2 · lin 1`.
+- Arraste por toque: CPU `[1,1,4,2]` → `[3,1,4,2]` com troca de mesmo tamanho e nenhum erro.
+  Puxar o canto por toque reduziu `[1,1,4,2]` → `[1,1,2,2]`. Soltar em cima dos gráficos
+  manteve o layout e mostrou `posição ocupada — 0 células livres; use − para abrir espaço`.
+- `www\config.json` real permaneceu com 6.989 B, SHA-256
+  `2D8E70BCCAF4CE75BC79D3EF4B9B0521D40E9C0E1FEA9C8DE48C49F482649B99`, sem `.tmp`.
+  O `config.json` da pasta portátil manteve SHA-256
+  `15796F2AF2D85037DE8CBC5F3925385B2DD7CCC1ADDB015574294DADAEBE8050`.
+- Build 2.6.0 / etapa 14: `SnoopView.exe` 186.368 B, SHA-256
+  `94D4C715007CE78E15AC5CE87014A1500776C0CDE61180C5A39676342EBFC16A`; `www\index.html`
+  557.021 B, SHA-256 `F245795BB4AB607BC3B5D2701DC71AAF24F0364BD3B1914F431235286027F9FD`.
+- Portátil: ZIP com 35 entradas, 6.182.663 B, SHA-256
+  `4367640B205F10AB61309327467ABD919780EDCD2B7E95913B87A3D61457E8D1`; o teste de fumaça
+  do `SnoopView.exe` portátil respondeu `2.6.0` / `14` e serviu o painel com **0 erros de
+  console**.
