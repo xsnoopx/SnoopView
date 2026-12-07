@@ -1349,6 +1349,14 @@
     background:rgba(120,170,255,.04); color:#9fb4d2; font:600 7.4px/1 'Segoe UI',Roboto,sans-serif; }
   .setpick button.on { color:#d9fff6; border-color:rgba(46,230,197,.34); background:rgba(46,230,197,.08); }
   .setpick button.del { color:#ffc0c0; border-color:rgba(255,120,120,.28); }
+  .setsel { height:27px; max-width:150px; padding:0 5px; border-radius:7px; border:1px solid rgba(138,182,255,.18);
+    background:rgba(10,20,36,.9); color:#dcecff; font:600 8px/1 'Segoe UI',Roboto,sans-serif; outline:none; }
+  .setsel option { background:#0a1220; color:#dcecff; }
+  .setrange { display:flex; align-items:center; }
+  .setrange input { width:104px; height:18px; accent-color:#2ee6c5; }
+  .setrange output { min-width:32px; margin-left:7px; color:#9fe9ff; font:700 8px/1 'Segoe UI',Roboto,sans-serif; text-align:right; }
+  body.light .setsel { background:rgba(255,255,255,.7); color:#34526e; border-color:rgba(20,50,80,.16); }
+  body.light .setsel option { background:#fff; color:#34526e; }
   body.lite .sethero, body.lite .setpane { box-shadow:none; }
   body.light .sethero, body.light .setpane { border-color:rgba(20,50,80,.13); background:linear-gradient(160deg,rgba(255,255,255,.9),rgba(238,245,252,.86)); }
   body.light .setcopy h2, body.light .setpane h3, body.light .setrow .lb { color:#16344d; }
@@ -5002,6 +5010,115 @@
 })();
 </script>
 <script>
+/* Snoop View 2.8 — etapa 16: sons locais dos alertas, volume e teste */
+(function () {
+  var KEY = 'sv.sounds.v1';
+  var SOUNDS = [
+    { id: 'text-ping', label: 'Mensagem' },
+    { id: 'pop', label: 'Bolha' },
+    { id: 'sale-ding', label: 'Sino' },
+    { id: 'payment-chime', label: 'Três notas' },
+    { id: 'mail-whoosh', label: 'Whoosh' },
+    { id: 'reminder', label: 'Lembrete' },
+    { id: 'triple-tick', label: 'Tique-taque' },
+    { id: 'dm-flick', label: 'Chicote' },
+    { id: 'calendar-bell', label: 'Campainha' },
+    { id: 'low-battery', label: 'Bateria fraca' }
+  ];
+  var DEFAULTS = { on: 1, volume: 55, warn: 'text-ping', crit: 'calendar-bell' };
+  function known(id) { for (var i = 0; i < SOUNDS.length; i++) if (SOUNDS[i].id === id) return true; return false; }
+  function clamp(v, lo, hi) { v = Number(v); if (!isFinite(v)) v = lo; return Math.max(lo, Math.min(hi, Math.round(v))); }
+  function load() {
+    var c = { on: DEFAULTS.on, volume: DEFAULTS.volume, warn: DEFAULTS.warn, crit: DEFAULTS.crit };
+    try {
+      var raw = window.localStorage.getItem(KEY), o = raw ? JSON.parse(raw) : null;
+      if (o && typeof o === 'object') {
+        if (o.on !== undefined) c.on = o.on ? 1 : 0;
+        c.volume = clamp(o.volume === undefined ? c.volume : o.volume, 0, 100);
+        if (known(o.warn)) c.warn = o.warn;
+        if (known(o.crit)) c.crit = o.crit;
+      }
+    } catch (e) { }
+    return c;
+  }
+  var cfg = load(), audio = null, ctx = null, unlocked = false, bound = false;
+  function save() { try { window.localStorage.setItem(KEY, JSON.stringify({ v: 1, on: cfg.on, volume: cfg.volume, warn: cfg.warn, crit: cfg.crit })); } catch (e) { } }
+  function ensure() { if (!audio) { audio = new Audio(); audio.preload = 'auto'; } return audio; }
+  function unlock() {
+    if (unlocked) return true;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) {
+        if (!ctx) ctx = new AC();
+        if (ctx.state === 'suspended' && ctx.resume) ctx.resume();
+        var buf = ctx.createBuffer(1, 1, 22050), src = ctx.createBufferSource();
+        src.buffer = buf; src.connect(ctx.destination); src.start(0);
+      } else {
+        var a = ensure();
+        a.muted = true; a.src = 'sons/pop.wav';
+        var pr = a.play();
+        if (pr && pr.then) pr.then(function () { try { a.pause(); a.currentTime = 0; a.muted = false; } catch (e) { } }, function () { a.muted = false; });
+        else { a.pause(); a.muted = false; }
+      }
+      unlocked = true;
+    } catch (e) { }
+    return true;
+  }
+  function arm() {
+    if (bound || unlocked) return;
+    bound = true;
+    function first() {
+      bound = false;
+      document.removeEventListener('pointerdown', first, true);
+      document.removeEventListener('touchstart', first, true);
+      unlock();
+    }
+    document.addEventListener('pointerdown', first, true);
+    document.addEventListener('touchstart', first, true);
+  }
+  function play(kind, force) {
+    if (!force && !cfg.on) return false;
+    if (force && !unlocked) { play.termo = 'bloqueio'; unlock(); if (!unlocked) { play.termo = 'sem suporte a audio'; return false; } }
+    var id = kind === 'crit' ? cfg.crit : cfg.warn;
+    if (!known(id)) id = kind === 'crit' ? DEFAULTS.crit : DEFAULTS.warn;
+    try {
+      var a = ensure(), src = 'sons/' + id + '.wav';
+      a.muted = false;
+      a.pause();
+      if (a.getAttribute('src') !== src) a.setAttribute('src', src);
+      a.volume = clamp(cfg.volume, 0, 100) / 100;
+      try { a.currentTime = 0; } catch (e) { }
+      var pr = a.play();
+      if (pr && pr.catch) pr.catch(function (err) { play.termo = (err && err.name) || 'erro ao tocar'; });
+      return true;
+    } catch (e) { play.termo = 'erro ao tocar'; return false; }
+  }
+  function set(patch) {
+    if (!patch) return cfg;
+    if (patch.on !== undefined) cfg.on = patch.on ? 1 : 0;
+    if (patch.volume !== undefined) cfg.volume = clamp(patch.volume, 0, 100);
+    if (patch.warn !== undefined && known(patch.warn)) cfg.warn = patch.warn;
+    if (patch.crit !== undefined && known(patch.crit)) cfg.crit = patch.crit;
+    save();
+    return cfg;
+  }
+  function reset() { cfg = { on: DEFAULTS.on, volume: DEFAULTS.volume, warn: DEFAULTS.warn, crit: DEFAULTS.crit }; save(); return cfg; }
+  function label(id) { for (var i = 0; i < SOUNDS.length; i++) if (SOUNDS[i].id === id) return SOUNDS[i].label; return id; }
+  window.SVA = {
+    SOUNDS: SOUNDS, DEFAULTS: DEFAULTS, get: function () { return { on: cfg.on, volume: cfg.volume, warn: cfg.warn, crit: cfg.crit }; },
+    set: set, reset: reset, play: play, test: function (kind) { play.termo = ''; var ok = play(kind, true); this.lastTerm = ok ? '' : (play.termo || 'falhou'); return ok; },
+    lastTerm: '', unlock: unlock,
+    isUnlocked: function () { return unlocked; }, label: label, arm: arm,
+    status: function () {
+      var a = ensure();
+      return { src: a.currentSrc || a.src || '', paused: a.paused, volume: a.volume, currentTime: a.currentTime,
+        error: a.error ? a.error.code : 0, unlocked: unlocked, context: ctx ? ctx.state : 'sem AudioContext' };
+    }
+  };
+  arm();
+})();
+</script>
+<script>
 /* Snoop View 2.0 — camada de interface: estado, alertas, tela cheia e descanso */
 (function () {
   var el = function (id) { return document.getElementById(id); };
@@ -5015,13 +5132,13 @@
   var lastToast = { key: '', at: 0 };
   function toast(kind, title, text) {
     var p = (window.SVU && SVU.notif) ? SVU.notif() : { on: 1, min: 'warn', dedupe: 60 };
-    if (!p.on) return;
+    if (!p.on) return false;
     var rank = { info: 0, ok: 1, warn: 1, crit: 2 };
     var need = p.min === 'crit' ? 2 : (p.min === 'info' ? 0 : 1);
     var rk = rank[kind] === undefined ? 1 : rank[kind];
-    if (kind !== 'ok' && rk < need) return;
+    if (kind !== 'ok' && rk < need) return false;
     var key = (title || '') + '|' + (text || ''), now = Date.now();
-    if (kind !== 'ok' && p.dedupe > 0 && lastToast.key === key && now - lastToast.at < p.dedupe * 1000) return;
+    if (kind !== 'ok' && p.dedupe > 0 && lastToast.key === key && now - lastToast.at < p.dedupe * 1000) return false;
     lastToast.key = key; lastToast.at = now;
     var d = document.createElement('div'), ic = document.createElement('div'), body = document.createElement('div');
     d.className = 'alert ' + (kind || 'warn');
@@ -5033,18 +5150,19 @@
     d.appendChild(ic); d.appendChild(body);
     alerts.appendChild(d);
     while (alerts.children.length > 2) alerts.removeChild(alerts.firstChild);
+    if (window.SVA && SVA.play) SVA.play(kind);
     setTimeout(function () {
       d.className += ' out';
       setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 260);
     }, 7000);
+    return true;
   }
   // ETAPA 11: aviso de teste da tela de configuracoes, respeitando as preferencias
   window.SVU.test = function () {
     var pr = window.SVU.notif();
     if (!pr.on) return false;
-    toast(pr.min === 'crit' ? 'crit' : 'warn', 'Aviso de teste',
+    return toast(pr.min === 'crit' ? 'crit' : 'warn', 'Aviso de teste',
       'Se este quadro apareceu, os avisos estão funcionando. Enviado às ' + new Date().toLocaleTimeString('pt-BR') + '.');
-    return true;
   };
 
   function onData(d) {
@@ -8849,6 +8967,11 @@
     return h;
   }
 
+  function soundSelect(attr, value, label) {
+    var list = (window.SVA && SVA.SOUNDS) || [], h = '<select class="setsel" ' + attr + ' aria-label="' + esc(label) + '">', i;
+    for (i = 0; i < list.length; i++) h += '<option value="' + esc(list[i].id) + '"' + (list[i].id === value ? ' selected' : '') + '>' + esc(list[i].label) + '</option>';
+    return h + '</select>';
+  }
   function paneAler() {
     var N = SVN.get().notif || {};
     var h = '<h3>Alertas</h3><div class="lead">Cada alerta tem regra própria (limite, severidade, histerese e espera). Esta tela mostra o resumo; os ajustes finos ficam no detalhes.</div><div class="setgrp">';
@@ -8860,6 +8983,15 @@
       'Se você não quer isso, desligue as regras da categoria processos — o resto do painel não é afetado.</div>';
     var procsOn = procRulesOn();
     h += '<div class="setgrp">' + row('Leitura de processos', 'nomes, CPU e memória de cada programa', sw('data-procsw', procsOn)) + '</div>';
+    var sg = (window.SVA && SVA.get()) || { on: 1, volume: 55, warn: 'text-ping', crit: 'calendar-bell' };
+    h += '<h3 style="margin-top:12px">Som dos alertas</h3><div class="lead">Um som diferente para atenção e para crítico. Os arquivos são locais: o painel continua sem internet.</div><div class="setgrp">';
+    h += row('Som nos alertas', 'desligado, os avisos ficam apenas visuais', sw('data-sndon', sg.on));
+    h += row('Som do aviso', 'quando uma regra de atenção dispara', soundSelect('data-sndwarn', sg.warn, 'som do aviso'));
+    h += row('Som crítico', 'quando uma regra crítica dispara', soundSelect('data-sndcrit', sg.crit, 'som do alerta crítico'));
+    h += row('Volume', 'volume só dos alertas, independente do tablet', '<div class="setrange"><input type="range" min="0" max="100" step="5" value="' + sg.volume + '" data-sndvol aria-label="volume dos alertas"><output id="sndVolOut">' + sg.volume + '%</output></div>');
+    h += '</div>';
+    h += btns([{ a: 'snd-test-warn', l: 'testar aviso' }, { a: 'snd-test-crit', l: 'testar crítico' }]);
+    h += '<div class="setnote"><b>Som local.</b> São 10 sons WAV que acompanham o aplicativo. O Chrome do tablet só libera áudio depois de um toque na tela: o primeiro <b>testar</b> já libera e, a partir daí, os alertas tocam sozinhos. A escolha e o volume ficam guardados neste navegador.</div>';
     h += btns([{ a: 'aler-center', l: 'abrir a central de alertas' }, { a: 'aler-rules', l: 'ver regras no detalhes' }]);
     h += '<div class="setfill"></div>' + notice();
     return h;
@@ -8999,6 +9131,7 @@
     h += row('Coleta e formato', 'coleta em 1 s · exportação em CSV', '<button class="tiny" type="button" data-act="rest-srv">restaurar</button>');
     h += row('Bandeja do sistema', 'voltar a mostrar o aviso ao abrir', '<button class="tiny" type="button" data-act="rest-balloon">restaurar</button>');
     h += row('Histórico', 'gravar a cada 30 s · guardar 7 dias', '<button class="tiny" type="button" data-act="rest-hist">restaurar</button>');
+    h += row('Sons dos alertas', 'voltar ao som de mensagem, sino e volume 55%', '<button class="tiny" type="button" data-act="rest-sound">restaurar</button>');
     h += '</div>';
     h += '<div class="setfill"></div>' + notice();
     return h;
@@ -9148,6 +9281,14 @@
       case 'expo-pick': post('/api/export/folder', 'path=').then(function () { setTimeout(loadExport, 1200); flash('janela de escolher pasta aberta no PC'); }).catch(function () { flash('não foi possível abrir a janela', true); }); break;
       case 'expo-open': post('/api/export/open?what=folder', null).then(function (j) { flash(j && j.ok ? 'pasta aberta no PC' : 'não foi possível abrir a pasta', !(j && j.ok)); }).catch(function () { flash('não foi possível abrir a pasta', true); }); break;
       case 'expo-go': if (window.SVNAV) SVNAV.go(6); break;
+      case 'snd-test-warn': {
+        setTimeout(function () { var ok = !!(window.SVA && SVA.test('warn')); flash(ok ? 'som de aviso tocado · ' + SVA.label(SVA.get().warn) : (SVA.lastTerm || 'som dos alertas indisponível'), !ok); }, 0);
+        break;
+      }
+      case 'snd-test-crit': {
+        setTimeout(function () { var ok = !!(window.SVA && SVA.test('crit')); flash(ok ? 'som crítico tocado · ' + SVA.label(SVA.get().crit) : (SVA.lastTerm || 'som dos alertas indisponível'), !ok); }, 0);
+        break;
+      }
       case 'noti-test': {
         var shown = !!(window.SVU && SVU.test && SVU.test());
         flash(shown ? 'aviso de teste enviado' : 'avisos desligados: nenhum quadro apareceria', !shown);
@@ -9158,6 +9299,7 @@
       case 'rest-layout': if (window.SVN) { SVN.reset('layout'); flash('layout de fábrica restaurado'); paint(); } break;
       case 'rest-theme': if (window.SVN) { SVN.reset('theme'); flash('tema de fábrica restaurado'); paint(); } break;
       case 'rest-panel': if (window.SVN) { SVN.reset('panel'); flash('preferências do painel restauradas'); paint(); } break;
+      case 'rest-sound': if (window.SVA) { SVA.reset(); flash('sons dos alertas restaurados'); paint(); } break;
       case 'rest-srv':
         setServer('collectMs', 1000, 'coleta em 1 s');
         setServer('exportFormat', 'csv', 'formato padrão CSV');
@@ -9187,7 +9329,7 @@
       t.getAttribute('data-temp') || t.getAttribute('data-spd') || t.getAttribute('data-mode') || t.getAttribute('data-wall') ||
       t.getAttribute('data-theme') || t.getAttribute('data-nton') || t.getAttribute('data-ntmin') || t.getAttribute('data-ntdedupe') ||
       t.getAttribute('data-samp') || t.getAttribute('data-ret') || t.getAttribute('data-auto') || t.getAttribute('data-balloon') ||
-      t.getAttribute('data-fmt') || t.getAttribute('data-procsw') || t.getAttribute('data-prof')))) t = t.parentNode;
+      t.getAttribute('data-fmt') || t.getAttribute('data-procsw') || t.getAttribute('data-prof') || t.getAttribute('data-sndon')))) t = t.parentNode;
     if (!t || t === PANE || !t.getAttribute) return;
     var a = function (k) { return t.getAttribute(k); };
     var c;
@@ -9216,7 +9358,35 @@
     }
     if (a('data-fmt')) { setServer('exportFormat', a('data-fmt'), 'formato padrão ' + a('data-fmt').toUpperCase()); return; }
     if (a('data-procsw')) { if (window.AL && AL.setProcEnabled) { AL.setProcEnabled(!procRulesOn()); flash(procRulesOn() ? 'leitura de processos ligada' : 'leitura de processos desligada'); paint(); } return; }
+    if (a('data-sndon') !== null) { var sOn = a('data-sndon') === '1'; if (window.SVA) SVA.set({ on: sOn ? 0 : 1 }); flash(sOn ? 'som dos alertas desligado' : 'som dos alertas ligado'); paint(); return; }
     if (a('data-prof')) { if (window.SVN) { SVN.profileUse(a('data-prof')); flash('perfil ' + a('data-prof') + ' aplicado'); paint(); } return; }
+  });
+
+  if (PANE) PANE.addEventListener('change', function (ev) {
+    var t = ev.target;
+    if (!t || !t.getAttribute || !window.SVA) return;
+    if (t.getAttribute('data-sndwarn') !== null) {
+      SVA.set({ warn: t.value });
+      setTimeout(function () { var ok = SVA.test('warn'); flash(ok ? 'som do aviso: ' + SVA.label(t.value) : (SVA.lastTerm || 'som não tocou'), !ok); }, 0);
+      return;
+    }
+    if (t.getAttribute('data-sndcrit') !== null) {
+      SVA.set({ crit: t.value });
+      setTimeout(function () { var ok = SVA.test('crit'); flash(ok ? 'som crítico: ' + SVA.label(t.value) : (SVA.lastTerm || 'som não tocou'), !ok); }, 0);
+      return;
+    }
+    if (t.getAttribute('data-sndvol') !== null) {
+      var vv = +t.value; if (!isFinite(vv)) vv = 55;
+      SVA.set({ volume: vv });
+      setTimeout(function () { var ok = SVA.test('warn'); flash(ok ? 'volume dos alertas em ' + vv + '%' : (SVA.lastTerm || 'som não tocou'), !ok); }, 0);
+    }
+  });
+  if (PANE) PANE.addEventListener('input', function (ev) {
+    var t = ev.target;
+    if (!t || !t.getAttribute || !window.SVA || t.getAttribute('data-sndvol') === null) return;
+    var vv = +t.value; if (!isFinite(vv)) vv = 55;
+    SVA.set({ volume: vv });
+    var out = el('sndVolOut'); if (out) out.textContent = vv + '%';
   });
 
   function onView(v) {

@@ -22,8 +22,8 @@ namespace SnoopMon
 {
     static class Program
     {
-        public const string AppVersion = "2.7.0";
-        public const string AppStage = "15";
+        public const string AppVersion = "2.8.0";
+        public const string AppStage = "16";
         public static DateTime StartedAt = DateTime.Now;
         public static Action SettingsChanged;
 
@@ -2082,7 +2082,7 @@ namespace SnoopMon
     {
         // ETAPA 12: o painel so carrega recursos deste PC. Nada de CDN, fonte
         // externa, script remoto ou iframe. A politica vale para toda resposta.
-        public const string Csp = "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; font-src 'self' data:; object-src 'none'; frame-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
+        public const string Csp = "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; media-src 'self'; font-src 'self' data:; object-src 'none'; frame-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
         readonly Sampler sampler;
         readonly int port;
         HttpListener listener;
@@ -2568,8 +2568,8 @@ namespace SnoopMon
                             else
                             {
                                 byte[] data = File.ReadAllBytes(file);
-                                ctx.Response.ContentType = rel.EndsWith(".html") ? "text/html; charset=utf-8" : "application/octet-stream";
-                                ctx.Response.Headers["Cache-Control"] = "no-store";
+                                ctx.Response.ContentType = rel.EndsWith(".html") ? "text/html; charset=utf-8" : (rel.EndsWith(".wav") ? "audio/wav" : "application/octet-stream");
+                                ctx.Response.Headers["Cache-Control"] = rel.EndsWith(".wav") ? "public, max-age=86400" : "no-store";
                                 if (rel.EndsWith(".html")) Secure(ctx);
                                 ctx.Response.OutputStream.Write(data, 0, data.Length);
                             }

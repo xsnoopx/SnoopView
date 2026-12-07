@@ -320,6 +320,34 @@ thread própria, e a tela só pega o último quadro pronto. Na prática:
   handles. É só leitura e não muda nada no painel.
 
 Ao sair pelo ícone da bandeja, a coleta é encerrada e o app fecha de imediato.
+
+### Som dos alertas (Etapa 16)
+Aviso na tela sem som passa batido de longe. A engrenagem → **Alertas** agora tem a seção
+**Som dos alertas**, com dez sons levados dentro do app (`www\sons`): Mensagem, Bolha, Sino,
+Três notas, Whoosh, Lembrete, Tique-taque, Chicote, Campainha e Bateria fraca.
+
+| O que ajustar | Onde | O que faz |
+| --- | --- | --- |
+| Som nos alertas | engrenagem → alertas | liga ou desliga o áudio; os avisos na tela continuam |
+| Som do aviso | engrenagem → alertas | som para regras de **atenção** |
+| Som crítico | engrenagem → alertas | som para regras **críticas** |
+| Volume | engrenagem → alertas | 0 a 100%, só dos alertas, independente do volume do tablet |
+| testar aviso / testar crítico | engrenagem → alertas | toca na hora, no tablet, e o rodapé confirma |
+
+O som segue o aviso na tela: se os avisos estão desligados, se o mesmo texto está no intervalo
+de repetição ou se a prioridade é menor que a mínima, nada toca — e a central de alertas
+continua registrando tudo igual. O botão “mostrar um aviso de teste” das notificações também
+toca o som, e “restaurar padrões” devolve Mensagem, Campainha e 55%.
+
+No Chrome do tablet, o áudio só é liberado depois de um toque na tela (política de reprodução
+automática). O primeiro **testar** já libera; depois disso os alertas tocam sozinhos. Se você
+recarregar a página, toque uma vez de novo. A escolha e o volume ficam no navegador do tablet
+(`sv.sounds.v1`), junto com as regras dos alertas.
+
+Os dez áudios são WAV locais com licença **CC0 1.0** (domínio público), do acervo
+[Larpea — notification sound effects](https://larpea.com/tools/notification-sound-effects).
+Nenhum som original do Windows, do Android ou de celular é usado, e o painel continua sem
+buscar nada na internet: o servidor local entrega os arquivos de `www\sons`.
 ### Editar o visual
 O layout é um HTML só: `SnoopView\www\index.html`. Salve o arquivo e aperte F5 no
 navegador — não precisa recompilar. O executável só muda se você editar `App.cs`

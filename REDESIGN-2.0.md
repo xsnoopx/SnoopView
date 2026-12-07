@@ -902,3 +902,66 @@ O Snoop View é um app de bandeja (sem janela principal); o navegador do tablet 
   `history` vazio e sem CSV de teste. O `SnoopView.exe` portátil respondeu **2.7.0 / 15**
   e serviu o painel de 557.021 B; o `LEIA-ME.txt` mantém BOM `239,187,191` e 204 CRLF.
 
+## Etapa 16 — som dos alertas, volume e teste
+
+### O que o alerta agora faz
+
+- Dez sons WAV acompanham o aplicativo em `www\sons` e são servidos pelo próprio servidor
+  local (`audio/wav`, cache de um dia). Não há download, CDN ou URL externa: a política de
+  conteúdo (CSP) ganhou `media-src 'self'` e nada mais.
+- Nos ajustes, a seção **Alertas** ganhou **Som dos alertas**: ligar/desligar, um som para
+  os avisos de atenção, um para os críticos (ambos com prévia ao escolher), volume de 0 a
+  100% só dos alertas e os botões **testar aviso** e **testar crítico**. A mesma escolha
+  pode ser restaurada em **Restaurar padrões → Sons dos alertas**.
+- O som é disparado dentro da função de aviso (`toast`), então segue exatamente a mesma
+  regra do aviso na tela: avisos desligados, prioridade abaixo do mínimo ou texto repetido
+  dentro do intervalo não produzem som, e a central de alertas continua registrando tudo.
+- A escolha e o volume ficam em `localStorage`, chave `sv.sounds.v1`, ao lado das regras dos
+  alertas; o `config.json` não é tocado. Valores fora da faixa são corrigidos na leitura,
+  e um identificador de som desconhecido volta ao padrão (Mensagem / Campainha / 55%).
+- Áudio no Chrome exige gesto: o módulo arma um único ouvinte e libera o áudio no primeiro
+  toque na tela, no `AudioContext` e no elemento; o primeiro **testar** já libera. Se a
+  reprodução falhar, o rodapé diz o motivo do navegador em vez de fingir sucesso.
+
+### Origem e licença dos sons
+
+- Acervo **Larpea — notification sound effects**
+  ([larpea.com/tools/notification-sound-effects](https://larpea.com/tools/notification-sound-effects)),
+  declarado em `AudioObject`/schema.org com licença **CC0 1.0** (domínio público, sem
+  atribuição obrigatória). Foram baixados os dez WAV do acervo; nada de som original do
+  Windows, Android ou de um celular.
+- Os dez arquivos medem 692.812 B no total, são PCM mono 44,1 kHz 16 bits e passaram por
+  leitura de cabeçalho RIFF/WAVE antes de entrar no pacote.
+
+### Verificação medida
+
+- `SnoopView.exe` **2.8.0 / etapa 16**, 193.536 B, SHA-256
+  `B8A5D9E37F160A7FD09ABC0CE8E992B6FA815382C159BD285A31290236C7AF88`; `www\index.html`
+  567.050 B, SHA-256 `06DB88306027EEE91C89B75DA198EDCC5E690F05F8F91A4F2B67AE910DD78BEE`.
+- Os oito blocos de script passaram na checagem de sintaxe (**8 scripts, 0 erros**).
+- Oito páginas recarregadas via CDP mediram **0 erros de console**; as sete telas em
+  **1024×600** e **1024×552** continuaram do tamanho da janela, com 13 seções nos ajustes e
+  barra em 415/415 e 418/418 px.
+- Reprodução verificada com instrumentação de `HTMLMediaElement.play` e de
+  `AudioBufferSourceNode.start`: os **10 sons** tocaram (10 chamadas, uma por arquivo),
+  o volume aplicado foi 0,8 ao pedir 80% e o `AudioContext` existente estava criado e
+  retomado. O `audio.error` ficou 0 e nenhum arquivo pediu mais de uma tentativa.
+- Som ligado ao aviso: um aviso de teste produziu o quadro na tela **e** a chamada de áudio
+  (`/sons/text-ping.wav`, volume 0,55). O botão “mostrar um aviso de teste” continuou
+  respondendo “aviso de teste enviado”.
+- `GET /sons/text-ping.wav` respondeu **200**, `Content-Type: audio/wav`, 88.244 B,
+  `Cache-Control: public, max-age=86400`.
+- Ajustes não gravam o `config.json`: depois de tocar o som crítico pelo botão, o arquivo
+  continuou com 6.989 B e SHA-256
+  `2D8E70BCCAF4CE75BC79D3EF4B9B0521D40E9C0E1FEA9C8DE48C49F482649B99`, e o valor
+  `notif` servido pela API seguiu `{"on":1,"min":"crit","dedupe":60}` (a cópia de
+  trabalho usada no teste foi devolvida byte a byte).
+- Portátil: exe, `index.html` e a pasta `www\sons` sincronizados (10 arquivos);
+  `LEIA-ME.txt` com 16.998 B, BOM `239,187,191` e 224 CRLF.
+- Portátil: ZIP com **44 entradas**, 6.712.936 B, SHA-256
+  `1085633C04ED757B1BFB779E05D64F093E27EA75276D094DC746ECE80E07D848`, com `history`
+  vazio e sem CSV de teste. A execução de fumaça do exe portátil também liberou o áudio:
+  os alertas de teste do **Chromium** tocaram `/sons/pop.wav` e `/sons/calendar-bell.wav`
+  na porta 8090 e a página servida saiu do pacote (6.986 B de config). O `config.json`
+  portátil continuou em `15796F2AF2D85037DE8CBC5F3925385B2DD7CCC1ADDB015574294DADAEBE8050`.
+
