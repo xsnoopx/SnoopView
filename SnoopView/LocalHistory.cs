@@ -730,5 +730,87 @@ namespace SnoopMon
             if (limit > 0 && list.Count > limit) list.RemoveRange(limit, list.Count - limit);
             return list;
         }
+
+        // ---- exportacao (etapa 10) ------------------------------------------
+        public string Dir { get { return dir; } }
+        public int RetentionDays { get { lock (sync) { return retentionDays; } } }
+
+        // CSV das amostras gravadas, com cabecalho legivel; -1 vira celula vazia
+        public string MetricsCsv(long from, long to, out int rows)
+        {
+            var sb = new StringBuilder();
+            rows = 0;
+            DateTime localFrom = LocalDate(from).Date.AddDays(-1), localTo = LocalDate(to).Date.AddDays(1);
+            sb.Append("timestamp_ms,data_hora_local,");
+            for (int i = 0; i < Series.Length; i++)
+            {
+                if (i > 0) sb.Append(',');
+                sb.Append(Series[i].Id);
+            }
+            sb.Append("\r\n");
+            foreach (string f in MetricFiles(dir))
+            {
+                DateTime fd = FileDate(f, false);
+                if (fd != DateTime.MinValue && (fd < localFrom || fd > localTo)) continue;
+                try
+                {
+                    using (var fs = new FileStream(f, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+                    using (var sr = new StreamReader(fs))
+                    {
+                        string line;
+                        while ((line = sr.ReadLine()) != null)
+                        {
+                            if (line.Length == 0) continue;
+                            string[] p = line.Split(',');
+                            if (p.Length < 22) continue;
+                            long t = ParseLong(p[0]);
+                            if (t < from || t > to) continue;
+                            sb.Append(t).Append(',').Append(When(t));
+                            for (int i = 0; i < Series.Length; i++)
+                            {
+                                sb.Append(',');
+                                double v = ParseDouble(p[Series[i].Index]);
+                                if (v >= 0) sb.Append(Num(v));
+                            }
+                            sb.Append("\r\n");
+                            rows++;
+                        }
+                    }
+                }
+                catch { }
+            }
+            return sb.ToString();
+        }
+
+        // CSV dos alertas do historico local (mesmo conteudo do arquivo, com cabecalho)
+        public string AlertsCsv(long from, long to, out int rows)
+        {
+            var sb = new StringBuilder();
+            sb.Append("id,inicio,fim,atualizado,regra,nome,categoria,sensor,severidade,limite,valor,pico,unidade,estado,detalhe,observacao,repeticao,silenciado\r\n");
+            int total;
+            List<AlertRec> list = ReadAlerts(from, to, 0, out total);
+            for (int i = 0; i < list.Count; i++)
+            {
+                AlertRec a = list[i];
+                sb.Append(Csv(a.Id)).Append(',').Append(a.Start > 0 ? When(a.Start) : "").Append(',')
+                  .Append(a.End > 0 ? When(a.End) : "").Append(',').Append(a.Updated > 0 ? When(a.Updated) : "").Append(',')
+                  .Append(Csv(a.RuleId)).Append(',').Append(Csv(a.Name)).Append(',').Append(Csv(a.Category)).Append(',')
+                  .Append(Csv(a.Sensor)).Append(',').Append(Csv(a.Severity)).Append(',')
+                  .Append(a.Threshold >= 0 ? Num(a.Threshold) : "").Append(',')
+                  .Append(a.Value >= 0 ? Num(a.Value) : "").Append(',')
+                  .Append(a.Peak >= 0 ? Num(a.Peak) : "").Append(',')
+                  .Append(Csv(a.Unit)).Append(',').Append(Csv(a.State)).Append(',')
+                  .Append(Csv(a.Detail)).Append(',').Append(Csv(a.Note)).Append(',')
+                  .Append(a.Repeat).Append(',').Append(a.Muted ? "1" : "0").Append("\r\n");
+            }
+            rows = list.Count;
+            return sb.ToString();
+        }
+
+        static string When(long t)
+        {
+            try { return DateTimeOffset.FromUnixTimeMilliseconds(t).LocalDateTime.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture); }
+            catch { return ""; }
+        }
     }
 }

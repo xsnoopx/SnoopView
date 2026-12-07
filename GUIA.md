@@ -23,7 +23,7 @@ além das **temperaturas e potências** da CPU e da GPU e da **temperatura de ca
 1. Tablet na horizontal, Wi-Fi no mesmo roteador do PC.
 2. Abra o Chrome e digite `192.168.1.240:8090` (vale salvar como favorito).
 3. **Toque uma vez na tela** para entrar em tela cheia (some a barra do Chrome).
-4. Use as pílulas do topo: **painel**, **detalhes**, **sistema**, **studio**, **controles** e **diagnóstico**.
+4. Use as pílulas do topo: **painel**, **detalhes**, **sistema**, **studio**, **controles**, **diagnóstico** e **exportar**.
 
 ### O que tem em cada tela
 - **painel** — no padrão, 6 cartões: processador (anel + 16 núcleos + GHz + **°C e watts**),
@@ -53,6 +53,8 @@ além das **temperaturas e potências** da CPU e da GPU e da **temperatura de ca
   explicação possível, uma verificação sugerida e a severidade. Toque em **marcar analisado**
   para guardar que você já leu; o estado fica no navegador. Nada é reparado, encerrado ou
   alterado automaticamente — a central só informa.
+- **exportar** — salva os dados do painel em arquivos no seu PC (CSV, JSON ou relatório
+  HTML), com filtro de período e de categoria. Nada sai para a internet (detalhes abaixo).
 
 ### Temperaturas (CPU, GPU e discos)
 O Snoop View lê os sensores **sozinho** — não precisa do Afterburner nem de outro programa
@@ -106,6 +108,8 @@ roda de qualquer pasta ou pendrive, não cria atalhos e não grava início autom
 - Ele grava `www\config.json` (layout, tema, indicadores, perfis e discos escolhidos) e o histórico local em
   `history\` (amostras de 30 s, alertas e `settings.txt`), na pasta do app ou em
   `%LOCALAPPDATA%\SnoopView\history` se a pasta não for gravável. A retenção padrão é 7 dias.
+  Em outro PC a pasta de exportação começa em `Documentos\SnoopView\Exportações`; use
+  **exportar → escolher pasta** para gravar, por exemplo, direto no pendrive.
 - Para a CPU aparecer em outro PC, use o menu **Instalar driver de sensores (PawnIO)** (o
   instalador vai na subpasta `extras`).
 
@@ -207,6 +211,45 @@ app (o mesmo servidor do painel) e ele executa no Windows. Funciona do PC e do t
 O botão pisca em verde quando o comando foi aceito e em vermelho quando falhou. A lista é
 **fechada**: o app só aceita esses comandos, nunca um comando livre vindo da rede — assim
 ninguém na rede local consegue executar programa no seu PC pelo painel.
+
+### Exportar — levar os dados para fora do painel
+Toque em **exportar** (última pílula do topo). A tela tem três decisões só: o **formato**, o
+**período** e as **categorias**. Embaixo do botão **gerar arquivo** aparece o resultado, e os
+arquivos ficam gravados na pasta escolhida, dentro do seu computador.
+
+| Formato | O que sai |
+|---|---|
+| **CSV** | um arquivo por categoria, com cabeçalho em português, separador vírgula e ponto decimal (abre em planilha) |
+| **JSON** | um arquivo só, com tudo o que foi marcado (útil para quem for programar em cima) |
+| **HTML** | um relatório pronto para abrir no navegador, com cartões de resumo, tabela de sensores, hardware, alertas e processos |
+
+**Períodos:** 24 h, 7 dias, 30 dias, tudo ou **período** (você digita a data de início e de
+fim). Os botões que pedem mais tempo do que o histórico guardado ficam desligados.
+**Categorias:** sensores, hardware, alertas, diagnósticos, processos e desempenho — toque
+para ligar e desligar; o botão mostra quantas estão marcadas.
+
+| Categoria | Vale para o formato CSV |
+|---|---|
+| sensores | histórico de 30 s: CPU, memória, GPU, rede, discos e temperaturas |
+| hardware | inventário: CPU (núcleos, threads, modelos), pentes de memória, GPU com VRAM, discos e rede |
+| alertas | ocorrências da central de alertas (regra, sensor, limite, pico, estado) |
+| diagnósticos | os achados da central de diagnóstico, com severidade e verificação sugerida |
+| processos | lista de processos do momento (CPU, memória, sessão, tempo de vida) |
+| desempenho | mínimo, média e máximo de cada série no período, com a hora do pico |
+
+- **Onde salvar:** o caminho aparece no topo da tela. **escolher pasta** abre a janela do
+  Windows (ou, no tablet, pede a escolha no PC); **abrir pasta** abre a pasta no Explorador.
+  A pasta padrão é `Documentos\SnoopView\Exportações`. A escolha fica guardada em
+  `history\export.txt`.
+- **Nada é sobrescrito:** se o arquivo já existir, o novo recebe `-2`, `-3`… no nome.
+- **Nada sai para a internet:** o arquivo é montado e gravado pelo próprio app, na pasta do
+  PC. O app só atende endereços da rede local (o tablet, o próprio PC) e nunca faz chamada
+  para fora. Se quiser mandar o arquivo para alguém, é você quem decide e envia.
+- **Privacidade do que sai:** o CSV e o JSON de processos levam o nome dos programas abertos;
+  o JSON e o HTML levam o nome da máquina e o modelo do processador. Para um relatório mais
+  curto, desligue **processos** antes de gerar.
+- O arquivo é gerado na hora: os números são os do histórico guardado (amostras de 30 s) e os
+  da leitura no momento do toque (hardware, processos e alertas).
 
 ### Editar o visual
 O layout é um HTML só: `SnoopView\www\index.html`. Salve o arquivo e aperte F5 no

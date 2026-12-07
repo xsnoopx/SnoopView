@@ -18,8 +18,8 @@ namespace SnoopMon
 {
     static class Program
     {
-        public const string AppVersion = "2.1.0";
-        public const string AppStage = "09";
+        public const string AppVersion = "2.2.0";
+        public const string AppStage = "10";
         public static DateTime StartedAt = DateTime.Now;
 
         [STAThread]
@@ -1840,7 +1840,7 @@ namespace SnoopMon
         readonly int port;
         HttpListener listener;
         public string LastError = "";
-        public HttpServer(Sampler s, int p) { sampler = s; port = p; }
+        public HttpServer(Sampler s, int p) { sampler = s; port = p; try { ExportStore.Init(s.Local.Dir); } catch { } }
 
         string boundMode = "";
         List<string> boundIps = new List<string>();
@@ -1959,6 +1959,87 @@ namespace SnoopMon
                 return body;
             }
         }
+        // os endpoints de exportacao so respondem para este PC e para a rede local
+        static bool LocalOnly(HttpListenerContext ctx)
+        {
+            try
+            {
+                if (ctx.Request.IsLocal) return true;
+                var ep = ctx.Request.RemoteEndPoint;
+                if (ep == null) return false;
+                IPAddress ip = ep.Address;
+                if (ip == null) return false;
+                if (IPAddress.IsLoopback(ip)) return true;
+                if (ip.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork)
+                {
+                    byte[] b = ip.GetAddressBytes();
+                    if (b[0] == 10) return true;
+                    if (b[0] == 192 && b[1] == 168) return true;
+                    if (b[0] == 172 && b[1] >= 16 && b[1] <= 31) return true;
+                }
+                if (ip.IsIPv6LinkLocal) return true;
+            }
+            catch { }
+            return false;
+        }
+
+        static byte[] Utf8Bom(string s)
+        {
+            byte[] body = Encoding.UTF8.GetBytes(s ?? "");
+            byte[] pre = Encoding.UTF8.GetPreamble();
+            byte[] all = new byte[pre.Length + body.Length];
+            Buffer.BlockCopy(pre, 0, all, 0, pre.Length);
+            Buffer.BlockCopy(body, 0, all, pre.Length, body.Length);
+            return all;
+        }
+
+        string RawExport(string what, long from, long to, string baseName)
+        {
+            long now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            int retention = 7;
+            try { retention = sampler.Local.RetentionDays; } catch { }
+            if (retention < 1) retention = 1;
+            if (to <= 0 || to > now) to = now;
+            long earliest = now - retention * 86400000L;
+            if (from <= 0) from = earliest;
+            if (from < earliest) from = earliest;
+            if (from >= to) from = Math.Max(earliest, to - 3600000L);
+            if (what.Length == 0) what = "sensores";
+            var sb = new StringBuilder();
+            sb.Append("{\"ok\":true,\"from\":").Append(from).Append(",\"to\":").Append(to).Append(",\"files\":[");
+            bool first = true;
+            if (what.IndexOf("sensores", StringComparison.Ordinal) >= 0)
+            {
+                int rows = 0;
+                string csv = "";
+                try { csv = sampler.Local.MetricsCsv(from, to, out rows); } catch { }
+                string res = ExportStore.SaveJson(baseName + "-sensores", "csv", Utf8Bom(csv));
+                sb.Append(first ? "" : ",").Append(WithRows(res, rows));
+                first = false;
+            }
+            if (what.IndexOf("alertas", StringComparison.Ordinal) >= 0)
+            {
+                int rows = 0;
+                string csv = "";
+                try { csv = sampler.Local.AlertsCsv(from, to, out rows); } catch { }
+                string res = ExportStore.SaveJson(baseName + "-alertas", "csv", Utf8Bom(csv));
+                sb.Append(first ? "" : ",").Append(WithRows(res, rows));
+                first = false;
+            }
+            sb.Append("]}");
+            return sb.ToString();
+        }
+
+        // injeta a contagem de linhas no retorno do SaveJson
+        static string WithRows(string json, int rows)
+        {
+            if (json == null) json = "{\"ok\":false}";
+            if (rows <= 0) return json;
+            int p = json.LastIndexOf('}');
+            if (p < 0) return json;
+            return json.Substring(0, p) + ",\"rows\":" + rows.ToString(CultureInfo.InvariantCulture) + "}";
+        }
+
         void Loop(HttpListener l)
         {
             var root = Path.Combine(Path.GetDirectoryName(Application.ExecutablePath), "www");
@@ -2041,6 +2122,68 @@ namespace SnoopMon
                                 bool ok = sampler.Local.RecordAlert(form);
                                 SendJson(ctx, ok ? "{\"ok\":true}" : "{\"ok\":false}", ok ? 200 : 400);
                             }
+                        }
+                        else if (path == "/api/export/status")
+                        {
+                            SendJson(ctx, ExportStore.StatusJson());
+                        }
+                        else if (path == "/api/export/folder")
+                        {
+                            if (ctx.Request.HttpMethod != "POST") SendJson(ctx, "{\"ok\":false,\"error\":\"use POST\"}", 405);
+                            else if (!LocalOnly(ctx)) SendJson(ctx, "{\"ok\":false,\"error\":\"somente a rede local pode exportar\"}", 403);
+                            else
+                            {
+                                var form = ParseForm(ReadBody(ctx, 4096));
+                                string dir = form.ContainsKey("path") ? form["path"] : null;
+                                SendJson(ctx, string.IsNullOrEmpty(dir) ? ExportStore.PickFolderJson() : ExportStore.SetFolderJson(dir));
+                            }
+                        }
+                        else if (path == "/api/export/save")
+                        {
+                            if (ctx.Request.HttpMethod != "POST") SendJson(ctx, "{\"ok\":false,\"error\":\"use POST\"}", 405);
+                            else if (!LocalOnly(ctx)) SendJson(ctx, "{\"ok\":false,\"error\":\"somente a rede local pode exportar\"}", 403);
+                            else
+                            {
+                                string nm = ctx.Request.QueryString["name"] ?? "";
+                                string ex = ctx.Request.QueryString["ext"] ?? "";
+                                byte[] data = new byte[0];
+                                try
+                                {
+                                    using (var ms = new MemoryStream())
+                                    {
+                                        var buf = new byte[65536];
+                                        int n;
+                                        while ((n = ctx.Request.InputStream.Read(buf, 0, buf.Length)) > 0)
+                                        {
+                                            ms.Write(buf, 0, n);
+                                            if (ms.Length > 33554432L) break;
+                                        }
+                                        data = ms.ToArray();
+                                    }
+                                }
+                                catch { }
+                                SendJson(ctx, ExportStore.SaveJson(nm, ex, data));
+                            }
+                        }
+                        else if (path == "/api/export/raw")
+                        {
+                            if (ctx.Request.HttpMethod != "POST") SendJson(ctx, "{\"ok\":false,\"error\":\"use POST\"}", 405);
+                            else if (!LocalOnly(ctx)) SendJson(ctx, "{\"ok\":false,\"error\":\"somente a rede local pode exportar\"}", 403);
+                            else
+                            {
+                                string what = (ctx.Request.QueryString["what"] ?? "").ToLowerInvariant();
+                                long from = 0, to = 0;
+                                long.TryParse(ctx.Request.QueryString["from"] ?? "", out from);
+                                long.TryParse(ctx.Request.QueryString["to"] ?? "", out to);
+                                string baseName = ctx.Request.QueryString["name"] ?? "snoopview";
+                                SendJson(ctx, RawExport(what, from, to, baseName));
+                            }
+                        }
+                        else if (path == "/api/export/open")
+                        {
+                            if (ctx.Request.HttpMethod != "POST") SendJson(ctx, "{\"ok\":false,\"error\":\"use POST\"}", 405);
+                            else if (!LocalOnly(ctx)) SendJson(ctx, "{\"ok\":false,\"error\":\"somente a rede local pode abrir\"}", 403);
+                            else SendJson(ctx, ExportStore.OpenJson(ctx.Request.QueryString["what"] ?? "folder", ctx.Request.QueryString["name"] ?? ""));
                         }
                         else if (path == "/api/action")
                         {

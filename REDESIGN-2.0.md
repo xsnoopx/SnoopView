@@ -1,7 +1,7 @@
-# Snoop View 2.0 — Etapas 01 a 08
+# Snoop View 2.0 — Etapas 01 a 10
 
 Redesenho completo da interface (glassmorphism premium / HUD) mantendo o contrato de dados e as seis telas.
-A Etapa 01 foi 100% `www\index.html` (CSS + módulo `SV2`). A Etapa 02 estendeu o `App.cs` com sensores novos e ligou cada cartão a uma ficha de detalhes ao vivo. A Etapa 03 transformou a aba Detalhes em uma central técnica com histórico real, estatísticas por intervalo e seleção de séries. A Etapa 04 transformou a aba Sistema em uma central de inventário do computador e de processos, somente leitura. A Etapa 05 acrescentou uma central de alertas configurável, com limites por sensor, histerese, silenciamento e histórico local. A Etapa 06 acrescentou o histórico persistente em arquivos locais, com retenção configurável, comparação de períodos, picos, médias, temperaturas máximas e ocorrências de alertas. A Etapa 07 acrescentou a **Central de Diagnóstico**, que cruza o histórico local com a leitura atual usando regras determinísticas e permite marcar achados como analisados. A Etapa 08 transformou o **Estúdio** em um editor visual completo: dez widgets, grade configurável, encaixe, redimensionamento, temas, cores personalizadas, perfis independentes, prévia e restauração do padrão. A Etapa 09 transformou esses perfis em **perfis completos**: cada um guarda layout, widgets, sensores, tema, cores, preferências, pontos dos gráficos e intervalo de atualização, com cinco perfis prontos (Completo, Gaming, Minimalista, Monitoramento térmico e Diagnóstico) e operações de criar, renomear, duplicar, excluir, ativar, exportar e importar.
+A Etapa 01 foi 100% `www\index.html` (CSS + módulo `SV2`). A Etapa 02 estendeu o `App.cs` com sensores novos e ligou cada cartão a uma ficha de detalhes ao vivo. A Etapa 03 transformou a aba Detalhes em uma central técnica com histórico real, estatísticas por intervalo e seleção de séries. A Etapa 04 transformou a aba Sistema em uma central de inventário do computador e de processos, somente leitura. A Etapa 05 acrescentou uma central de alertas configurável, com limites por sensor, histerese, silenciamento e histórico local. A Etapa 06 acrescentou o histórico persistente em arquivos locais, com retenção configurável, comparação de períodos, picos, médias, temperaturas máximas e ocorrências de alertas. A Etapa 07 acrescentou a **Central de Diagnóstico**, que cruza o histórico local com a leitura atual usando regras determinísticas e permite marcar achados como analisados. A Etapa 08 transformou o **Estúdio** em um editor visual completo: dez widgets, grade configurável, encaixe, redimensionamento, temas, cores personalizadas, perfis independentes, prévia e restauração do padrão. A Etapa 09 transformou esses perfis em **perfis completos**: cada um guarda layout, widgets, sensores, tema, cores, preferências, pontos dos gráficos e intervalo de atualização, com cinco perfis prontos (Completo, Gaming, Minimalista, Monitoramento térmico e Diagnóstico) e operações de criar, renomear, duplicar, excluir, ativar, exportar e importar. A Etapa 10 acrescentou a **exportação local**: uma tela (a oitava) para salvar histórico de sensores, hardware, alertas, diagnósticos, processos e desempenho em CSV, JSON ou relatório HTML, com filtro de período e de categoria, na pasta que você escolher — sem enviar nada para a internet.
 
 ## Identidade
 
@@ -468,11 +468,91 @@ O caminho de importação **não executa código**: não há `eval`, `new Functi
 - Salvar e recarregar preservou perfil ativo, widgets, tema, pontos dos gráficos e atualização; um perfil pronto apagado não voltou e um perfil importado continuou lá.
 - Prévia, modo claro e a caixa de importação conferidos em 1024 × 600 sem erro de console e sem rolagem da página; o arquivo real do app não foi alterado.
 
+## Etapa 10 — exportação de dados
+
+A oitava tela (**exportar**) leva para fora do painel o que o Snoop View já mostra: histórico de sensores, hardware, alertas, diagnósticos, processos e desempenho. Três formatos, filtro de período e de categoria, e o arquivo gravado na pasta que você escolheu — dentro do PC.
+
+### O que mudou
+
+- **Nova tela `exportar`** (sétima pílula do topo, ícone de download, hash `#exportar`). Painel esquerdo com formato, período e categorias; painel direito com o que vai no arquivo e o botão **gerar arquivo**; o resultado (lista de arquivos gravados, com tamanho e botão **abrir**) aparece abaixo do botão.
+- **Três formatos**: **CSV** (um arquivo por categoria), **JSON** (um único arquivo com tudo o que foi marcado) e **HTML** (relatório pronto para abrir no navegador, com cartões de resumo, tabela de sensores, hardware, alertas, diagnósticos e processos).
+- **Período**: 24 h, 7 dias, 30 dias, tudo ou **período** (data de início e de fim, digitadas no tablet). Os atalhos que pedem mais tempo do que o histórico guardado ficam desligados, com o motivo no `title`.
+- **Categorias**: sensores, hardware, alertas, diagnósticos, processos e desempenho; cada chip liga/desliga e o contador mostra quantas estão marcadas.
+- **Pasta de destino**: mostrada no topo. **escolher pasta** abre a janela nativa do Windows (no PC ou a partir do toque no tablet), **abrir pasta** mostra no Explorador onde os arquivos foram parar. O padrão é `Documentos\SnoopView\Exportações`; a escolha fica em `history\export.txt`.
+- **Nada é sobrescrito**: um nome já existente recebe `-2`, `-3`… (`snoopview-20261206-2324-relatorio-2.html`).
+- **Tema claro** também coberto, como nas outras telas novas.
+
+### O que vai em cada arquivo
+
+| Categoria | Arquivo CSV | Conteúdo |
+|---|---|---|
+| sensores | `…-sensores.csv` | `timestamp_ms,data_hora_local` e as 21 séries do histórico local (CPU, memória, GPU, rede, discos, temperaturas). Sensor indisponível fica em branco. |
+| hardware | `…-hardware.csv` | `secao,item,valor,unidade`: CPU, placas de memória (pente a pente), GPU com VRAM, discos e rede. |
+| alertas | `…-alertas.csv` | as 18 colunas do histórico local: regra, nome, categoria, sensor, severidade, limite, valor, pico, estado, observação. |
+| diagnósticos | `…-diagnosticos.csv` | `severidade,titulo,sensor,valor,condicao,explicacao,como_verificar`. |
+| processos | `…-processos.csv` | `posicao,processo,pid,cpu_percentual,memoria_mb,memoria_percentual,sessao,tempo_de_vida_s`. |
+| desempenho | `…-desempenho.csv` | `serie,nome,grupo,unidade,amostras,minimo,minimo_em,media,maximo,maximo_em,ultimo`. |
+
+O JSON tem `aplicativo`, `versao`, `etapa`, `gerado_em`, `maquina`, `origem`, `enviado_para_internet` (sempre `false`), `aviso`, `periodo`, `retencao_dias`, `categorias` e um bloco por categoria. O HTML leva o mesmo conteúdo em forma de relatório, sem scripts, sem CSS externo e com o aviso de que os números são leitura local.
+
+### Como o arquivo é gravado
+
+| Passo | O que acontece |
+|---|---|
+| montagem | o navegador monta o texto. Sensores e alertas vêm de `POST /api/export/raw?what=sensores|alertas`, que gera o CSV grande pelo próprio histórico — o tablet não precisa baixar amostra por amostra. |
+| envio | `POST /api/export/save?name=…&ext=…` com o texto puro no corpo (limite de 32 MB por arquivo; o navegador avisa antes de mandar). |
+| gravação | o app limpa o nome (só letras, números, espaço, `-` e `_`, até 90 caracteres), garante a extensão (`csv`, `json`, `html`) e grava com UTF-8 na pasta escolhida. |
+| resposta | `{ok, file, path, folder, bytes, format}`; a tela mostra o nome, o tamanho e o botão **abrir**. |
+| abrir | `POST /api/export/open?what=file&name=…` só abre arquivo que esteja **dentro** da pasta de exportação (`File.Exists` + pasta-pai igual à raiz); qualquer outro caminho cai para “abrir a pasta”. |
+
+### Rotas
+
+| Rota | Método | O que faz |
+|---|---|---|
+| `/api/export/status` | GET | pasta atual, pasta padrão, se é gravável, formatos e `local: true` |
+| `/api/export/folder` | GET / POST | lê a pasta; com `path=…` valida (absoluto, existe, gravável) e grava a escolha; sem `path` abre a janela do Windows |
+| `/api/export/raw` | POST | CSV gerado no servidor (`what=sensores` ou `what=alertas`), com `from`/`to` em milissegundos |
+| `/api/export/save` | POST | grava o corpo em `name`.`ext` na pasta de exportação |
+| `/api/export/open` | POST | abre a pasta ou um arquivo dela no programa padrão |
+
+Todas passam por `LocalOnly`: pedido vindo de endereço que não é da rede local recebe **403** e nada é gravado. As quatro rotas de escrita recusam GET com **405**.
+
+### Nada sai para a internet
+
+- Quem monta e grava o arquivo é o próprio app, no PC; nenhuma chamada de rede é feita pelo processo de exportação.
+- O `www\index.html` continua sem script, fonte, imagem ou CSS de fora; durante os testes a página não fez nenhuma requisição para fora de `127.0.0.1:8090` / `192.168.1.240:8090` (0 de 19 requisições externas).
+- O JSON e o HTML declaram `enviado_para_internet: false` e mostram na tela: “local, nada vai para a internet”.
+- Mandar o arquivo para alguém é uma ação sua, fora do app.
+
+### Privacidade do que sai
+
+- O CSV de processos e o JSON listam o nome dos programas abertos; o JSON e o HTML levam o nome da máquina e o modelo do processador.
+- A tela avisa antes de gerar: para um relatório mais curto, desligue **processos**.
+- A pasta escolhida pode ser em qualquer lugar do PC — inclusive um pendrive —, então quem decide para onde o arquivo vai é você.
+
+### Compatibilidade
+
+- `/api/live`, `/api/history`, `/api/system`, `/api/processes`, `/api/config` e as rotas locais mantêm o mesmo contrato. As rotas de exportação são novas e só leem.
+- Exportar não altera `www\config.json`, o histórico local nem as configurações de refino/retenção. A única escrita fora da pasta de exportação é `history\export.txt` (a pasta escolhida).
+- Nada de reparo, limpeza, otimização ou encerramento de processo: a tela só lê o que já existe.
+- CSS/JS de sempre (Chrome 81): grid sem `gap` em flex, `Blob`, `fetch`, `<input type="date">`; nenhuma biblioteca externa.
+
+### Verificação
+
+- CSV completo em 251 ms: 6 arquivos (`-sensores.csv` 77,3 KB com 458 amostras, `-alertas.csv` 901 B, `-hardware.csv` 2,0 KB, `-processos.csv` 7,9 KB com 202 linhas, `-desempenho.csv` 2,0 KB com 21 séries, `-diagnosticos.csv` 70 B só com o cabeçalho por não haver achado).
+- JSON em 72,6 KB, com todas as chaves esperadas e `enviado_para_internet: false`; HTML de 19,1 KB aberto em `file://` com cartões, tabela de sensores e hardware renderizados.
+- Segundo arquivo no mesmo minuto recebeu `-relatorio-2.html`; nenhum arquivo existente foi sobrescrito.
+- Filtros: **24 h** + só hardware e processos gerou exatamente 2 arquivos; **período** 05/12 → 06/12 mostrou o intervalo escolhido (`05/12 00:00 → 06/12 23:26`); **30 dias** ficou desligado porque a retenção é de 7 dias.
+- Unidades conferidas: memória e discos em GB (não mais bytes), temperature indisponível como célula vazia em vez de `-1`.
+- Janela de pasta: abrir e fechar deixa a pasta intacta e responde `{"ok":false,"canceled":true}`.
+- Segurança: `name=..%2F..%2Fevil.txt` foi bloqueado e reaproveitou a abertura da pasta; nenhum arquivo criado fora da pasta escolhida.
+- Tema claro e escuro conferidos em 1024×600 sem erro de console e sem rolagem de página.
 ## Compatibilidade
 
 - Alvo real: Chrome 81 no Android 4.4.2 (SM-T211). Sem `flex gap`, `inset`, `aspect-ratio`; desfoque limitado a 6 px (mesmo custo da v1); nenhuma fonte ou imagem externa.
 - Backend em .NET Framework 4.8.1; o JSON de `/api/live` só ganhou o campo aditivo `ts`, nenhum nome antigo foi removido. `/api/history` é uma rota nova, somente leitura, com séries filtradas por `series`; `/api/system` e `/api/processes` também são novas e somente leitura. A Etapa 06 acrescenta `/api/local/status`, `/api/local/history`, `/api/local/retention` e `/api/local/alert`, todas locais e aditivas.
 - A Etapa 07 não acrescenta rota: usa `/api/local/history`, `/api/local/status`, `/api/processes` e `/api/live`. A central técnica usa apenas CSS/JS já suportados pelo Chrome 81 (grid/flex sem `gap`, canvas 2D, `fetch`), sem biblioteca de gráficos. A aba Sistema usa o mesmo conjunto: grid sem `gap` em flex, `fetch`, `Intl.NumberFormat`, sem biblioteca ou fonte externa. O histórico local usa o mesmo CSS/JS, XHR/fetch e canvas 2D; não adiciona dependência, fonte ou chamada externa. A Etapa 08 também não acrescenta rota: o Estúdio usa CSS grid, eventos de ponteiro, canvas 2D e `confirm` nativo; a prévia clona o DOM e redesenha os canvas. O layout novo não depende de `gap` em contêiner flex, `aspect-ratio`, `inset` nem de biblioteca externa.
+- A Etapa 10 acrescenta cinco rotas locais — `/api/export/status`, `/api/export/folder`, `/api/export/raw`, `/api/export/save` e `/api/export/open` —, todas somente para gravar e abrir arquivos na pasta escolhida e todas bloqueadas (`LocalOnly`) para endereços fora da rede local. O restante continua igual.
 - A Etapa 09 também não acrescenta rota: exportar usa `Blob` + `URL.createObjectURL` e importar usa `FileReader` (ou `File.text`) do próprio navegador, com validação em JavaScript puro. Continua sem `eval`, sem biblioteca, sem chamada externa.
 - `config.json` não é tocado: colunas, paleta, `proc` desligado e o layout largo atual continuam valendo. O painel lê `diskSel` antigo sem migração. A retenção fica em `history\settings.txt`, não no `config.json`.
 

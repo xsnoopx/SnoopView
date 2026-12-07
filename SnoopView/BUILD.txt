@@ -9,7 +9,7 @@ Requisito: .NET Framework 4.8 instalado (Windows 10/11 ja tem).
    & "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe ^
      /out:SnoopView.new.exe /win32icon:icon.ico ^
      /r:System.Drawing.dll /r:System.Windows.Forms.dll /r:System.Management.dll /r:System.Core.dll ^
-     App.cs LocalHistory.cs
+     App.cs LocalHistory.cs Export.cs
 
 3. Substitua o executavel:
 
@@ -66,7 +66,7 @@ CENTRAL DE DIAGNOSTICO (ETAPA 07)
 - marcar analisado fica no localStorage sv.diag.v1, separado por periodo e por id
 - a central nao executa reparo, limpeza, overclock, troca de ventoinha ou encerramento
   de processo; a analise e apenas informativa e a lista de processos e somente leitura
-- AppStage em App.cs deve ser "09" para a versao aparecer no /api/system
+- AppStage em App.cs deve ser "10" para a versao aparecer no /api/system
 
 ESTUDIO VISUAL (ETAPA 08)
 - dez widgets: os seis cartoes originais + relogio, temperaturas, graficos e alertas;
@@ -106,6 +106,28 @@ PERFIS PERSONALIZADOS (ETAPA 09)
   importado nao passa a ser o ativo
 - /api/live e /api/history continuam iguais; config.json segue aditivo (chartLen,
   refresh e profiles.items completos)
+
+EXPORTACAO (ETAPA 10)
+- oitava tela ("exportar"): formato CSV, JSON ou relatorio HTML; periodo 24 h, 7, 30 dias,
+  tudo ou personalizado; seis categorias (sensores, hardware, alertas, diagnosticos,
+  processos, desempenho)
+- o navegador monta o arquivo e o app grava: POST /api/export/save com o conteudo (limite de
+  32 MB por arquivo, o navegador avisa antes de mandar); o texto e escrito em UTF-8
+- /api/export/raw?what=sensores|alertas gera os CSV grandes do historico no servidor, sem
+  carregar amostra por amostra no navegador
+- rotas: /api/export/status, /api/export/folder (GET le / POST grava a pasta; POST sem
+  caminho abre a janela do Windows), /api/export/save, /api/export/raw e
+  /api/export/open (POST; abre a pasta ou, com what=file, o arquivo no programa padrao)
+- a pasta escolhida fica em history\export.txt (folder=...); padrao
+  Documentos\SnoopView\Exportacoes; nenhum nome e sobrescrito (-2, -3...)
+- a pasta so aceita um caminho absoluto que exista e que seja gravavel; o nome do arquivo
+  e limpo de \ / : * ? " < > | e nunca sai da pasta escolhida
+- todas as rotas de exportacao passam por LocalOnly: pedido de endereco fora da rede local
+  recebe 403 e nada e gravado
+- o app nao envia nada para fora: nenhuma chamada de rede e feita pelo processo de exportacao
+  e o www nao carrega script, fonte ou imagem da internet
+- exportar nao altera /api/live, /api/history, config.json nem o historico local; os arquivos
+  sao somente leitura do que ja existe
 
 VERSAO PORTATIL
 A pasta SnoopView-Portatil\ (e o zip) e a mesma coisa com o arquivo portatil.flag

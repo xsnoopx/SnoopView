@@ -359,7 +359,7 @@
   #host { color:#a9c3ee; letter-spacing:.6px; text-transform:uppercase; font-size:8.5px; }
   #uptime { color:var(--muted); }
 
-  .status { align-items:center; gap:6px; }
+  .status { align-items:center; gap:6px; flex:0 1 auto; min-width:0; justify-content:flex-end; }
   .views { padding:3px; border-radius:999px; background:rgba(12,20,36,.55);
     border:1px solid rgba(138,182,255,.12); box-shadow:inset 0 1px 0 rgba(255,255,255,.05); }
   .views button { font:600 10px/1 'Segoe UI',Roboto,sans-serif; letter-spacing:.2px; padding:7px 6px;
@@ -374,7 +374,7 @@
     font-size:9.5px; letter-spacing:.4px; }
   .clock { font-size:18px; font-weight:600; letter-spacing:.2px; color:#f4f8ff; font-variant-numeric:tabular-nums; text-shadow:0 0 26px rgba(34,211,238,.28); }
 
-  .hbtn { width:29px; height:29px; flex:0 0 auto; display:flex; align-items:center; justify-content:center;
+  .hbtn { width:27px; height:27px; flex:0 0 auto; display:flex; align-items:center; justify-content:center;
     border-radius:9px; border:1px solid rgba(138,182,255,.14); background:rgba(140,180,255,.05);
     color:#a9b8d8; cursor:pointer; padding:0; transition:background .18s, color .18s, border-color .18s; }
   .hbtn svg { width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
@@ -1242,6 +1242,126 @@
   .diagfoot { flex:0 0 auto; display:flex; align-items:center; justify-content:space-between; padding:2px 2px 0;
     color:#5e7394; font-size:6.6px; line-height:1.3; }
   .diagfoot b { color:#8ca4c0; font-weight:600; }
+  /* ==========================================================================
+     ETAPA 10 — EXPORTAÇÃO LOCAL
+     Só grava arquivos na pasta escolhida pelo usuário; nada vai para a internet.
+     ========================================================================== */
+  #v7.xp { display:flex; flex-direction:column; min-height:0; overflow:hidden; }
+  .xphero::before { background:linear-gradient(180deg,#2ee6c5,#22d3ee); box-shadow:0 0 18px rgba(46,230,197,.5); }
+  .xphero::after { background:radial-gradient(closest-side,rgba(46,230,197,.12),transparent); }
+  .xpicon { border-color:rgba(46,230,197,.27); background:rgba(46,230,197,.075); }
+  .xpicon svg { stroke:#7dffd9; }
+  .xpdest { position:relative; z-index:1; margin-left:auto; padding-left:14px; min-width:0; max-width:352px; text-align:right; }
+  .xpdest>span { display:block; color:#6f8ba8; font-size:6.4px; font-weight:700; letter-spacing:1.2px; text-transform:uppercase; }
+  .xpdest>b { display:block; margin-top:3px; color:#cfe9f5; font-size:8.2px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .xpdestbtns { display:flex; justify-content:flex-end; margin-top:6px; }
+  .xpdestbtns button { margin-left:5px; padding:5px 8px; border-radius:7px; cursor:pointer;
+    border:1px solid rgba(46,230,197,.22); background:rgba(46,230,197,.07); color:#a9f7e3;
+    font:600 7.2px/1 'Segoe UI',Roboto,sans-serif; letter-spacing:.5px; text-transform:uppercase; }
+  .xpdestbtns button:hover { background:rgba(46,230,197,.14); border-color:rgba(46,230,197,.4); }
+  .xpdestbtns button:disabled { opacity:.45; cursor:default; }
+  .xpgrid { flex:1 1 auto; min-height:0; display:flex; margin-top:7px; }
+  .xppanel { position:relative; min-width:0; min-height:0; padding:9px 10px; border-radius:14px;
+    border:1px solid rgba(138,182,255,.12); background:linear-gradient(160deg,rgba(17,29,49,.86),rgba(8,15,27,.82));
+    box-shadow:0 10px 26px rgba(0,0,0,.24), inset 0 1px 0 rgba(255,255,255,.05); }
+  .xpmain { flex:1 1 auto; display:flex; flex-direction:column; }
+  .xpside { flex:0 0 352px; margin-left:7px; display:flex; flex-direction:column; }
+  .xplabel { display:flex; align-items:center; color:#7590ad; font-size:6.6px; font-weight:700;
+    letter-spacing:1.3px; text-transform:uppercase; }
+  .xplabel b { margin-left:auto; color:#9fe9ff; font-size:6.8px; font-weight:600; letter-spacing:.4px; text-transform:none; }
+  .xpblock { margin-bottom:9px; }
+  .xpblock.last { flex:1 1 auto; min-height:0; margin-bottom:0; display:flex; flex-direction:column; }
+  .xpseg { display:flex; margin-top:5px; padding:2px; border-radius:9px;
+    border:1px solid rgba(138,182,255,.1); background:rgba(120,170,255,.035); }
+  .xpseg button { flex:1 1 0; min-width:0; padding:6px 4px; border:0; border-radius:7px; cursor:pointer;
+    background:transparent; color:#8ea6c4; font:600 7.8px/1 'Segoe UI',Roboto,sans-serif; letter-spacing:.4px; }
+  .xpseg button+button { margin-left:2px; }
+  .xpseg button.on { color:#04141b; background:linear-gradient(115deg,#2ee6c5,#22d3ee);
+    box-shadow:0 0 14px rgba(46,230,197,.2); }
+  .xpseg button:disabled { opacity:.35; cursor:default; }
+  .xpchips { display:flex; flex-wrap:wrap; align-content:flex-start; margin-top:6px; overflow-y:auto; }
+  .xpchip { display:flex; align-items:center; margin:0 5px 5px 0; padding:6px 9px 6px 7px; border-radius:8px; cursor:pointer;
+    border:1px solid rgba(138,182,255,.11); background:rgba(140,180,255,.04); }
+  .xpchip i { width:11px; height:11px; flex:0 0 auto; margin-right:6px; border-radius:3px;
+    border:1px solid rgba(138,182,255,.3); display:grid; place-items:center; }
+  .xpchip i::after { content:''; width:5px; height:5px; border-radius:1px; background:transparent; }
+  .xpchip b { font:600 7.8px/1.15 'Segoe UI',Roboto,sans-serif; letter-spacing:.2px; color:#a9bcd4; }
+  .xpchip s { display:block; margin-top:2px; color:#5f7794; font-size:6.4px; text-decoration:none; }
+  .xpchip.on { border-color:rgba(46,230,197,.34); background:rgba(46,230,197,.08); }
+  .xpchip.on i { border-color:#2ee6c5; background:rgba(46,230,197,.18); box-shadow:0 0 8px rgba(46,230,197,.3); }
+  .xpchip.on i::after { background:#6fffdc; }
+  .xpchip.on b { color:#d9fff6; }
+  .xpchip.on s { color:#7fc4b6; }
+  .xpchip:hover:not(.on) { border-color:rgba(46,230,197,.2); }
+  .xpcustom { display:flex; align-items:center; margin-top:6px; }
+  .xpcustom.hidden { display:none; }
+  .xpcustom label { display:flex; align-items:center; margin-right:9px; color:#7590ad; font-size:6.8px;
+    text-transform:uppercase; letter-spacing:.8px; }
+  .xpcustom input { margin-left:5px; padding:4px 6px; border-radius:6px; border:1px solid rgba(138,182,255,.16);
+    background:rgba(8,16,29,.8); color:#cfe9f5; font:600 8px/1 'Segoe UI',Roboto,sans-serif; color-scheme:dark; }
+  .xpnote { margin-top:auto; padding-top:9px; border-top:1px solid rgba(138,182,255,.08); }
+  .xpnote .t { display:block; color:#5f7794; font-size:6.2px; font-weight:700; letter-spacing:1.2px; text-transform:uppercase; }
+  .xpnote p { margin:4px 0 0; color:#68809c; font-size:7px; line-height:1.45; }
+  .xpnote b { color:#9fe9ff; font-weight:600; }
+  body.light .xpnote p { color:#506784; }
+  .xpsum { flex:1 1 auto; min-height:0; margin-top:6px; overflow-y:auto; overflow-x:hidden; }
+  .xpsum::-webkit-scrollbar { width:5px; }
+  .xpsum::-webkit-scrollbar-thumb { background:rgba(100,150,210,.28); border-radius:5px; }
+  .xpitem { display:flex; align-items:center; padding:5px 0; border-bottom:1px solid rgba(138,182,255,.06); }
+  .xpitem:last-child { border-bottom:0; }
+  .xpitem u { width:5px; height:5px; flex:0 0 auto; margin-right:8px; border-radius:50%;
+    background:#2ee6c5; box-shadow:0 0 7px rgba(46,230,197,.5); text-decoration:none; }
+  .xpitem .n { min-width:0; flex:1 1 auto; color:#c6d8ea; font-size:8px; font-weight:600; }
+  .xpitem .n s { display:block; margin-top:1px; color:#61799a; font-size:6.4px; text-decoration:none; }
+  .xpitem .v { margin-left:8px; color:#9fe9ff; font-size:7.6px; font-weight:700;
+    font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .xpitem.off { opacity:.34; }
+  .xpitem.off u { background:#4b5d75; box-shadow:none; }
+  .xpgo { flex:0 0 auto; margin-top:7px; width:100%; padding:10px 8px; border:0; border-radius:10px; cursor:pointer;
+    color:#03131a; background:linear-gradient(115deg,#2ee6c5,#22d3ee 60%,#4f8bff);
+    font:700 9.6px/1 'Segoe UI',Roboto,sans-serif; letter-spacing:1.1px; text-transform:uppercase;
+    box-shadow:0 8px 22px rgba(34,211,238,.18), inset 0 1px 0 rgba(255,255,255,.35); }
+  .xpgo:hover { filter:brightness(1.07); }
+  .xpgo:disabled { opacity:.5; cursor:default; filter:none; box-shadow:none; }
+  .xpres { flex:0 0 auto; margin-top:6px; max-height:106px; overflow-y:auto; overflow-x:hidden; }
+  .xpres::-webkit-scrollbar { width:5px; }
+  .xpres::-webkit-scrollbar-thumb { background:rgba(100,150,210,.3); border-radius:5px; }
+  .xpres .ok { color:#8fe6c8; font-size:7.4px; line-height:1.4; }
+  .xpres .bad { color:#ffaaaa; font-size:7.4px; line-height:1.4; }
+  .xpres .wait { color:#9fe9ff; font-size:7.4px; line-height:1.4; }
+  .xpres .files { margin-top:3px; max-height:56px; overflow-y:auto; }
+  .xpres .f { display:flex; align-items:center; padding:3px 0; }
+  .xpres .f b { min-width:0; flex:1 1 auto; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+    color:#bcd6e8; font:600 7.2px/1.2 'Segoe UI',Roboto,sans-serif; }
+  .xpres .f span { margin-left:6px; color:#6d86a5; font-size:6.6px; }
+  .xpres .f button { margin-left:6px; padding:2px 5px; border-radius:4px; cursor:pointer;
+    border:1px solid rgba(138,182,255,.18); background:transparent; color:#9fe9ff;
+    font:600 6.2px/1 'Segoe UI',Roboto,sans-serif; text-transform:uppercase; }
+  body.lite .xphero, body.lite .xppanel { box-shadow:none; }
+  body.light .xppanel { border-color:rgba(20,50,80,.13);
+    background:linear-gradient(160deg,rgba(255,255,255,.97),rgba(255,255,255,.88));
+    box-shadow:0 10px 24px rgba(35,65,100,.12), inset 0 1px 0 #fff; }
+  body.light .xplabel, body.light .xpcustom label, body.light .xpnote .t { color:#4a637d; }
+  body.light .xplabel b { color:#0b5f75; }
+  body.light .xpseg { background:rgba(20,50,80,.05); border-color:rgba(20,50,80,.1); }
+  body.light .xpseg button { color:#5b718c; }
+  body.light .xpseg button.on { color:#03202a; }
+  body.light .xpchip { background:rgba(255,255,255,.66); border-color:rgba(20,50,80,.14); }
+  body.light .xpchip b { color:#35516d; }
+  body.light .xpchip.on { background:rgba(34,211,238,.16); border-color:rgba(8,145,178,.46); }
+  body.light .xpchip.on b { color:#0b4c61; }
+  body.light .xpchip.on s { color:#2f7d8f; }
+  body.light .xpitem:not(.off) .n { color:#24405c; }
+  body.light .xpitem.off .n { color:#9aabbf; }
+  body.light .xpitem .v { color:#0b5f75; }
+  body.light .xpitem .n s, body.light .xpchip s { color:#5d7591; }
+  body.light .xpcustom input { background:#fff; border-color:rgba(20,50,80,.16); color:#28445f; color-scheme:light; }
+  body.light .xpdestbtns button { color:#0b4c61; background:rgba(34,211,238,.12); border-color:rgba(8,145,178,.35); }
+  body.light .xpres .ok { color:#0f766e; }
+  body.light .xpres .bad { color:#b91c1c; }
+  body.light .xpres .wait { color:#0e7490; }
+  body.light .xpres .f b { color:#24405c; }
+  body.light .xpres .f button { color:#0e7490; border-color:rgba(20,50,80,.22); }
   @media (max-width:900px) {
     .diaglist { grid-template-columns:minmax(0,1fr); }
     .dgstat { min-width:45px; }
@@ -1541,7 +1661,7 @@
       </div>
     </div>
     <div class="status">
-      <div class="views" id="views"><button data-v="0" class="on">painel</button><button data-v="1">detalhes</button><button data-v="2">sistema</button><button data-v="3">studio</button><button data-v="4">controles</button><button data-v="5">diagnóstico</button></div>
+      <div class="views" id="views"><button data-v="0" class="on">painel</button><button data-v="1">detalhes</button><button data-v="2">sistema</button><button data-v="3">studio</button><button data-v="4">controles</button><button data-v="5">diagnóstico</button><button data-v="6">exportar</button></div>
       <button class="live" id="alertOpen" type="button" title="central de alertas" aria-label="abrir central de alertas"><span class="dot"></span><span>ao vivo</span><b class="abadge" id="alertBadge">0</b></button>
       <span class="clock" id="clock">--:--</span>
       <button class="hbtn" id="btnFull" title="tela cheia" aria-label="tela cheia"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
@@ -1996,6 +2116,68 @@
       <div class="dgloading"><i></i>carregando diagnóstico…</div>
     </div>
     <div class="diagfoot"><span>limites de referência locais · nenhuma otimização, reparo ou alteração é executada</span><span>base: <b>histórico local + leitura atual</b></span></div>
+  </main>
+
+  <main id="v7" class="xp hidden">
+    <section class="diaghero xphero">
+      <span class="diagicon xpicon"><svg viewBox="0 0 24 24"><path d="M12 3.5v10"/><path d="M8.2 9.8L12 13.6l3.8-3.8"/><path d="M4.5 15.5v3a1.6 1.6 0 0 0 1.6 1.6h11.8a1.6 1.6 0 0 0 1.6-1.6v-3"/></svg></span>
+      <div class="diagcopy">
+        <span class="dl">exportação local · arquivos no seu PC</span>
+        <h2>Exportar dados</h2>
+        <p>CSV, JSON ou relatório HTML do que o Snoop View já mediu. <b>Nada sai deste computador.</b></p>
+      </div>
+      <div class="xpdest">
+        <span>salvar em</span>
+        <b id="xpFolder" title="">—</b>
+        <div class="xpdestbtns">
+          <button type="button" id="xpPick">escolher pasta</button>
+          <button type="button" id="xpOpenFolder">abrir pasta</button>
+        </div>
+      </div>
+    </section>
+    <section class="xpgrid">
+      <div class="xppanel xpmain">
+        <div class="xpblock">
+          <div class="xplabel">formato do arquivo</div>
+          <div class="xpseg" id="xpFormats">
+            <button type="button" data-fmt="csv" class="on">CSV</button>
+            <button type="button" data-fmt="json">JSON</button>
+            <button type="button" data-fmt="html">HTML</button>
+          </div>
+        </div>
+        <div class="xpblock">
+          <div class="xplabel">período <b id="xpRange">—</b></div>
+          <div class="xpseg" id="xpPeriods">
+            <button type="button" data-p="1">24 h</button>
+            <button type="button" data-p="7" class="on">7 dias</button>
+            <button type="button" data-p="30">30 dias</button>
+            <button type="button" data-p="0">tudo</button>
+            <button type="button" data-p="-1">período</button>
+          </div>
+          <div class="xpcustom hidden" id="xpCustom">
+            <label>de <input type="date" id="xpFrom"></label>
+            <label>até <input type="date" id="xpTo"></label>
+          </div>
+        </div>
+        <div class="xpblock last">
+          <div class="xplabel">categorias <b id="xpCatCount">6 de 6</b></div>
+          <div class="xpchips" id="xpChips"></div>
+        </div>
+        <div class="xpnote">
+          <span class="t">como funciona</span>
+          <p>O Snoop View monta o arquivo e grava direto na pasta escolhida. Nada é enviado para a internet.</p>
+          <p>Se já existir um arquivo com o mesmo nome, o novo recebe <b>-2</b>, <b>-3</b>… e nenhum é sobrescrito.</p>
+          <p>A janela de escolher pasta abre na tela do computador, não no tablet.</p>
+        </div>
+      </div>
+      <aside class="xppanel xpside">
+        <div class="xplabel">conteúdo do arquivo <b id="xpEstimate">—</b></div>
+        <div class="xpsum" id="xpSummary"><div class="xpitem"><span class="n">carregando o que será exportado…</span></div></div>
+        <button class="xpgo" id="xpGo" type="button">gerar arquivo</button>
+        <div class="xpres" id="xpResult"><span class="ok">escolha formato, período e categorias</span></div>
+      </aside>
+    </section>
+    <footer class="diagfoot"><span id="xpFoot">gravação local · nenhum dado é enviado para a internet</span><span>sem nuvem · sem conta · <b>tudo neste PC</b></span></footer>
   </main>
 
   <div id="rest">
@@ -4296,6 +4478,7 @@
     if (window.STEC) STEC.onView(view);
     if (window.SYS) SYS.onView(view);
     if (window.DIAG) DIAG.onView(view);
+    if (window.XP) XP.onView(view);
     if (last) {
       drawSpark(el('mem-spark'), last.history.mem, graphColor('mem'), 100);
       drawSpark(el('gpu-spark'), last.history.gpu, graphColor('gpu'), 100);
@@ -4320,6 +4503,7 @@
   if (location.hash === '#sistema') { var sb = el('views').children[2]; sb.click(); }
   if (location.hash === '#studio') { var tb = el('views').children[3]; tb.click(); }
   if (location.hash === '#controles') { var kb = el('views').children[4]; kb.click(); }
+  if (location.hash === '#exportar') { var eb = el('views').children[6]; eb.click(); }
   buildCanvas(); initInfoCards(); loadCfg();
 
   var tickTimer = null;
@@ -6181,6 +6365,11 @@
     onLive: function (d) { state.live = d; evaluate(); },
     onProcs: function (j) { state.procs = j && j.items ? j.items : []; state.procsAt = Date.now(); evaluate(); },
     syncLocal: function () { for (var i = 0; i < state.history.length; i++) postLocal(state.history[i]); },
+    exportData: function () {
+      var h = [];
+      for (var i = 0; i < state.history.length; i++) h.push(state.history[i]);
+      return { history: h, muted: !!(state.cfg && state.cfg.globalMuted), now: Date.now() };
+    },
     summary: function () {
       var active = [], crit = 0, hist = null;
       for (var id in state.active) if (state.active.hasOwnProperty(id)) {
@@ -7079,8 +7268,779 @@
     render();
   }
 
-  window.DIAG = { onView: onView };
+  // Etapa 10: mesma analise deterministica, sob demanda, sem mexer na aba.
+  function exportFor(days) {
+    var keep = DG.days;
+    DG.days = days;
+    var fin = function (res) {
+      var hist = res[0], procs = res[1], live = res[2];
+      var out = { ok: false, findings: [], samples: 0, from: 0, to: 0 };
+      if (hist && hist.series) {
+        try {
+          out.findings = analyze(hist, procs || {}, live || {});
+          out.ok = true;
+          out.samples = hist.samples || 0;
+          out.from = hist.from || 0; out.to = hist.to || 0;
+        } catch (e) { out.error = String(e); }
+      }
+      DG.days = keep;
+      return out;
+    };
+    return Promise.all([
+      safeJSON('/api/local/history?days=' + days + '&compare=0'),
+      safeJSON('/api/processes'),
+      safeJSON('/api/live')
+    ]).then(fin, function () { DG.days = keep; return { ok: false, findings: [], samples: 0, from: 0, to: 0 }; });
+  }
+
+  window.DIAG = { onView: onView, exportFor: exportFor };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind); else bind();
+})();
+</script>
+<script>
+/* ==========================================================================
+   ETAPA 10 — EXPORTAÇÃO DE DADOS
+   Monta CSV, JSON e relatório HTML aqui no navegador e pede ao backend para
+   gravar na pasta escolhida. Só conversa com /api deste mesmo servidor.
+   ========================================================================== */
+(function () {
+  if (!document.getElementById('v7')) return;
+
+  function q(id) { return document.getElementById(id); }
+  function esc(s) { s = s == null ? '' : String(s); return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function p2(n) { return n < 10 ? '0' + n : '' + n; }
+  function dayStr(d) { return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); }
+  function brDate(ms) { var d = new Date(ms); return p2(d.getDate()) + '/' + p2(d.getMonth() + 1) + '/' + d.getFullYear(); }
+  function when(ms) { if (!ms) return '—'; var d = new Date(ms); return brDate(ms) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes()); }
+  function shortWhen(ms) { if (!ms) return '—'; var d = new Date(ms); return p2(d.getDate()) + '/' + p2(d.getMonth() + 1) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes()); }
+  function stamp() { var d = new Date(); return '' + d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()) + '-' + p2(d.getHours()) + p2(d.getMinutes()); }
+  function nf(v, d) { if (v == null || v === '' || isNaN(v)) return '—'; return Number(v).toFixed(d == null ? 1 : d); }
+  function bytes(n) { n = Number(n) || 0; if (n < 1024) return n + ' B'; if (n < 1048576) return (n / 1024).toFixed(1).replace('.', ',') + ' KB'; return (n / 1048576).toFixed(2).replace('.', ',') + ' MB'; }
+  function join() { var o = []; for (var i = 0; i < arguments.length; i++) { var a = arguments[i]; if (a != null && a !== '') o.push(a); } return o.join(' '); }
+  function gb(b) { return (b == null || isNaN(b)) ? '' : nf(Number(b) / 1073741824, 1); }
+  function tval(v) { return (v == null || v < 0) ? '' : nf(v, 1); }
+  function mb(b) { return (b == null || isNaN(b)) ? '' : nf(Number(b) / 1048576, 1); }
+
+  function cell(v) {
+    if (v == null) return '';
+    var s = String(v);
+    if (s.length > 600) s = s.slice(0, 597) + '...';
+    if (s.indexOf('"') >= 0 || s.indexOf(',') >= 0 || s.indexOf('\n') >= 0 || s.indexOf('\r') >= 0) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+  function csvText(rows) {
+    var out = [];
+    for (var i = 0; i < rows.length; i++) {
+      var line = [], r = rows[i];
+      for (var k = 0; k < r.length; k++) line.push(cell(r[k]));
+      out.push(line.join(','));
+    }
+    return '\ufeff' + out.join('\r\n') + '\r\n';
+  }
+
+  function getJSON(url) {
+    return fetch(url, { cache: 'no-store' }).then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); });
+  }
+  function safeJSON(url) { return getJSON(url).catch(function () { return null; }); }
+  function post(url, body) {
+    var opt = { method: 'POST', cache: 'no-store' };
+    if (body != null) { opt.body = body; opt.headers = { 'Content-Type': 'text/plain;charset=UTF-8' }; }
+    return fetch(url, opt).then(function (r) { return r.json(); });
+  }
+
+  var CATS = [
+    ['sensores', 'sensores', 'amostras gravadas a cada 30 s'],
+    ['hardware', 'hardware', 'inventário do computador'],
+    ['alertas', 'alertas', 'ocorrências da central'],
+    ['diagnosticos', 'diagnósticos', 'achados das regras locais'],
+    ['processos', 'processos', 'leitura atual, somente leitura'],
+    ['desempenho', 'desempenho', 'mínimo, média e máximo por série']
+  ];
+  var X = {
+    fmt: 'csv', days: 7, custom: false, from: '', to: '',
+    folder: '', writable: false, retention: 7, supported: true,
+    busy: false, loaded: false, req: 0, pvD: null, pvP: null, pvAt: 0,
+    on: { sensores: 1, hardware: 1, alertas: 1, diagnosticos: 1, processos: 1, desempenho: 1 }
+  };
+  var FILES = [];
+
+  function countOn() { var n = 0; for (var k in X.on) if (X.on.hasOwnProperty(k) && X.on[k]) n++; return n; }
+  function anyOn() { return countOn() > 0; }
+
+  function paintDest() {
+    var b = q('xpFolder');
+    if (b) {
+      b.textContent = X.folder ? X.folder : (X.supported ? 'sem pasta definida' : 'servidor sem o módulo de exportação');
+      b.title = X.folder || '';
+    }
+    var of = q('xpOpenFolder'); if (of) of.disabled = !X.folder;
+  }
+  function paintGo() {
+    var g = q('xpGo');
+    if (g) g.disabled = X.busy || !X.writable || !anyOn() || !X.supported;
+  }
+  function result(kind, text) {
+    var b = q('xpResult');
+    if (b) b.innerHTML = '<span class="' + kind + '">' + esc(text) + '</span>';
+  }
+
+  function period() {
+    var now = Date.now(), to, from;
+    var maxBack = now - Math.max(1, X.retention) * 86400000;
+    if (X.custom) {
+      var a = parseDay(X.from, false), b = parseDay(X.to, true);
+      if (!a || !b) return null;
+      from = a; to = b;
+      if (from > to) { var t = from; from = to; to = t; }
+    } else if (X.days <= 0) {
+      to = now; from = maxBack;
+    } else {
+      to = now; from = now - X.days * 86400000;
+    }
+    if (to > now) to = now;
+    if (from < maxBack) from = maxBack;
+    if (from >= to) from = Math.max(maxBack, to - 3600000);
+    var days = Math.max(1, Math.round((to - from) / 86400000));
+    return { from: from, to: to, days: days, label: shortWhen(from) + ' → ' + shortWhen(to) };
+  }
+  function parseDay(s, end) {
+    if (!s || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return 0;
+    var p = s.split('-');
+    var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]), end ? 23 : 0, end ? 59 : 0, end ? 59 : 0);
+    var t = d.getTime();
+    return isNaN(t) ? 0 : t;
+  }
+
+  function loadStatus() {
+    return safeJSON('/api/export/status').then(function (s) {
+      if (s && s.ok) {
+        X.supported = true;
+        X.folder = s.folder || '';
+        X.writable = !!s.writable;
+      } else {
+        X.supported = false; X.folder = ''; X.writable = false;
+      }
+      paintDest(); paintGo();
+      return s;
+    });
+  }
+
+  function pick() {
+    if (X.busy) return;
+    var b = q('xpPick'); if (b) b.disabled = true;
+    result('wait', 'janela aberta no computador · escolha a pasta por lá');
+    post('/api/export/folder', null).then(function (j) {
+      if (b) b.disabled = false;
+      if (!j || !j.ok) {
+        if (j && j.canceled) result('wait', 'nenhuma pasta escolhida');
+        else result('bad', (j && j.error) || 'não foi possível escolher a pasta');
+        return;
+      }
+      X.folder = j.folder; X.writable = !!j.writable; X.supported = true;
+      paintDest(); paintGo();
+      result('ok', 'pasta de exportação atualizada');
+    }).catch(function () {
+      if (b) b.disabled = false;
+      result('bad', 'o seletor de pasta não respondeu');
+    });
+  }
+  function openFolder() {
+    post('/api/export/open?what=folder', null).then(function (j) {
+      if (!j || !j.ok) result('bad', (j && j.error) || 'não foi possível abrir a pasta');
+    }).catch(function () { result('bad', 'não foi possível abrir a pasta'); });
+  }
+
+  function collect(per) {
+    var dg = (window.DIAG && DIAG.exportFor) ? DIAG.exportFor(per.days) : Promise.resolve({ ok: false, findings: [] });
+    return Promise.all([
+      safeJSON('/api/local/history?from=' + per.from + '&to=' + per.to + '&compare=0'),
+      safeJSON('/api/processes'),
+      safeJSON('/api/live'),
+      safeJSON('/api/system'),
+      dg
+    ]).then(function (r) {
+      return { per: per, hist: r[0], procs: r[1], live: r[2], sys: r[3], diag: r[4] };
+    });
+  }
+
+  function preview() {
+    var per = period();
+    var rg = q('xpRange');
+    if (!per) { if (rg) rg.textContent = 'período inválido'; return Promise.resolve(null); }
+    if (rg) rg.textContent = per.label;
+    var req = ++X.req;
+    var sum = q('xpSummary');
+    if (sum && !X.pvD) sum.innerHTML = '<div class="xpitem"><u></u><span class="n">lendo o histórico local…</span></div>';
+    return collect(per).then(function (d) {
+      if (req !== X.req) return null;
+      X.pvD = d; X.pvP = per; X.pvAt = Date.now();
+      renderSummary(per, d);
+      return d;
+    }, function () {
+      if (req !== X.req) return null;
+      if (sum) sum.innerHTML = '<div class="xpitem off"><u></u><span class="n">não foi possível ler o histórico<s>verifique se o Snoop View está aberto</s></span></div>';
+      result('bad', 'o histórico local não respondeu');
+      return null;
+    });
+  }
+
+  function nameOf(id) {
+    for (var i = 0; i < CATS.length; i++) if (CATS[i][0] === id) return CATS[i][1];
+    return id;
+  }
+  function renderSummary(per, d) {
+    var box = q('xpSummary'); if (!box) return;
+    var hist = d.hist || {};
+    var series = seriesStats(hist), nSeries = 0;
+    for (var i = 0; i < series.length; i++) if (series[i].count > 0) nSeries++;
+    var alerts = alertList(d);
+    var findings = (d.diag && d.diag.findings) ? d.diag.findings : [];
+    var procs = (d.procs && d.procs.items) ? d.procs.items.length : 0;
+    var sysOk = !!(d.sys && d.sys.host);
+    var rows = [
+      ['sensores', hist.samples ? (hist.samples + ' amostras') : 'sem amostras', nSeries + ' séries · 1 a cada ' + (hist.sampleSeconds || 30) + ' s'],
+      ['hardware', sysOk ? 'inventário lido' : 'sem leitura', 'CPU, RAM, GPU, discos e rede'],
+      ['alertas', alerts.length + (alerts.length === 1 ? ' ocorrência' : ' ocorrências'), 'central de alertas + histórico local'],
+      ['diagnosticos', findings.length + (findings.length === 1 ? ' achado' : ' achados'), (d.diag && d.diag.samples ? d.diag.samples + ' amostras analisadas' : 'regras locais determinísticas')],
+      ['processos', procs ? (procs + ' processos') : 'sem leitura', 'lista do momento da exportação'],
+      ['desempenho', nSeries + ' séries', 'mínimo · média · máximo']
+    ];
+    var html = '';
+    for (i = 0; i < rows.length; i++) {
+      var r = rows[i], on = !!X.on[r[0]];
+      html += '<div class="xpitem' + (on ? '' : ' off') + '"><u></u>' +
+              '<span class="n">' + esc(nameOf(r[0])) + '<s>' + esc(r[2]) + '</s></span>' +
+              '<span class="v">' + esc(on ? r[1] : '—') + '</span></div>';
+    }
+    box.innerHTML = html;
+    var est = q('xpEstimate'); if (est) est.textContent = countOn() + ' de ' + CATS.length;
+    var foot = q('xpFoot'); if (foot) foot.textContent = 'período ' + per.label + ' · gravação local, nada vai para a internet';
+  }
+
+  function renderChips() {
+    var box = q('xpChips'); if (!box) return;
+    var html = '';
+    for (var i = 0; i < CATS.length; i++) {
+      var c = CATS[i], on = !!X.on[c[0]];
+      html += '<button type="button" class="xpchip' + (on ? ' on' : '') + '" data-cat="' + c[0] + '">' +
+              '<i></i><span><b>' + esc(c[1]) + '</b><s>' + esc(c[2]) + '</s></span></button>';
+    }
+    box.innerHTML = html;
+    var cc = q('xpCatCount'); if (cc) cc.textContent = countOn() + ' de ' + CATS.length;
+  }
+  function renderPeriods() {
+    var box = q('xpPeriods'); if (!box) return;
+    var kids = box.children;
+    for (var i = 0; i < kids.length; i++) {
+      var p = Number(kids[i].getAttribute('data-p'));
+      var on = X.custom ? (p === -1) : (p === X.days);
+      kids[i].className = on ? 'on' : '';
+      kids[i].disabled = (p > 0 && p > X.retention);
+    }
+  }
+
+  function onView(v) {
+    if (v !== 6) return;
+    if (!X.loaded) { X.loaded = true; boot(); return; }
+    if (Date.now() - X.pvAt > 15000) preview();
+  }
+
+  function boot() {
+    var f = q('xpFrom'), t = q('xpTo');
+    if (f) f.value = dayStr(new Date(Date.now() - 7 * 86400000));
+    if (t) t.value = dayStr(new Date());
+    renderChips(); renderPeriods(); paintDest(); paintGo();
+    result('wait', 'lendo a pasta de exportação…');
+    safeJSON('/api/local/status').then(function (s) {
+      if (s && s.retentionDays) X.retention = Math.max(1, Number(s.retentionDays) || 7);
+      renderPeriods();
+      return loadStatus();
+    }).then(function () {
+      result('ok', 'escolha formato, período e categorias');
+      preview();
+    });
+  }
+
+  /* ---------- dados para os arquivos ---------- */
+  function seriesStats(hist) {
+    var out = [], s = (hist && hist.series) ? hist.series : {};
+    for (var id in s) {
+      if (!s.hasOwnProperty(id) || !s[id]) continue;
+      var v = s[id];
+      out.push({ id: id, name: v.name || id, unit: v.unit || '', sensor: v.sensor || '', group: v.group || '',
+        count: v.count || 0, min: v.min, max: v.max, avg: v.avg, last: v.last, minAt: v.minAt, maxAt: v.maxAt, points: v.points || [] });
+    }
+    out.sort(function (a, b) { var x = (a.group || '') + '|' + a.id, y = (b.group || '') + '|' + b.id; return x < y ? -1 : (x > y ? 1 : 0); });
+    var keep = [];
+    for (var i = 0; i < out.length; i++) if (out[i].count > 0) keep.push(out[i]);
+    return keep;
+  }
+
+  function alertList(d) {
+    var map = {}, order = [], i, a;
+    var back = (d.hist && d.hist.alerts) ? d.hist.alerts : [];
+    for (i = 0; i < back.length; i++) { a = back[i]; if (!a || !a.id) continue; map[a.id] = a; order.push(a.id); }
+    var br = (window.AL && AL.exportData) ? AL.exportData().history : [];
+    for (i = 0; i < br.length; i++) {
+      a = br[i]; if (!a || !a.id) continue;
+      var prev = map[a.id];
+      if (!prev) order.push(a.id);
+      prev = prev || {};
+      map[a.id] = { id: a.id, name: a.name || prev.name || '', category: a.category || prev.category || '',
+        sensor: a.sensor || prev.sensor || '', severity: a.severity || prev.severity || '', unit: a.unit || prev.unit || '',
+        state: a.state || prev.state || '', detail: a.detail || a.text || prev.detail || '',
+        start: a.start || prev.start || 0, end: a.end || prev.end || 0, updated: a.last || prev.updated || 0,
+        threshold: (a.threshold != null ? a.threshold : prev.threshold), value: (a.value != null ? a.value : prev.value),
+        peak: (a.peak != null ? a.peak : prev.peak), repeat: a.repeat || prev.repeat || 0,
+        muted: (a.muted != null ? a.muted : prev.muted), origin: 'central de alertas' };
+    }
+    var list = [];
+    for (i = 0; i < order.length; i++) if (map[order[i]]) list.push(map[order[i]]);
+    list.sort(function (a, b) { return (b.start || 0) - (a.start || 0); });
+    return list;
+  }
+
+  function hardwareRows(d) {
+    var R = [['secao', 'item', 'valor', 'unidade']];
+    var s = d.sys || {}, l = d.live || {};
+    var os = s.os || {}, cpu = s.cpu || {}, mem = s.ram || {}, g = s.gpuNow || {}, net = l.net || {}, t = l.temp || {};
+    function add(sec, item, val, unit) { if (val == null || val === '') return; R.push([sec, item, val, unit || '']); }
+    add('sistema', 'nome do computador', s.host || l.host, '');
+    add('sistema', 'sistema operacional', os.caption || os.display, '');
+    add('sistema', 'versao', join(os.version, os.build ? '(build ' + os.build + ')' : ''), '');
+    add('sistema', 'arquitetura', os.arch, '');
+    add('sistema', 'instalado em', os.install, '');
+    add('sistema', 'iniciado em', os.boot, '');
+    add('sistema', 'tempo ligado', os.uptime != null ? nf(os.uptime / 3600, 1) : '', 'h');
+    add('sistema', 'placa-mae', join(s.board && s.board.vendor, s.board && s.board.model), '');
+    add('sistema', 'firmware', s.machine && s.machine.firmware, '');
+    add('sistema', 'secure boot', s.machine && s.machine.secureBoot, '');
+    add('sistema', 'bios', join(s.bios && s.bios.vendor, s.bios && s.bios.version, s.bios && s.bios.date), '');
+    add('processador', 'modelo', cpu.name, '');
+    add('processador', 'fabricante', cpu.vendor, '');
+    add('processador', 'nucleos', cpu.cores, '');
+    add('processador', 'threads', cpu.threads, '');
+    add('processador', 'clock base', cpu.base ? nf(cpu.base, 0) : '', 'MHz');
+    add('processador', 'clock atual', l.cpu && l.cpu.mhz != null ? nf(l.cpu.mhz, 0) : '', 'MHz');
+    add('processador', 'uso atual', l.cpu && l.cpu.total != null ? nf(l.cpu.total, 1) : '', '%');
+    add('processador', 'temperatura atual', tval(t.cpu), 'C');
+    add('processador', 'potencia atual', t.cpupw != null ? nf(t.cpupw, 1) : '', 'W');
+    add('memoria', 'total', gb(mem.total), 'GB');
+    add('memoria', 'tipo', mem.type, '');
+    add('memoria', 'velocidade', mem.speed ? nf(mem.speed, 0) : '', 'MHz');
+    add('memoria', 'slots usados', (mem.slots ? ((mem.usedSlots || 0) + ' de ' + mem.slots) : ''), '');
+    add('memoria', 'em uso', l.mem && l.mem.percent != null ? nf(l.mem.percent, 1) : '', '%');
+    add('memoria', 'em uso (GB)', l.mem ? gb(l.mem.used) : '', 'GB');
+    add('memoria', 'commit', l.mem ? gb(l.mem.committed) : '', 'GB');
+    var mods = mem.modules || [];
+    for (var i = 0; i < mods.length; i++) add('memoria', 'pente ' + (i + 1), join(mods[i].vendor, mods[i].part, nf(mods[i].size, 0) + ' GB', nf(mods[i].speed, 0) + ' MHz', mods[i].slot), '');
+    var gpu0 = (s.gpus && s.gpus.length) ? s.gpus[0] : {};
+    add('video', 'gpu', g.name || gpu0.name, '');
+    add('video', 'driver', gpu0.driver, '');
+    add('video', 'vram total', g.vramTotal != null ? nf(g.vramTotal / 1024, 1) : '', 'GB');
+    add('video', 'vram em uso', g.vramUsed != null ? nf(g.vramUsed / 1024, 1) : '', 'GB');
+    add('video', 'uso atual', l.gpu && l.gpu.percent != null ? nf(l.gpu.percent, 1) : '', '%');
+    add('video', 'temperatura', tval(t.gpu), 'C');
+    add('video', 'hotspot', tval(t.hot), 'C');
+    add('video', 'memoria (temperatura)', tval(t.gpumem), 'C');
+    add('video', 'clock do nucleo', t.gpucore != null ? nf(t.gpucore, 0) : '', 'MHz');
+    add('video', 'potencia', t.gpupw != null ? nf(t.gpupw, 1) : '', 'W');
+    var drv = s.drives || [];
+    for (i = 0; i < drv.length; i++) {
+      var dd = drv[i];
+      add('discos', dd.model || ('disco ' + (i + 1)), join(dd.media, dd.bus, dd.letters) + ' | ' + gb(dd.size) + ' GB | saude: ' + (dd.health || 'nao informada') + (dd.temp != null ? ' | ' + nf(dd.temp, 1) + ' C' : ''), '');
+    }
+    var vol = s.volumes || [];
+    for (i = 0; i < vol.length; i++) {
+      var vv = vol[i];
+      add('volumes', vv.id || vv.label, gb(vv.total) + ' GB no total | ' + gb(vv.free) + ' GB livres' + (vv.temp != null ? ' | ' + nf(vv.temp, 1) + ' C' : ''), '');
+    }
+    add('rede', 'interface ativa', net.iface, '');
+    add('rede', 'tipo', net.type, '');
+    add('rede', 'endereco ip', net.ip, '');
+    add('rede', 'mac', net.mac, '');
+    add('rede', 'gateway', net.gateway, '');
+    add('rede', 'velocidade do link', net.speed ? nf(net.speed, 0) : '', 'Mbps');
+    add('rede', 'download agora', net.down != null ? nf(net.down / 1048576, 2) : '', 'MB/s');
+    add('rede', 'upload agora', net.up != null ? nf(net.up / 1048576, 2) : '', 'MB/s');
+    add('rede', 'recebido no total', net.totalRx != null ? nf(net.totalRx / 1073741824, 2) : '', 'GB');
+    add('rede', 'enviado no total', net.totalTx != null ? nf(net.totalTx / 1073741824, 2) : '', 'GB');
+    add('rede', 'pico de download', net.maxDown != null ? nf(net.maxDown / 1048576, 2) : '', 'MB/s');
+    add('rede', 'pico de upload', net.maxUp != null ? nf(net.maxUp / 1048576, 2) : '', 'MB/s');
+    return R;
+  }
+
+  function processRows(d) {
+    var R = [['posicao', 'processo', 'pid', 'cpu_percentual', 'memoria_mb', 'memoria_percentual', 'sessao', 'tempo_de_vida_s']];
+    var items = (d.procs && d.procs.items) ? d.procs.items.slice(0) : [];
+    items.sort(function (a, b) { return (b.cpu || 0) - (a.cpu || 0); });
+    for (var i = 0; i < items.length; i++) {
+      var p = items[i];
+      R.push([i + 1, p.name, p.pid, nf(p.cpu, 1), mb(p.mem), nf(p.memPct, 1), p.session, p.runtime != null ? nf(p.runtime, 0) : '']);
+    }
+    return R;
+  }
+
+  function perfRows(hist) {
+    var R = [['serie', 'nome', 'grupo', 'unidade', 'amostras', 'minimo', 'minimo_em', 'media', 'maximo', 'maximo_em', 'ultimo']];
+    var list = seriesStats(hist);
+    for (var i = 0; i < list.length; i++) {
+      var s = list[i];
+      R.push([s.id, s.name, s.group, s.unit, s.count,
+        s.count ? nf(s.min, 2) : '', s.minAt ? when(s.minAt) : '',
+        s.count ? nf(s.avg, 2) : '', s.count ? nf(s.max, 2) : '',
+        s.maxAt ? when(s.maxAt) : '', s.count ? nf(s.last, 2) : '']);
+    }
+    return R;
+  }
+
+  function diagRows(d) {
+    var R = [['severidade', 'titulo', 'sensor', 'valor', 'condicao', 'explicacao', 'como_verificar']];
+    var list = (d.diag && d.diag.findings) ? d.diag.findings : [];
+    for (var i = 0; i < list.length; i++) {
+      var o = list[i];
+      R.push([o.sev, o.title, o.sensor, o.value, o.condition, o.why, o.check]);
+    }
+    return R;
+  }
+
+  function buildJson(d, per) {
+    var app = (d.sys && d.sys.app) ? d.sys.app : {};
+    var hist = d.hist || {};
+    var list = seriesStats(hist);
+    var o = {
+      aplicativo: 'Snoop View', versao: app.version || '', etapa: app.stage || '',
+      gerado_em: Date.now(), gerado_em_texto: when(Date.now()),
+      maquina: (d.sys && d.sys.host) || (d.live && d.live.host) || '',
+      origem: 'local', enviado_para_internet: false,
+      aviso: 'Relatório informativo gerado localmente. Não é diagnóstico de defeito físico e nada foi reparado ou otimizado.',
+      periodo: { de: per.from, ate: per.to, de_texto: when(per.from), ate_texto: when(per.to), dias: per.days },
+      retencao_dias: X.retention,
+      categorias: []
+    };
+    var i, s;
+    if (X.on.sensores) {
+      o.categorias.push('sensores');
+      var ss = {};
+      for (i = 0; i < list.length; i++) {
+        s = list[i];
+        ss[s.id] = { nome: s.name, unidade: s.unit, grupo: s.group, sensor: s.sensor, amostras: s.count };
+      }
+      o.sensores = { amostras: hist.samples || 0, intervalo_segundos: hist.sampleSeconds || 30,
+        cobertura_de: hist.coverageFrom || 0, cobertura_ate: hist.coverageTo || 0, series: ss };
+    }
+    if (X.on.hardware) {
+      o.categorias.push('hardware');
+      o.hardware = { inventario: d.sys || null, leitura_atual: d.live || null, itens: hardwareRows(d).slice(1) };
+    }
+    if (X.on.alertas) {
+      o.categorias.push('alertas');
+      var al = alertList(d), ao = [];
+      for (i = 0; i < al.length; i++) {
+        var a = al[i];
+        ao.push({ id: a.id, nome: a.name, categoria: a.category, sensor: a.sensor, severidade: a.severity,
+          estado: a.state, unidade: a.unit, limite: a.threshold, valor: a.value, pico: a.peak,
+          inicio: a.start, inicio_texto: when(a.start), fim: a.end, fim_texto: a.end ? when(a.end) : '',
+          detalhe: a.detail, repeticao: a.repeat, silenciado: !!a.muted });
+      }
+      o.alertas = ao;
+    }
+    if (X.on.diagnosticos) {
+      o.categorias.push('diagnosticos');
+      o.diagnosticos = { amostras_analisadas: (d.diag && d.diag.samples) || 0,
+        aviso: 'Achados por regras locais determinísticas; não confirmam defeito físico.',
+        achados: (d.diag && d.diag.findings) ? d.diag.findings : [] };
+    }
+    if (X.on.processos) {
+      o.categorias.push('processos');
+      var pr = (d.procs && d.procs.items) ? d.procs.items.slice(0) : [];
+      pr.sort(function (x, y) { return (y.cpu || 0) - (x.cpu || 0); });
+      o.processos = { total: pr.length, somente_leitura: true, itens: pr };
+    }
+    if (X.on.desempenho) {
+      o.categorias.push('desempenho');
+      var de = [];
+      for (i = 0; i < list.length; i++) {
+        s = list[i];
+        de.push({ serie: s.id, nome: s.name, grupo: s.group, unidade: s.unit, amostras: s.count,
+          minimo: s.min, minimo_em: s.minAt, media: s.avg, maximo: s.max, maximo_em: s.maxAt, ultimo: s.last });
+      }
+      o.desempenho = { series: de, alertas_no_periodo: (hist.alerts || []).length };
+    }
+    return o;
+  }
+
+  function tbl(head, rows) {
+    if (!rows || !rows.length) return '<p class="empty">sem dados neste período</p>';
+    var h = '<table><thead><tr>', i, r, c;
+    for (i = 0; i < head.length; i++) h += '<th>' + esc(head[i]) + '</th>';
+    h += '</tr></thead><tbody>';
+    for (r = 0; r < rows.length; r++) {
+      h += '<tr>';
+      for (c = 0; c < rows[r].length; c++) {
+        var cv = rows[r][c];
+        h += '<td>' + (cv && cv.h != null ? cv.h : esc(cv == null ? '' : cv)) + '</td>';
+      }
+      h += '</tr>';
+    }
+    return h + '</tbody></table>';
+  }
+  function badge(sev) { return { h: '<span class="badge ' + esc(sev) + '">' + esc(sev) + '</span>' }; }
+  function card(l, v) { return '<div class="card"><span>' + esc(l) + '</span><b>' + esc(v) + '</b></div>'; }
+
+  function buildHtml(d, per) {
+    var app = (d.sys && d.sys.app) ? d.sys.app : {};
+    var hist = d.hist || {};
+    var list = seriesStats(hist), i, s;
+    var nSeries = 0;
+    for (i = 0; i < list.length; i++) if (list[i].count > 0) nSeries++;
+    var alerts = alertList(d);
+    var findings = (d.diag && d.diag.findings) ? d.diag.findings : [];
+    var procs = (d.procs && d.procs.items) ? d.procs.items.slice(0) : [];
+    procs.sort(function (a, b) { return (b.cpu || 0) - (a.cpu || 0); });
+    var host = (d.sys && d.sys.host) || (d.live && d.live.host) || '—';
+    var css = [
+      '*,*:before,*:after{box-sizing:border-box}',
+      'body{margin:0;background:#080f1c;color:#dbe7f5;font:14px/1.55 -apple-system,Segoe UI,Roboto,Arial,sans-serif}',
+      '.wrap{max-width:980px;margin:0 auto;padding:28px 20px 40px}',
+      'header{border-left:3px solid #22d3ee;padding-left:14px;margin-bottom:16px}',
+      '.k{color:#74dff2;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase}',
+      'h1{margin:4px 0 2px;font-size:26px;color:#f0f8ff}',
+      '.sub{color:#8fa3c3;font-size:13px}',
+      '.note{margin:16px 0;padding:12px 14px;border-radius:10px;border:1px solid rgba(138,182,255,.18);background:rgba(20,35,58,.6);color:#a9bcd4;font-size:12.5px}',
+      '.note b{color:#cfe9f5}',
+      '.cards{display:flex;flex-wrap:wrap;margin:0 -6px 18px}',
+      '.card{flex:1 1 120px;margin:6px;padding:10px 12px;border-radius:10px;border:1px solid rgba(138,182,255,.14);background:rgba(16,28,47,.75)}',
+      '.card span{display:block;color:#758bac;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase}',
+      '.card b{display:block;margin-top:3px;color:#e8f4ff;font-size:20px}',
+      'h2{margin:26px 0 8px;font-size:15px;color:#9fe9ff;letter-spacing:.6px;text-transform:uppercase;border-bottom:1px solid rgba(138,182,255,.16);padding-bottom:6px}',
+      'table{width:100%;border-collapse:collapse;font-size:12.5px}',
+      'th{text-align:left;padding:7px 8px;color:#8fb4d4;font-size:10.5px;letter-spacing:.8px;text-transform:uppercase;border-bottom:1px solid rgba(138,182,255,.2)}',
+      'td{padding:6px 8px;border-bottom:1px solid rgba(138,182,255,.07);color:#c9dbea;vertical-align:top}',
+      'tr:nth-child(even) td{background:rgba(140,180,255,.025)}',
+      '.empty{color:#6d86a5;font-size:12.5px;padding:8px 0}',
+      '.badge{display:inline-block;padding:1px 7px;border-radius:999px;font-size:10.5px;font-weight:700;border:1px solid}',
+      '.crit{color:#ffb3b3;border-color:rgba(255,107,107,.4);background:rgba(255,107,107,.1)}',
+      '.warn{color:#ffd18a;border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.1)}',
+      '.info{color:#9fd8f0;border-color:rgba(34,211,238,.35);background:rgba(34,211,238,.08)}',
+      'footer{margin-top:28px;padding-top:12px;border-top:1px solid rgba(138,182,255,.14);color:#5e7394;font-size:11.5px}',
+      '@media print{body{background:#fff;color:#111}.wrap{max-width:none}h1{color:#111}.k,h2{color:#0b5f75}.card{background:#f4f7fa;border-color:#cbd5e0}.card b{color:#111}td{color:#222;border-color:#dde3ea}th{color:#33475e;border-color:#b9c4d0}.note{background:#f4f7fa;border-color:#cbd5e0;color:#333}footer{color:#555}}'
+    ].join('');
+    var h = [];
+    h.push('<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8">');
+    h.push('<meta name="viewport" content="width=device-width,initial-scale=1">');
+    h.push('<title>Snoop View · relatório local</title>');
+    h.push('<style>' + css + '</style></head><body><div class="wrap">');
+    h.push('<header><div class="k">relatório local · sem internet</div>');
+    h.push('<h1>Snoop View · dados do computador</h1>');
+    h.push('<div class="sub">gerado em ' + esc(when(Date.now())) + ' · período de ' + esc(when(per.from)) + ' até ' + esc(when(per.to)) + ' · ' + esc(host) + ' · versão ' + esc(app.version || '—') + '</div></header>');
+    h.push('<div class="note">Arquivo gerado pelo Snoop View no próprio computador. <b>Nada foi enviado para a internet.</b> As regras são informativas e <b>não representam diagnóstico de defeito físico</b>; nenhum reparo, otimização ou encerramento de processo foi executado.</div>');
+    h.push('<div class="cards">' + card('amostras', hist.samples || 0) + card('séries', list.length) +
+      card('alertas', alerts.length) + card('achados', findings.length) + card('processos', procs.length) + '</div>');
+
+    if (X.on.sensores) {
+      h.push('<h2>Histórico de sensores</h2>');
+      h.push('<p class="empty">resumo por série no período · o CSV com todas as amostras fica em sensores.csv</p>');
+      var sr = [];
+      for (i = 0; i < list.length; i++) {
+        s = list[i];
+        sr.push([s.name, s.unit, s.count, s.count ? nf(s.min, 2) : '', s.count ? nf(s.avg, 2) : '',
+          s.count ? nf(s.max, 2) : '', s.count ? nf(s.last, 2) : '']);
+      }
+      h.push(tbl(['série', 'unidade', 'amostras', 'mínimo', 'média', 'máximo', 'último'], sr));
+    }
+    if (X.on.hardware) {
+      var hr = hardwareRows(d).slice(1);
+      h.push('<h2>Informações de hardware</h2>');
+      h.push('<p class="empty">' + esc(hr.length) + ' itens do inventário do computador</p>');
+      h.push(tbl(['seção', 'item', 'valor', 'unidade'], hr));
+    }
+    if (X.on.alertas) {
+      h.push('<h2>Alertas</h2>');
+      var ar = [];
+      for (i = 0; i < alerts.length; i++) {
+        var a = alerts[i];
+        ar.push([badge(a.severity), a.name, a.category, (a.value != null ? nf(a.value, 1) + ' ' + (a.unit || '') : ''),
+          when(a.start), a.state, a.detail]);
+      }
+      h.push(tbl(['severidade', 'alerta', 'categoria', 'valor', 'início', 'estado', 'detalhe'], ar));
+    }
+    if (X.on.diagnosticos) {
+      h.push('<h2>Diagnósticos</h2>');
+      var dr = [];
+      for (i = 0; i < findings.length; i++) {
+        var o = findings[i];
+        dr.push([badge(o.sev), o.title, o.sensor, o.value, o.condition, o.why]);
+      }
+      h.push('<p class="empty">' + esc((d.diag && d.diag.samples ? d.diag.samples : 0)) + ' amostras analisadas por regras locais determinísticas</p>');
+      h.push(tbl(['severidade', 'título', 'sensor', 'valor', 'condição', 'explicação'], dr));
+    }
+    if (X.on.processos) {
+      h.push('<h2>Processos no momento da exportação</h2>');
+      var pr = [];
+      for (i = 0; i < procs.length && i < 40; i++) {
+        var p = procs[i];
+        pr.push([p.name, p.pid, nf(p.cpu, 1) + ' %', mb(p.mem) + ' MB', nf(p.memPct, 1) + ' %', p.session]);
+      }
+      h.push('<p class="empty">' + esc(procs.length) + ' processos lidos · nenhum processo é encerrado pelo app</p>');
+      h.push(tbl(['processo', 'pid', 'cpu', 'memória', 'memória %', 'sessão'], pr));
+    }
+    if (X.on.desempenho) {
+      h.push('<h2>Relatório de desempenho</h2>');
+      h.push('<p class="empty">retenção de ' + esc(X.retention) + ' dias · ' + esc(hist.samples || 0) + ' amostras · ' + esc((hist.alerts || []).length) + ' alertas no período</p>');
+      var pr2 = [];
+      for (i = 0; i < list.length; i++) {
+        s = list[i];
+        pr2.push([s.name, s.group, s.unit, s.count,
+          s.count ? nf(s.min, 2) : '', s.minAt ? when(s.minAt) : '',
+          s.count ? nf(s.avg, 2) : '', s.count ? nf(s.max, 2) : '', s.maxAt ? when(s.maxAt) : '']);
+      }
+      h.push(tbl(['série', 'grupo', 'unidade', 'amostras', 'mínimo', 'mínimo em', 'média', 'máximo', 'máximo em'], pr2));
+    }
+    h.push('<footer>Arquivo gerado localmente por Snoop View ' + esc(app.version || '') + ' etapa ' + esc(app.stage || '') + ' · ' + esc(when(Date.now())) + '<br>Nenhum dado foi enviado para serviços externos. Este relatório é informativo e não substitui uma análise técnica presencial.</footer>');
+    h.push('</div></body></html>');
+    return h.join('\n');
+  }
+
+  /* ---------- gravar ---------- */
+  function seq(jobs, errs) {
+    var i = 0;
+    function next() {
+      if (i >= jobs.length) return Promise.resolve();
+      var j = jobs[i++];
+      return j().then(next, function (e) { errs.push(String((e && e.message) || e)); return next(); });
+    }
+    return next();
+  }
+  function saveJob(name, ext, text) {
+    return function () {
+      return post('/api/export/save?name=' + encodeURIComponent(name) + '&ext=' + ext, text).then(function (j) {
+        if (!j || !j.ok) throw new Error((j && j.error) || 'falha ao gravar');
+        FILES.push(j);
+      });
+    };
+  }
+
+  function go() {
+    if (X.busy) return;
+    var per = period();
+    if (!per) { result('bad', 'Escolha as duas datas do período.'); return; }
+    if (!anyOn()) { result('bad', 'Escolha pelo menos uma categoria.'); return; }
+    if (!X.supported) { result('bad', 'Este servidor não tem o módulo de exportação. Atualize o Snoop View.'); return; }
+    if (!X.writable) { result('bad', 'A pasta escolhida não aceita gravação. Escolha outra pasta.'); return; }
+    X.busy = true; paintGo();
+    var gb = q('xpGo'); if (gb) gb.textContent = 'gerando…';
+    FILES = [];
+    result('wait', 'lendo histórico, sistema e processos…');
+    var base = 'snoopview-' + stamp();
+    collect(per).then(function (d) {
+      var jobs = [], errs = [];
+      if (X.fmt === 'csv') {
+        var raw = [];
+        if (X.on.sensores) raw.push('sensores');
+        if (X.on.alertas) raw.push('alertas');
+        if (raw.length) jobs.push(function () {
+          return post('/api/export/raw?what=' + raw.join(',') + '&from=' + per.from + '&to=' + per.to + '&name=' + encodeURIComponent(base)).then(function (j) {
+            if (!j || !j.ok) throw new Error((j && j.error) || 'falha ao gravar');
+            for (var i = 0; i < j.files.length; i++) FILES.push(j.files[i]);
+          });
+        });
+        if (X.on.hardware) jobs.push(saveJob(base + '-hardware', 'csv', csvText(hardwareRows(d))));
+        if (X.on.processos) jobs.push(saveJob(base + '-processos', 'csv', csvText(processRows(d))));
+        if (X.on.desempenho) jobs.push(saveJob(base + '-desempenho', 'csv', csvText(perfRows(d.hist))));
+        if (X.on.diagnosticos) jobs.push(saveJob(base + '-diagnosticos', 'csv', csvText(diagRows(d))));
+      } else if (X.fmt === 'json') {
+        jobs.push(saveJob(base, 'json', JSON.stringify(buildJson(d, per), null, 2)));
+      } else {
+        jobs.push(saveJob(base + '-relatorio', 'html', buildHtml(d, per)));
+      }
+      return seq(jobs, errs).then(function () { finish(per, errs); });
+    }).catch(function (e) {
+      X.busy = false; paintGo(); if (gb) gb.textContent = 'gerar arquivo';
+      result('bad', 'Falha ao preparar a exportação: ' + String((e && e.message) || e));
+    });
+  }
+
+  function finish(per, errs) {
+    X.busy = false; paintGo();
+    var gb = q('xpGo'); if (gb) gb.textContent = 'gerar arquivo';
+    var box = q('xpResult');
+    if (!FILES.length) {
+      result('bad', errs.length ? ('Nada foi gravado: ' + errs[0]) : 'Nada foi gravado. Verifique a pasta escolhida.');
+      return;
+    }
+    var h = '<span class="ok">' + FILES.length + (FILES.length === 1 ? ' arquivo gravado' : ' arquivos gravados') + '</span>';
+    h += '<div class="files">';
+    for (var i = 0; i < FILES.length; i++) {
+      var fl = FILES[i];
+      h += '<div class="f"><b title="' + esc(fl.path || fl.file) + '">' + esc(fl.file) + '</b><span>' + bytes(fl.bytes) +
+           '</span><button type="button" data-open="' + esc(fl.file) + '" title="abrir no programa padrao do Windows">abrir</button></div>';
+    }
+    h += '</div>';
+    if (errs.length) h += '<span class="bad">' + errs.length + ' etapa(s) falharam: ' + esc(errs[0]) + '</span>';
+    if (box) box.innerHTML = h;
+    var foot = q('xpFoot');
+    if (foot) foot.textContent = 'último lote em ' + when(Date.now()) + ' · ' + per.label + ' · ' + X.folder;
+  }
+
+  /* ---------- eventos ---------- */
+  function bind() {
+    var fm = q('xpFormats');
+    if (fm) fm.addEventListener('click', function (e) {
+      var t = e.target;
+      while (t && t !== fm && !(t.getAttribute && t.getAttribute('data-fmt'))) t = t.parentNode;
+      if (!t || !t.getAttribute) return;
+      var v = t.getAttribute('data-fmt'); if (!v) return;
+      X.fmt = v;
+      var k = fm.children;
+      for (var i = 0; i < k.length; i++) k[i].className = (k[i].getAttribute('data-fmt') === v ? 'on' : '');
+    });
+    var pe = q('xpPeriods');
+    if (pe) pe.addEventListener('click', function (e) {
+      var t = e.target;
+      while (t && t !== pe && !(t.getAttribute && t.getAttribute('data-p'))) t = t.parentNode;
+      if (!t || !t.getAttribute || t.disabled) return;
+      var p = Number(t.getAttribute('data-p'));
+      X.custom = (p === -1);
+      X.days = X.custom ? 7 : p;
+      var cs = q('xpCustom');
+      if (cs) cs.className = X.custom ? 'xpcustom' : 'xpcustom hidden';
+      renderPeriods(); preview();
+    });
+    var cs2 = q('xpCustom');
+    if (cs2) cs2.addEventListener('change', function () {
+      X.from = q('xpFrom') ? q('xpFrom').value : '';
+      X.to = q('xpTo') ? q('xpTo').value : '';
+      preview();
+    });
+    var ch = q('xpChips');
+    if (ch) ch.addEventListener('click', function (e) {
+      var t = e.target;
+      while (t && t !== ch && !(t.getAttribute && t.getAttribute('data-cat'))) t = t.parentNode;
+      if (!t || !t.getAttribute) return;
+      var c = t.getAttribute('data-cat'); if (!c) return;
+      X.on[c] = X.on[c] ? 0 : 1;
+      renderChips(); paintGo();
+      if (X.pvD) renderSummary(X.pvP, X.pvD); else preview();
+    });
+    if (q('xpGo')) q('xpGo').addEventListener('click', go);
+    if (q('xpPick')) q('xpPick').addEventListener('click', pick);
+    if (q('xpOpenFolder')) q('xpOpenFolder').addEventListener('click', openFolder);
+    var res = q('xpResult');
+    if (res) res.addEventListener('click', function (e) {
+      var t = e.target;
+      while (t && t !== res && !(t.getAttribute && t.getAttribute('data-open'))) t = t.parentNode;
+      if (!t || !t.getAttribute) return;
+      var name = t.getAttribute('data-open'); if (!name) return;
+      post('/api/export/open?what=file&name=' + encodeURIComponent(name), null).then(function (j) {
+        if (!j || !j.ok) post('/api/export/open?what=folder', null).catch(function () { });
+      }).catch(function () { });
+    });
+  }
+  bind();
+  if (host.className.indexOf('hidden') < 0) onView(6);
+
+  window.XP = { onView: onView, go: go };
 })();
 </script>
 </body>
