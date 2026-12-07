@@ -8005,6 +8005,17 @@
       X.days = X.custom ? 7 : p;
       var cs = q('xpCustom');
       if (cs) cs.className = X.custom ? 'xpcustom' : 'xpcustom hidden';
+      if (X.custom) {
+        var f0 = q('xpFrom'), t0 = q('xpTo');
+        X.from = f0 ? f0.value : '';
+        X.to = t0 ? t0.value : '';
+        if (!parseDay(X.from, false) || !parseDay(X.to, true)) {
+          if (f0) f0.value = dayStr(new Date(Date.now() - Math.max(1, X.retention) * 86400000));
+          if (t0) t0.value = dayStr(new Date());
+          X.from = f0 ? f0.value : '';
+          X.to = t0 ? t0.value : '';
+        }
+      }
       renderPeriods(); preview();
     });
     var cs2 = q('xpCustom');
