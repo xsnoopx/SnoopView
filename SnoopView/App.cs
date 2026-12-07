@@ -18,8 +18,8 @@ namespace SnoopMon
 {
     static class Program
     {
-        public const string AppVersion = "2.4.0";
-        public const string AppStage = "12";
+        public const string AppVersion = "2.5.0";
+        public const string AppStage = "13";
         public static DateTime StartedAt = DateTime.Now;
         public static Action SettingsChanged;
 
@@ -1419,6 +1419,26 @@ namespace SnoopMon
         }
     }
 
+    // ETAPA 13: vigia simples da thread da interface. O timer da bandeja bate a
+    // cada 2 s; se uma coleta bloqueasse a UI, o atraso apareceria aqui.
+    public static class UiHealth
+    {
+        static long last = Stopwatch.GetTimestamp();
+        static int lastLag;
+        static int maxLag;
+        public static int LastLag { get { return lastLag; } }
+        public static int MaxLag { get { return maxLag; } }
+        public static void Beat(int expectedMs)
+        {
+            long now = Stopwatch.GetTimestamp();
+            double elapsed = (now - last) * 1000.0 / Stopwatch.Frequency;
+            last = now;
+            int lag = (int)Math.Max(0, elapsed - expectedMs);
+            lastLag = lag;
+            if (lag > maxLag) maxLag = lag;
+        }
+    }
+
     public class HistPoint
     {
         public long T;
@@ -1430,11 +1450,15 @@ namespace SnoopMon
     }
 
     // Histórico bruto de 24 h, em memória, uma amostra por segundo.
+    // ETAPA 13: limite duplo (tempo e quantidade) com cabeça móvel, sem RemoveAt(0)
+    // por amostra. A memória fica limitada mesmo se o relógio do sistema recuar.
     public class HistoryStore
     {
         public const int KeepMs = 86400000;
+        public const int MaxPoints = 86400;
         readonly object sync = new object();
         readonly List<HistPoint> pts = new List<HistPoint>();
+        int head;
 
         public void Add(Metrics m, long t)
         {
@@ -1488,19 +1512,31 @@ namespace SnoopMon
                 if (pts.Count > 0 && p.T <= pts[pts.Count - 1].T) p.T = pts[pts.Count - 1].T + 1;
                 pts.Add(p);
                 long cut = p.T - KeepMs;
-                int drop = 0;
-                while (drop < pts.Count && pts[drop].T < cut) drop++;
-                if (drop > 0) pts.RemoveRange(0, drop);
-                while (pts.Count > 90000) pts.RemoveAt(0);
+                while (head < pts.Count && pts[head].T < cut) head++;
+                int live = pts.Count - head;
+                if (live > MaxPoints) head += live - MaxPoints;
+                // compacta raramente, em bloco, para não pagar O(n) a cada segundo
+                if (head >= 2048)
+                {
+                    pts.RemoveRange(0, head);
+                    head = 0;
+                }
             }
         }
 
         public HistPoint[] Snapshot()
         {
-            lock (sync) return pts.ToArray();
+            lock (sync)
+            {
+                int n = pts.Count - head;
+                var arr = new HistPoint[n];
+                if (n > 0) pts.CopyTo(head, arr, 0, n);
+                return arr;
+            }
         }
 
-        public int Count { get { lock (sync) return pts.Count; } }
+        public int Count { get { lock (sync) return pts.Count - head; } }
+        public int Capacity { get { return MaxPoints; } }
     }
 
     public class Sampler
@@ -1515,11 +1551,22 @@ namespace SnoopMon
         public List<double> CpuHist = new List<double>();
         public List<double> CpuTempHist = new List<double>();
         public List<double> GpuTempHist = new List<double>();
+        // ETAPA 13: leitura consistente de Last + listas sem bloquear a UI
+        public readonly object Sync = new object();
         readonly PdhCounter pdh = new PdhCounter();
         Dictionary<int, TimeSpan> prevProc = new Dictionary<int, TimeSpan>();
         Dictionary<int, ProcMeta> procMeta = new Dictionary<int, ProcMeta>();
         DateTime prevProcAt = DateTime.MinValue;
-        int samples;
+        long sampleCount;
+        int lastDurationMs;
+        int stageFailures;
+        readonly Dictionary<string, int> stageErrorCount = new Dictionary<string, int>();
+        string lastStageError = "";
+        Thread worker;
+        readonly AutoResetEvent wake = new AutoResetEvent(false);
+        volatile bool stopping;
+        volatile int intervalMs = 1000;
+        int workerAlive;
         ulong prevRx, prevTx;
         DateTime prevNet = DateTime.UtcNow;
         string gpuName = "";
@@ -1549,11 +1596,168 @@ namespace SnoopMon
             PingMon.Start();
         }
 
+        public bool WorkerAlive { get { return Thread.VolatileRead(ref workerAlive) == 1; } }
+        public int IntervalMs { get { return intervalMs; } }
+        public int LastDurationMs { get { return Interlocked.CompareExchange(ref lastDurationMs, 0, 0); } }
+        public long SampleCount { get { return Interlocked.Read(ref sampleCount); } }
+        public int StageFailures { get { return Interlocked.CompareExchange(ref stageFailures, 0, 0); } }
+
+        // ETAPA 13: a coleta sai da thread da interface. Um único worker é criado
+        // sob demanda e encerrado no exit; o intervalo pode mudar sem reiniciar.
+        public void Start()
+        {
+            if (worker != null)
+            {
+                if (!stopping) return;
+                worker = null;
+            }
+            stopping = false;
+            int ms = AppSettings.CollectMs;
+            if (ms < 250) ms = 250;
+            if (ms > 60000) ms = 60000;
+            intervalMs = ms;
+            Interlocked.Exchange(ref workerAlive, 1);
+            worker = new Thread(Loop);
+            worker.IsBackground = true;
+            worker.Name = "snoop-sample";
+            worker.Priority = ThreadPriority.BelowNormal;
+            try { worker.Start(); }
+            catch { Interlocked.Exchange(ref workerAlive, 0); worker = null; throw; }
+        }
+
+        public void SetInterval(int ms)
+        {
+            if (ms < 250) ms = 250;
+            if (ms > 60000) ms = 60000;
+            bool changed = Math.Abs(ms - intervalMs) >= 50;
+            intervalMs = ms;
+            if (changed) wake.Set();
+        }
+
+        public void Stop()
+        {
+            stopping = true;
+            wake.Set();
+            var t = worker;
+            if (t != null)
+            {
+                try { if (!t.Join(2500)) t.Join(1000); }
+                catch { }
+                worker = null;
+            }
+            Interlocked.Exchange(ref workerAlive, 0);
+        }
+
+        void Loop()
+        {
+            try
+            {
+                while (!stopping)
+                {
+                    // espera em fatias curtas: Stop e SetInterval reagem rápido
+                    int wait = intervalMs;
+                    int slept = 0;
+                    while (!stopping && slept < wait)
+                    {
+                        int chunk = Math.Min(250, wait - slept);
+                        wake.WaitOne(chunk);
+                        if (intervalMs != wait) break;
+                        slept += chunk;
+                    }
+                    if (stopping) break;
+                    try { Sample(); }
+                    catch (Exception ex)
+                    {
+                        // uma falha inesperada não encerra o monitoramento
+                        RecordStage("amostra", ex);
+                        Thread.Sleep(500);
+                    }
+                }
+            }
+            finally
+            {
+                Interlocked.Exchange(ref workerAlive, 0);
+            }
+        }
+
+        void RecordStage(string name, Exception ex)
+        {
+            lock (stageErrorCount)
+            {
+                int n = 0;
+                stageErrorCount.TryGetValue(name, out n);
+                stageErrorCount[name] = n + 1;
+                lastStageError = name + ": " + ex.Message;
+            }
+            Interlocked.Increment(ref stageFailures);
+        }
+
+        void Stage(string name, Action body)
+        {
+            try { body(); }
+            catch (Exception ex) { RecordStage(name, ex); }
+        }
+
+        public string PerfJson()
+        {
+            long at = Interlocked.Read(ref LastAt);
+            long age = at > 0 ? Math.Max(0, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() - at) : -1;
+            var sb = new StringBuilder();
+            sb.Append("{\"worker\":").Append(WorkerAlive ? "true" : "false");
+            sb.Append(",\"intervalMs\":").Append(intervalMs);
+            sb.Append(",\"samples\":").Append(SampleCount);
+            sb.Append(",\"lastMs\":").Append(LastDurationMs);
+            sb.Append(",\"ageMs\":").Append(age);
+            sb.Append(",\"failures\":").Append(StageFailures);
+            sb.Append(",\"history\":{\"points\":").Append(History.Count);
+            sb.Append(",\"capacity\":").Append(History.Capacity).Append("}");
+            sb.Append(",\"ui\":{\"lagMs\":").Append(UiHealth.LastLag).Append(",\"maxMs\":").Append(UiHealth.MaxLag).Append("}");
+            sb.Append(",\"gc\":").Append(GC.GetTotalMemory(false));
+            try
+            {
+                using (var p = Process.GetCurrentProcess())
+                {
+                    p.Refresh();
+                    sb.Append(",\"workingSet\":").Append(p.WorkingSet64);
+                    sb.Append(",\"privateBytes\":").Append(p.PrivateMemorySize64);
+                    sb.Append(",\"threads\":").Append(p.Threads.Count);
+                    sb.Append(",\"handles\":").Append(p.HandleCount);
+                }
+            }
+            catch { }
+            lock (stageErrorCount)
+            {
+                sb.Append(",\"lastError\":\"").Append(JsonEsc(lastStageError)).Append("\"");
+                sb.Append(",\"stageErrors\":{");
+                bool first = true;
+                foreach (var kv in stageErrorCount)
+                {
+                    if (!first) sb.Append(',');
+                    first = false;
+                    sb.Append('"').Append(JsonEsc(kv.Key)).Append("\":").Append(kv.Value);
+                }
+                sb.Append("}");
+            }
+            sb.Append('}');
+            return sb.ToString();
+        }
+
+        static string JsonEsc(string s)
+        {
+            if (String.IsNullOrEmpty(s)) return "";
+            return s.Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("\r", " ").Replace("\n", " ");
+        }
+
         public void Sample()
         {
             var sw = Stopwatch.StartNew();
             var m = new Metrics();
-            try
+            m.Uptime = UpTime.Elapsed.TotalSeconds;
+            m.CpuPhys = cpuPhys; m.CpuThreads = cpuThreads;
+
+            // ETAPA 13: cada família de sensores tem seu próprio try/catch.
+            // Um disco, uma placa ou uma consulta WMI que falhe não apaga as demais.
+            Stage("cpu", delegate
             {
                 pdh.Collect();
                 double total;
@@ -1566,8 +1770,20 @@ namespace SnoopMon
                 var cm = pdh.ReadCoreMhz(out coreAvg);
                 if (cm.Length > 0) m.CoreMhz = cm;
                 if (m.CpuMhz <= 0 && coreAvg > 0) { m.CpuMhz = coreAvg; m.CpuMhzEst = true; }
-                pdh.ReadDiskIo(out m.DiskRead, out m.DiskWrite);
+                double min = double.MaxValue, max = 0;
+                if (m.CpuMhz > 0) { min = m.CpuMhz; max = m.CpuMhz; }
+                if (m.CoreMhz != null) foreach (var v in m.CoreMhz) if (v > 0) { if (v < min) min = v; if (v > max) max = v; }
+                if (min != double.MaxValue && min > 0)
+                {
+                    if (min < cpuMhzMin) cpuMhzMin = min;
+                    if (max > cpuMhzMax) cpuMhzMax = max;
+                }
+                m.CpuMhzMin = cpuMhzMin == double.MaxValue ? 0 : cpuMhzMin;
+                m.CpuMhzMax = cpuMhzMax;
+            });
 
+            Stage("memoria", delegate
+            {
                 ulong totalRam, availRam;
                 MemInfo.Read(out totalRam, out availRam);
                 m.MemTotal = totalRam; m.MemUsed = totalRam - availRam; m.MemFree = availRam;
@@ -1577,7 +1793,10 @@ namespace SnoopMon
                 m.MemType = RamInfo.Type; m.MemSpeed = RamInfo.Speed;
                 m.MemSlots = RamInfo.Slots; m.MemUsedSlots = RamInfo.UsedSlots;
                 m.MemModules = RamInfo.Modules;
+            });
 
+            Stage("rede", delegate
+            {
                 var ni = NetworkInterface.GetAllNetworkInterfaces()
                     .Where(x => x.OperationalStatus == OperationalStatus.Up &&
                                 x.NetworkInterfaceType != NetworkInterfaceType.Loopback)
@@ -1609,22 +1828,19 @@ namespace SnoopMon
                 string gateway;
                 PingMon.Read(out pingMs, out pingLoss, out gateway);
                 m.NetPing = pingMs; m.NetLoss = pingLoss; m.NetGateway = gateway;
+            });
 
+            Stage("temperaturas", delegate
+            {
                 Temps.Read(m);
                 if (m.CpuTemp > cpuTempMax) cpuTempMax = m.CpuTemp;
                 if (m.GpuTemp > gpuTempMax) gpuTempMax = m.GpuTemp;
                 m.CpuTempMax = cpuTempMax; m.GpuTempMax = gpuTempMax;
-                m.CpuPhys = cpuPhys; m.CpuThreads = cpuThreads;
-                double min = double.MaxValue, max = 0;
-                if (m.CpuMhz > 0) { min = m.CpuMhz; max = m.CpuMhz; }
-                if (m.CoreMhz != null) foreach (var v in m.CoreMhz) if (v > 0) { if (v < min) min = v; if (v > max) max = v; }
-                if (min != double.MaxValue && min > 0)
-                {
-                    if (min < cpuMhzMin) cpuMhzMin = min;
-                    if (max > cpuMhzMax) cpuMhzMax = max;
-                }
-                m.CpuMhzMin = cpuMhzMin == double.MaxValue ? 0 : cpuMhzMin;
-                m.CpuMhzMax = cpuMhzMax;
+            });
+
+            Stage("discos", delegate
+            {
+                pdh.ReadDiskIo(out m.DiskRead, out m.DiskWrite);
                 m.Disks = Disks.Read();
                 m.Drives = DiskSmart.Snapshot();
                 Disks.FillDrives(m.Drives);
@@ -1634,34 +1850,48 @@ namespace SnoopMon
                     m.DiskName = sys.Id + " " + sys.Label;
                     m.DiskTotal = sys.Total; m.DiskUsed = sys.Total - sys.Free;
                 }
+            });
 
-                m.Uptime = UpTime.Elapsed.TotalSeconds;
-
+            Stage("gpu", delegate
+            {
                 if (string.IsNullOrEmpty(gpuName)) gpuName = QueryGpuName();
                 m.GpuName = gpuName;
-
-                m.Processes = CaptureProcesses(m.MemTotal);
-                m.Top = TopFromProcesses(m.Processes);
                 m.GpuItems = pdh.GpuItemCount;
                 m.GpuTop = pdh.GpuTopName; m.GpuTopValue = pdh.GpuTopValue;
+            });
+
+            Stage("processos", delegate
+            {
+                m.Processes = CaptureProcesses(m.MemTotal);
+                m.Top = TopFromProcesses(m.Processes);
                 PdhDebug.Value = pdh.Debug;
-            }
-            catch { }
+            });
 
             m.SampleMs = sw.Elapsed.TotalMilliseconds;
-            Last = m;
-            LastAt = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
-            SensorHub.Publish(m, LastAt, AppSettings.CollectMs, samples == 0);
-            History.Add(m, LastAt);
-            Local.Add(m, LastAt);
-            if (samples++ > 0)
+            long at = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            long seq = Interlocked.Increment(ref sampleCount);
+            bool first = seq == 1;
+            Interlocked.Exchange(ref lastDurationMs, m.SampleMs > int.MaxValue ? int.MaxValue : (int)m.SampleMs);
+            lock (Sync)
             {
-                Push(CpuHist, m.CpuTotal); Push(MemHist, m.MemPercent);
-                Push(GpuHist, m.GpuPercent < 0 ? 0 : m.GpuPercent);
-                Push(NetHist, m.NetDown + m.NetUp);
-                if (m.CpuTemp > 0) Push(CpuTempHist, m.CpuTemp);
-                if (m.GpuTemp > 0) Push(GpuTempHist, m.GpuTemp);
+                Last = m;
+                LastAt = at;
+                if (!first)
+                {
+                    Push(CpuHist, m.CpuTotal); Push(MemHist, m.MemPercent);
+                    Push(GpuHist, m.GpuPercent < 0 ? 0 : m.GpuPercent);
+                    Push(NetHist, m.NetDown + m.NetUp);
+                    if (m.CpuTemp > 0) Push(CpuTempHist, m.CpuTemp);
+                    if (m.GpuTemp > 0) Push(GpuTempHist, m.GpuTemp);
+                }
             }
+
+            try { SensorHub.Publish(m, at, AppSettings.CollectMs, first); }
+            catch (Exception ex) { RecordStage("sensores", ex); }
+            try { History.Add(m, at); }
+            catch (Exception ex) { RecordStage("historico", ex); }
+            try { Local.Add(m, at); }
+            catch (Exception ex) { RecordStage("historico-local", ex); }
         }
 
         static long SafeSpeed(NetworkInterface ni) { try { return ni.Speed; } catch { return 0; } }
@@ -2101,6 +2331,10 @@ namespace SnoopMon
                         {
                             SendJson(ctx, Integrity.CheckJson());
                         }
+                        else if (path == "/api/perf")
+                        {
+                            SendJson(ctx, sampler.PerfJson());
+                        }
                         else if (path == "/api/processes")
                         {
                             byte[] data = Encoding.UTF8.GetBytes(ProcessApi.ToJson(sampler));
@@ -2466,6 +2700,11 @@ namespace SnoopMon
 
         public static string ToJson(Sampler s)
         {
+            lock (s.Sync) return ToJsonLocked(s);
+        }
+
+        static string ToJsonLocked(Sampler s)
+        {
             var m = s.Last;
             var sb = new StringBuilder();
             sb.Append("{\"host\":\"").Append(E(Environment.MachineName)).Append("\",\"uptime\":").Append(N(m.Uptime))
@@ -2745,6 +2984,11 @@ namespace SnoopMon
         }
 
         public static string ToJson(Sampler s)
+        {
+            lock (s.Sync) return ToJsonLocked(s);
+        }
+
+        static string ToJsonLocked(Sampler s)
         {
             var list = s.Last.Processes ?? new List<ProcSample>();
             var sb = new StringBuilder();
@@ -3096,6 +3340,11 @@ namespace SnoopMon
 
         public static string ToJson(Sampler s)
         {
+            lock (s.Sync) return ToJsonLocked(s);
+        }
+
+        static string ToJsonLocked(Sampler s)
+        {
             Load();
             var m = s.Last;
             var sb = new StringBuilder();
@@ -3203,9 +3452,6 @@ namespace SnoopMon
         System.Windows.Forms.Timer timer;
         readonly int port = 8090;
         int ticks;
-        int collectMs;
-        bool sampling;
-        int lastSampleTick;
         ToolStripMenuItem menuAuto;
 
         public TrayApp()
@@ -3216,24 +3462,18 @@ namespace SnoopMon
 
             try { AppSettings.Init(sampler.Local.Dir); } catch { }
             try { Integrity.Init(sampler.Local.Dir); } catch { }
-            collectMs = AppSettings.CollectMs;
 
             server = new HttpServer(sampler, port);
             bool ok = server.Start();
 
-            // ETAPA 11: a coleta segue o intervalo escolhido; o tick e curto para a
-            // interface responder logo e para a porta nao ficar muda.
-            timer = new System.Windows.Forms.Timer { Interval = 500 };
+            // ETAPA 13: a coleta roda em thread própria (Sampler), fora da thread
+            // da interface. O timer da bandeja só vigia a porta, a cada 2 s.
+            try { sampler.Start(); } catch { }
+            timer = new System.Windows.Forms.Timer { Interval = 2000 };
             timer.Tick += (s, e) =>
             {
-                if (!sampling && Environment.TickCount - lastSampleTick >= Math.Max(collectMs, 500) - 20)
-                {
-                    sampling = true;
-                    try { sampler.Sample(); } catch { }
-                    lastSampleTick = Environment.TickCount;
-                    sampling = false;
-                }
-                if (++ticks % 20 == 0) { try { server.Ensure(); } catch { } }
+                UiHealth.Beat(2000);
+                if (++ticks % 5 == 0) { try { server.Ensure(); } catch { } }
             };
             timer.Start();
 
@@ -3277,7 +3517,7 @@ namespace SnoopMon
         // ETAPA 11: o que muda na bandeja sem reiniciar o aplicativo
         public void ApplySettings()
         {
-            collectMs = AppSettings.CollectMs;
+            try { sampler.SetInterval(AppSettings.CollectMs); } catch { }
             try
             {
                 if (tray != null) tray.Text = "Snoop View" + (server != null && server.LastError.Length > 0 ? " (porta ocupada)" : "");
@@ -3316,6 +3556,7 @@ namespace SnoopMon
         void ExitApp()
         {
             timer.Stop();
+            try { sampler.Stop(); } catch { }
             if (server != null) server.Stop();
             tray.Visible = false;
             Application.Exit();

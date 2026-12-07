@@ -288,6 +288,23 @@ leituras afetadas aparecem como indisponíveis; o restante do painel continua at
 preferências e o histórico ficam no PC e continuam lá depois de reiniciar. Para recuperar um
 `config.json` danificado, o app guarda a cópia em `history\recuperados\` e restaura o último
 backup válido sozinho.
+
+### Leve o dia inteiro (Etapa 13)
+O Snoop View pode ficar aberto semanas: a coleta de sensores roda em segundo plano, em uma
+thread própria, e a tela só pega o último quadro pronto. Na prática:
+
+- O tablet continua respondendo mesmo quando uma leitura demora — a interface não espera o
+  sensor terminar.
+- Se uma leitura falhar (um disco sem resposta, um driver ausente), só aquela área fica
+  indisponível; o resto do painel continua atualizando.
+- O histórico em memória é um buffer circular de 24 h, então a memória não cresce com o tempo.
+- Nada é redesenhado à toa: só o cartão que mudou é reescrito, gráficos escondidos não são
+  redesenhados e a aba em segundo plano atualiza mais devagar.
+- Quem quiser conferir os números pode abrir `/api/perf` no navegador do PC: mostra tempo de
+  cada amostra, falhas por área, pontos do histórico, atraso da interface, memória, threads e
+  handles. É só leitura e não muda nada no painel.
+
+Ao sair pelo ícone da bandeja, a coleta é encerrada e o app fecha de imediato.
 ### Editar o visual
 O layout é um HTML só: `SnoopView\www\index.html`. Salve o arquivo e aperte F5 no
 navegador — não precisa recompilar. O executável só muda se você editar `App.cs`

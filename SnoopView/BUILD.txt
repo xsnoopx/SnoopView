@@ -70,7 +70,7 @@ CENTRAL DE DIAGNOSTICO (ETAPA 07)
 - marcar analisado fica no localStorage sv.diag.v1, separado por periodo e por id
 - a central nao executa reparo, limpeza, overclock, troca de ventoinha ou encerramento
   de processo; a analise e apenas informativa e a lista de processos e somente leitura
-- AppStage em App.cs deve ser "12" para a versao aparecer no /api/system
+- AppStage em App.cs deve ser "13" para a versao aparecer no /api/system
 
 ESTUDIO VISUAL (ETAPA 08)
 - dez widgets: os seis cartoes originais + relogio, temperaturas, graficos e alertas;
@@ -184,6 +184,34 @@ ARQUITETURA OFFLINE E INTEGRIDADE (ETAPA 12)
 - a mesma leitura tambem alimenta a secao Offline: toque no rotulo sensores do cartao Temperaturas
 - nenhuma biblioteca essencial e carregada da internet; as DLLs de sensor continuam locais e, se
   faltarem, o app abre e cada leitura afetada aparece como indisponivel (nunca como normal)
+
+DESEMPENHO E ESTABILIDADE (ETAPA 13)
+- a coleta saiu da thread da interface: uma thread propria (snoop-sample, prioridade
+  abaixo do normal) faz a leitura no intervalo escolhido (250 ms..60 s) e a tela so le o
+  ultimo quadro pronto. Nenhuma rota espera o sensor terminar para responder
+- a thread e acordada por evento (AutoResetEvent), nao por Sleep: trocar a frequencia na tela
+  de configuracoes vale na hora e parar o app nao espera o proximo ciclo
+- /api/live, /api/history, /api/system e /api/processes leem o mesmo quadro sob um unico lock;
+  a serializacao de cada leitura acontece uma vez por amostra, nao uma vez por requisicao
+- cada area (cpu, memoria, rede, temperaturas, discos, gpu, processos, sensores, historico)
+  tem o proprio try/catch: uma falha aparece em /api/perf (failures e stageErrors) e as outras
+  areas continuam coletando; nada derruba o monitoramento inteiro
+- o historico em memoria e um ring buffer de 86400 pontos (24 h a 1 s), com a limpeza feita
+  em bloco a cada 2048 pontos descartados: a leitura copia so o que esta vivo
+- /api/perf (somente leitura): worker, intervalo, amostras, ultima duracao, idade do quadro,
+  falhas, pontos/capacidade do historico, atraso da interface (lagMs e maxMs), GC, memoria
+  de trabalho e privada, threads e handles. Nao muda /api/live nem /api/history
+- a tela: um unico temporizador (setTimeout encadeado) e uma requisicao por vez; se a anterior
+  nao terminou o ciclo e pulado, e um pedido travado e abortado em 4 s. Aba escondida vai a 5 s
+- a cada troca de tela pinta so o que esta visivel (cartoes ou detalhes) e reaproveita o ultimo
+  quadro; nenhum canvas escondido e redesenhado
+- gradientes de canvas ficam em cache por canvas/tamanho/color, e os textos, medidores, barras
+  e listas so sao reescritos quando o valor muda (sem reconstruir DOM a cada segundo)
+- a medicao de FPS roda so nos primeiros 25 s de arranque; depois nada fica a 60 Hz para sempre
+  e o ajuste de escala nao tem mais um SetInterval de 800 ms (so resize e fullscreen)
+- a interface nao trava: se a coleta demorar, o app continua respondendo, e o vigia da bandeja
+  registra o atraso em /api/perf (ui.lagMs, ui.maxMs)
+- nenhuma rota nova alem de /api/perf; /api/live e /api/history mantem o contrato
 
 VERSAO PORTATIL
 A pasta SnoopView-Portatil\ (e o zip) e a mesma coisa com o arquivo portatil.flag

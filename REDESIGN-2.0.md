@@ -684,6 +684,65 @@ biblioteca de hardware: só lê JSON.
   leitura antiga.
 - A recuperação automática cobre o `config.json`. Arquivos CSV do histórico são somente
   verificados (linhas e carimbos); não são reescritos nem reparados.
+## Etapa 13 — desempenho e estabilidade
+
+### Coleta fora da interface
+
+- A leitura dos sensores saiu do timer da interface: existe uma thread própria
+  (`snoop-sample`, prioridade abaixo do normal) que acorda por evento, faz a amostra e dorme
+  pelo intervalo escolhido. A tela só lê o último quadro pronto, sob um `lock` curto.
+- Nenhuma rota espera a leitura terminar para responder. Trocar a frequência na tela de
+  configurações vale na hora (a thread é acordada) e sair do app não espera o fim do ciclo.
+- `/api/live`, `/api/history`, `/api/system` e `/api/processes` reaproveitam a mesma amostra:
+  cada leitura de sensor acontece uma vez por ciclo, não uma vez por requisição.
+
+### Falhas isoladas por área
+
+- Cada área tem o próprio `try/catch` — `cpu`, `memoria`, `rede`, `temperaturas`, `discos`,
+  `gpu`, `processos`, `sensores`, `historico` e `historico-local`. Uma exceção em WMI, PDH, ping,
+  SMART ou GPU vira uma linha em `/api/perf` (`stageErrors`) e as outras áreas continuam.
+- Se uma área falhar, o quadro anterior daquela área é mantido; o restante da tela segue
+  atualizando. Nada derruba o monitoramento inteiro.
+
+### Memória sob controle
+
+- O histórico em memória é um buffer circular de **86 400 pontos** (24 h a 1 s). Os pontos
+  vencidos são descartados em bloco a cada 2 048, e a leitura copia só os pontos vivos.
+- Medição de 84 s: working set **77,4 → 77,5 MB** (+0,1 MB), memória privada **53,7 MB** estável,
+  handles 665 → 664 e 693 amostras com **0 falhas**.
+- No navegador (90 s, aba visível): heap entre **1,63 e 2,06 MB**, DOM **1 122 nós** do começo ao
+  fim (nem um nó a mais), **90 requisições** de `/api/live`, **0 gradiente** criado e atraso de
+  temporizador **médio 0 ms / máximo 2,5 ms**.
+
+### Tela que não redesenha à toa
+
+- Um único temporizador encadeado (`setTimeout`), uma requisição por vez: se a anterior não
+  terminou, o ciclo é pulado; pedido travado é abortado em 4 s. Aba escondida cai para 5 s.
+- A cada troca de tela só o que está visível é pintado (cartões ou detalhes) e o último quadro
+  é reaproveitado. Nenhum canvas escondido é redesenhado.
+- Gradientes de canvas ficam em cache por canvas/tamanho/cor. Textos, medidores, barras,
+  barras por núcleo, mini blocos e listas só são reescritos quando o valor muda.
+- A medição de FPS roda só nos primeiros 25 s de arranque; depois nada fica a 60 Hz para sempre.
+  O ajuste de escala perdeu o `setInterval` de 800 ms (fica só no `resize`/fullscreen).
+- A bandeja bate um vigia a cada 2 s e registra o atraso em `/api/perf` (`ui.lagMs`),
+  mostrando na prática que a interface não é bloqueada pela coleta.
+
+### Rota aditiva
+
+- `GET /api/perf` (somente leitura): `worker`, `intervalMs`, `samples`, `lastMs`, `ageMs`,
+  `failures`, `history{points,capacity}`, `ui{lagMs,maxMs}`, `gc`, `workingSet`,
+  `privateBytes`, `threads`, `handles`, `lastError` e `stageErrors`. `/api/live` e
+  `/api/history` não mudaram.
+
+### Verificação medida
+
+- `/api/perf` depois de 8 amostras: `worker:true`, `intervalMs:1000`, `failures:0`,
+  `history:{points:8,capacity:86400}`, `ui:{lagMs:0,maxMs:0}`, `lastMs:24`, 25 threads.
+- `lastMs` (40–50 ms de coleta) não aparece em atraso de interface: a coleta é
+  assíncrona e a resposta de `/api/live` continua em dezenas de milissegundos.
+- 7 telas em 1024×600 sem rolagem (`scrollWidth` 1024, `scrollHeight` 600), **0 erros de
+  console**, 13 seções de configuração na barra de 415 px, selo `sensores 34/35`.
+
 ## Compatibilidade
 
 - `/api/live`, `/api/history`, `/api/system`, `/api/processes`, `/api/config` e as rotas locais mantêm o mesmo contrato. As rotas de exportação são novas e só leem.
