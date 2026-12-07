@@ -1080,6 +1080,8 @@ O Snoop View é um app de bandeja (sem janela principal); o navegador do tablet 
 - Backups: `Backups\SnoopView-2.9.0-etapa17.exe` (o anterior),
   `Backups\index-2.9.0-etapa17-antes-etapa18.html` (a página anterior),
   `Backups\SnoopView-3.0.0-etapa18.exe` e `Backups\index-3.0.0-etapa18.html` (os desta etapa).
+- Versão portátil: 44 arquivos, **6.738.288 B**, SHA-256
+  `A2F25CA14E59BFF33C5C0B3C0CAC3B31B4336575FE98B1E2152CB5D5A3DD9D05`.
 - Caminho do aplicativo:
   `C:\Users\xsnoo\OneDrive\Área de Trabalho\Tab3-SM-T211\SnoopView\SnoopView.exe`.
   Tablet: `http://192.168.1.240:8090/`.
@@ -1198,6 +1200,69 @@ O Snoop View é um app de bandeja (sem janela principal); o navegador do tablet 
   `740D0BEBF8BBC35E46440A5E5660C5ADD2B4A26C9759E521BE835EC169513D70`.
 - `www\index.html` 645.346 B, SHA-256
   `FE9095657A18ABAF6E66A253D73C9FE3D8A696B511E22390B3DBCF119B68B135`.
+- Caminho do aplicativo:
+  `C:\Users\xsnoo\OneDrive\Área de Trabalho\Tab3-SM-T211\SnoopView\SnoopView.exe`.
+  Tablet: `http://192.168.1.240:8090/`.
+
+## Etapa 21 — o cartão de doação com QR, chave Pix e Discord
+
+### O que mudou
+
+- O botão **doação** do cabeçalho deixou de ser um cartão de três linhas e passou a abrir o
+  **cartão de doação** igual ao dos outros apps do Snoop: título `APOIE O PROJETO`, texto
+  curto, **QR do Pix** à esquerda, botão roxo **doar agora**, botão dourado **copiar código
+  pix**, a linha da chave com `qualquer valor · obrigado!` e o botão **falar no discord**.
+- O cartão é filho do `header`, mas com `position:absolute` logo abaixo dele: abre
+  **centralizado** (centro em 512 px numa tela de 1024) e **flutua** por cima do painel —
+  abrir e fechar não muda a altura do cabeçalho nem empurra a grade. `.dwrap[hidden]` volta
+  a `display:none`.
+- **QR sem internet e sem gerador em tempo de execução.** A matriz do QR (nível M, versão 2,
+  33×33 com 4 módulos de margem clara) foi calculada uma vez com a biblioteca `qrcode` do
+  Python e embutida no `index.html` como 33 strings de 0/1 (`QR_PIX`). O `drawQr` só
+  transforma cada `1` num `<rect>` de um SVG `viewBox="0 0 100 100"` com
+  `shape-rendering="crispEdges"` — 322 retângulos, o mesmo número de módulos pretos.
+  Nada de CDN, nada de rede, nada de canvas.
+- Chave, link e convite ficam em `DONATE`: `pix` (também o texto do QR), `url` (vazio
+  copia a chave), `discord` (vazio esconde o botão) e `brcode`. O `drawQr` só desenha
+  quando o texto é exatamente `DONATE.pix`; se a chave for trocada sem trocar a matriz, o QR
+  não aparece — melhor sumir do que apontar para outra chave.
+- **Copiar** usa `navigator.clipboard` quando existe e cai para o `textarea` +
+  `document.execCommand('copy')` no HTTP simples do tablet. O botão que recebeu o toque vira
+  `copiado!` por 1,6 s e volta ao desenho anterior (o innerHTML é guardado, então o coração
+  do “doar agora” não some).
+- Fechar: outro toque no botão, **Escape** ou toque fora. Em vez de só `pointerdown`, o
+  código usa `pointerdown` quando `window.PointerEvent` existe e `mousedown` +
+  `touchstart` quando não existe (webview antigo do tablet).
+- Textos no dicionário do painel: `apoie o projeto`, o parágrafo, `doar agora`,
+  `copiar código pix`, `chave`, `qualquer valor · obrigado!`, `falar no discord` e
+  `copiado!` em PT, EN e ES.
+
+### Medições (Chrome 158, página real servida pelo app, janela de 1024×600)
+
+- Cabeçalho em **63 px** com o cartão aberto; cartão **330 × 244 px**, esquerda em **347 px**
+  e centro em **512 px**, topo em **81 px** (logo abaixo da linha dos balões) e base em
+  **325 px** — dentro da tela, sem corte. O painel continua começando em 81 px: o cartão
+  flutua, não empurra.
+- QR **104 × 104 px** (33 módulos), 322 `rect` no SVG = 322 módulos pretos na matriz.
+- Escalas 88 %, 100 % e 124 %: o cartão tem tamanho em px fixos e fica em 330 × 244 nas três
+  (a grade é que muda de escala, como antes).
+- Tema claro: o cartão vira branco (`#ffffff` → `#f6f2ff`), título `#241a3d`, texto
+  `#5f5478`, chave `#a86b00`; o QR continua preto no branco.
+- Idiomas: `pt` → `apoie o projeto` / `doar agora` / `chave`; `en` → `support the
+  project` / `give now` / `key`; `es` → `apoya el proyecto` / `donar ahora` /
+  `clave`.
+- Os 9 blocos de script passaram no `check-syntax.js` (**0 erros**); a página real rodou
+  sem erro de console; `/api/live` 200 (6.261 B) e `/api/system` com
+  `"app":{"version":"3.3.0","stage":"21"}`.
+
+### Arquivos
+
+- `SnoopView.exe` **3.3.0 / etapa 21**, 196.096 B, SHA-256
+  `D6C8E385AA6C8F53F0D7AB52D0E07A79365D63B9C2EC5DC0FB29F60BCE950A49`.
+- `www\index.html` 650.804 B, SHA-256
+  `F9E1879A0BCF261D3CAE9388095A225D6F3BD47A15ACF15190B7F63C85D28498`.
+- Cópias desta etapa: `Backups\SnoopView-3.2.0-etapa20.exe` (o exe anterior) e
+  `Backups\index-3.3.0-etapa21.html`.
 - Caminho do aplicativo:
   `C:\Users\xsnoo\OneDrive\Área de Trabalho\Tab3-SM-T211\SnoopView\SnoopView.exe`.
   Tablet: `http://192.168.1.240:8090/`.

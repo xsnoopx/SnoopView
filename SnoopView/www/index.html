@@ -27,7 +27,7 @@
   #board { position:absolute; top:0; left:0; width:1024px; height:600px; transform-origin:top left; z-index:1; }
   .app { position:relative; z-index:1; height:100%; padding:11px 13px; display:flex; flex-direction:column; gap:9px; }
 
-  header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; row-gap:2px; flex:0 0 auto; }
+  header { position:relative; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; row-gap:2px; flex:0 0 auto; }
   .brand { display:flex; align-items:center; gap:10px; min-width:0; flex:0 1 auto; overflow:hidden; }
   .mark { flex:0 0 auto; width:30px; height:30px; border-radius:9px; object-fit:cover; display:block;
     box-shadow:0 0 0 1px rgba(34,224,255,.35), 0 6px 18px rgba(21,92,255,.45); }
@@ -984,30 +984,40 @@
   .dnico, .dncar { width:9px; height:9px; fill:none; stroke:#fbbf24; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; flex:0 0 auto; }
   .dncar { width:7px; height:7px; transition:transform .18s ease; }
   .live.dn[aria-expanded="true"] .dncar { transform:rotate(180deg); }
-  .status { position:relative; }
-  .dcard { position:absolute; top:calc(100% + 8px); right:0; width:296px; padding:11px 12px 10px; border-radius:14px; z-index:80;
-    border:1px solid rgba(34,211,238,.20); background:linear-gradient(165deg, rgba(12,30,44,.985), rgba(6,16,25,.985));
-    box-shadow:0 18px 44px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.06); }
-  .dcard[hidden] { display:none; }
-  .dchead { display:flex; align-items:center; }
-  .dcic { width:26px; height:26px; flex:0 0 auto; margin-right:8px; border-radius:9px; display:flex; align-items:center; justify-content:center;
-    background:rgba(251,191,36,.13); border:1px solid rgba(251,191,36,.26); }
-  .dcic svg { width:12px; height:12px; fill:none; stroke:#fbbf24; stroke-width:2; }
-  .dct b { display:block; font-size:9px; letter-spacing:.9px; text-transform:uppercase; color:#eaf7ff; }
-  .dct span { display:block; font-size:7.2px; letter-spacing:.3px; color:#7fa5ba; margin-top:2px; }
-  .dctext { margin:8px 0 6px; font-size:7.8px; line-height:1.5; color:#b9d5e3; }
-  .dcrow { display:flex; align-items:center; justify-content:space-between; padding:6px 0 5px; border-top:1px solid rgba(255,255,255,.07); }
-  .dcrow[hidden] { display:none; }
-  .dck { font-size:7.2px; letter-spacing:.9px; text-transform:uppercase; color:#7fa5ba; }
-  .dcnote { font-size:7.4px; color:#8fb0c2; }
-  .dcbtn { -webkit-appearance:none; appearance:none; font-family:inherit; font-size:7.4px; letter-spacing:.5px; text-transform:uppercase;
-    color:#0a1620; background:linear-gradient(180deg,#8fe7ff,#45c8ea); border:0; border-radius:999px; padding:4px 9px; cursor:pointer;
-    font-weight:700; box-shadow:0 4px 12px rgba(34,211,238,.25); }
-  .dcfoot { margin-top:7px; padding-top:6px; border-top:1px solid rgba(255,255,255,.07); font-size:7px; letter-spacing:.3px; color:#6f93a6; text-align:center; }
-  body.light .dcard { background:linear-gradient(165deg,#ffffff,#f1f7fb); border-color:rgba(20,50,80,.14); box-shadow:0 18px 40px rgba(20,50,80,.18); }
-  body.light .dct b { color:#12303f; } body.light .dct span, body.light .dck, body.light .dcnote { color:#5b7c8f; }
-  body.light .dctext { color:#3d5c70; } body.light .dcrow, body.light .dcfoot { border-top-color:rgba(20,50,80,.10); }
-  body.light .dcfoot { color:#6b8a9c; }
+  /* ETAPA 21: cartão de doação reproduzindo o cartão do site/app (título, texto, QR,
+     "doar agora", "copiar código pix", a chave e o botão do discord). Ele abre logo
+     abaixo do botão de doação, centralizado no cabeçalho — não colado no botão. */
+  /* o cartão flutua logo abaixo do cabeçalho: não empurra o painel e não corta os cartões */
+  .dwrap { position:absolute; left:0; right:0; top:100%; z-index:40; display:flex; justify-content:center; padding-top:6px; }
+  .dwrap[hidden] { display:none; }
+  .dcard { width:330px; max-width:100%; padding:12px 13px 10px; border-radius:12px; box-sizing:border-box;
+    border:1px solid rgba(123,86,247,.28); background:linear-gradient(168deg, rgba(30,24,52,.985), rgba(16,13,30,.985));
+    box-shadow:0 18px 44px rgba(0,0,0,.55), 0 0 22px rgba(123,86,247,.14), inset 0 1px 0 rgba(255,255,255,.05); }
+  .dchead b { display:block; font-size:11px; letter-spacing:1px; text-transform:uppercase; color:#f4efff; font-weight:800; }
+  .dctext { margin:5px 0 9px; font-size:9.4px; line-height:1.45; color:#a99cc8; }
+  .dcgrid { display:flex; align-items:stretch; }
+  .dcqr { width:104px; height:104px; flex:0 0 auto; border-radius:8px; background:#fff; padding:0; box-sizing:border-box; overflow:hidden; }
+  .dcqr svg, .dcqr canvas, .dcqr img { display:block; width:100%; height:100%; }
+  .dcacts { margin-left:14px; flex:1 1 auto; display:flex; flex-direction:column; justify-content:center; }
+  .dcdoar, .dcpix { -webkit-appearance:none; appearance:none; font-family:inherit; width:100%; border:0; cursor:pointer;
+    border-radius:8px; padding:10px 6px; font-size:11.4px; font-weight:700; line-height:1; }
+  .dcdoar { color:#fff; background:linear-gradient(180deg,#8b45ff,#6d2ee0);
+    box-shadow:0 6px 16px rgba(109,46,224,.32), inset 0 1px 0 rgba(255,255,255,.18); }
+  .dcdoar { display:flex; align-items:center; justify-content:center; }
+  .dcdoar .dchor { width:13px; height:13px; margin-right:6px; flex:0 0 auto; fill:#fff; }
+  .dcpix { margin-top:10px; color:#1a1206; background:linear-gradient(180deg,#f3ad13,#df9607);
+    box-shadow:0 6px 16px rgba(223,150,7,.22), inset 0 1px 0 rgba(255,255,255,.26); }
+  .dckeyline { margin:9px 0 0; font-size:9px; letter-spacing:.2px; color:#a698c6; text-align:center; line-height:1.4; }
+  .dckeyline b { color:#ffc23d; font-weight:700; word-break:break-all; }
+  .dcdisc { -webkit-appearance:none; appearance:none; display:flex; align-items:center; justify-content:center; width:100%;
+    margin-top:9px; padding:7px 10px; font-family:inherit; font-size:10px; font-weight:700; cursor:pointer;
+    color:#f0ebff; background:rgba(255,255,255,.035); border:1px solid rgba(255,255,255,.14); border-radius:8px; }
+  .dcdisc svg { width:13px; height:13px; margin-right:7px; flex:0 0 auto; fill:#8f7cd6; stroke:#8f7cd6; stroke-width:1.1; }
+  body.light .dcard { border-color:rgba(109,46,224,.22); background:linear-gradient(168deg,#ffffff,#f6f2ff);
+    box-shadow:0 18px 40px rgba(20,20,60,.16), inset 0 1px 0 rgba(255,255,255,.6); }
+  body.light .dchead b { color:#241a3d; } body.light .dctext { color:#5f5478; }
+  body.light .dckeyline { color:#6b5f86; } body.light .dckeyline b { color:#a86b00; }
+  body.light .dcdisc { color:#2a2043; background:rgba(109,46,224,.05); border-color:rgba(109,46,224,.22); }
   body.light .live.up { color:#8a4b4b; border-color:rgba(255,107,107,.34); background:linear-gradient(180deg,rgba(255,107,107,.12),rgba(255,107,107,.03)); }
   body.light .live.up .lvtime { color:#a56161; } body.light .live .utime { color:#7a2f2f; background:rgba(255,107,107,.14); border-color:rgba(255,107,107,.30); }
   body.light .live.dn { color:#8a6a12; border-color:rgba(200,140,20,.30); background:linear-gradient(180deg,rgba(251,191,36,.14),rgba(251,191,36,.04)); }
@@ -2012,15 +2022,19 @@
       <button class="hbtn" id="btnSet" title="configurações" aria-label="configurações"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
       <button class="hbtn" id="btnFull" title="tela cheia" aria-label="tela cheia"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
       <button class="hbtn" id="btnRest" title="modo descanso" aria-label="modo descanso"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
-      <div class="dcard" id="donCard" role="dialog" aria-label="apoie o snoop view" hidden>
-        <div class="dchead"><span class="dcic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.3 4.9 13a4.6 4.6 0 0 1 6.5-6.5l.6.6.6-.6A4.6 4.6 0 0 1 19.1 13z"/></svg></span><div class="dct"><b>apoie o snoop view</b><span>gratuito, sem anúncios, sem nuvem</span></div></div>
-        <p class="dctext" id="dcText">o painel lê os sensores deste PC e não manda nada para fora. se ele ajuda no seu dia a dia, você pode retribuir: qualquer valor mantém o projeto vivo.</p>
-        <div class="dcrow" id="dcPixRow" hidden><span class="dck">pix</span><button class="dcbtn" id="dcPix" type="button">copiar chave</button></div>
-        <div class="dcrow" id="dcUrlRow" hidden><span class="dck">site</span><button class="dcbtn" id="dcUrl" type="button">abrir página</button></div>
-        <div class="dcrow" id="dcNoneRow"><span class="dck">apoio</span><span class="dcnote">fale com quem te passou o snoop view</span></div>
-        <div class="dcfoot">obrigado por usar o snoop view.</div>
       </div>
-    </div>
+      <div class="dwrap" id="donWrap" hidden>
+        <div class="dcard" id="donCard" role="dialog" aria-label="apoie o projeto">
+          <div class="dchead"><b data-t="apoie o projeto">apoie o projeto</b></div>
+          <p class="dctext" data-t="os apps são gratuitos. se quiser ajudar a manter o servidor no ar, qualquer valor faz diferença.">os apps são gratuitos. se quiser ajudar a manter o servidor no ar, qualquer valor faz diferença.</p>
+          <div class="dcgrid"><div class="dcqr" id="dcQr" role="img" aria-label="qr code do pix"></div><div class="dcacts">
+            <button class="dcdoar" id="dcDoar" type="button"><svg class="dchor" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.4 3.6 12a5.2 5.2 0 0 1 7.4-7.4l1 1 1-1A5.2 5.2 0 0 1 20.4 12z"/></svg><span class="dcl" data-t="doar agora">doar agora</span></button>
+            <button class="dcpix" id="dcPix" type="button" data-t="copiar código pix">copiar código pix</button>
+          </div></div>
+          <p class="dckeyline"><span data-t="chave">chave</span>: <b id="dcKey">—</b> · <span data-t="qualquer valor · obrigado!">qualquer valor · obrigado!</span></p>
+          <button class="dcdisc" id="dcDisc" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 12.3a1.6 1.6 0 1 0-3.2 0a1.6 1.6 0 1 0 3.2 0zm7 0a1.6 1.6 0 1 0-3.2 0a1.6 1.6 0 1 0 3.2 0z"/><path d="M6.6 15.6c-1.6-.5-3.1-1.3-3.1-3.3 0-4.9 3.9-8.9 8.9-8.9s8.9 4 8.9 8.9c0 2-1.5 2.8-3.1 3.3h-.6c-3.5.9-7.1.9-10.4 0z"/></svg><span class="dcl" data-t="falar no discord">falar no discord</span></button>
+        </div>
+      </div>
   <div class="views" id="views"><button data-v="0" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="12.5" rx="2.4"/><path d="M9 20.5h6M12 17v3.5"/></svg><span class="vl">painel</span></button><button data-v="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h10.5M4 17.5h13.5"/></svg><span class="vl">detalhes</span></button><button data-v="2"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/><path d="M10 3v3.5M14 3v3.5M10 17.5V21M14 17.5V21M3 10h3.5M3 14h3.5M17.5 10H21M17.5 14H21"/></svg><span class="vl">sistema</span></button><button data-v="3"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="3"/><circle cx="12" cy="13.5" r="3.2"/><path d="M8.5 7 9.8 4.6h4.4L15.5 7"/></svg><span class="vl">estúdio</span></button><button data-v="4"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h9M18 7.5h2M4 16.5h4M12.5 16.5H20"/><circle cx="15.5" cy="7.5" r="2.2"/><circle cx="9.5" cy="16.5" r="2.2"/></svg><span class="vl">controles</span></button><button data-v="5"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12.5h3.6l2.3-6.2 3.6 12 2.6-5.8H21"/></svg><span class="vl">diagnóstico</span></button><button data-v="6"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10.5M8 10.8l4 4 4-4M5 19.5h14"/></svg><span class="vl">exportar</span></button></div></header>
 
   <div id="alerts"></div>
@@ -2688,7 +2702,15 @@
     'prioridade dos avisos': 'alert priority',
     'formato dos dados': 'data format',
     'um desenho por cartão': 'one drawing per card',
-    'vale para o painel inteiro': 'applies to the whole panel'
+    'vale para o painel inteiro': 'applies to the whole panel',
+    'apoie o projeto': 'support the project',
+    'os apps são gratuitos. se quiser ajudar a manter o servidor no ar, qualquer valor faz diferença.': 'the apps are free. if you want to help keep the server up, any amount makes a difference.',
+    'doar agora': 'give now',
+    'copiar código pix': 'copy pix code',
+    'chave': 'key',
+    'qualquer valor · obrigado!': 'any amount · thank you!',
+    'falar no discord': 'chat on discord',
+    'copiado!': 'copied!'
   };
     var ES = {
     'painel': 'panel', 'detalhes': 'detalles', 'sistema': 'sistema', 'estúdio': 'estudio', 'controles': 'controles', 'diagnóstico': 'diagnóstico', 'exportar': 'exportar',
@@ -2782,7 +2804,15 @@
     'prioridade dos avisos': 'prioridad de avisos',
     'formato dos dados': 'formato de datos',
     'um desenho por cartão': 'un dibujo por tarjeta',
-    'vale para o painel inteiro': 'vale para todo el panel'
+    'vale para o painel inteiro': 'vale para todo el panel',
+    'apoie o projeto': 'apoya el proyecto',
+    'os apps são gratuitos. se quiser ajudar a manter o servidor no ar, qualquer valor faz diferença.': 'las apps son gratis. si quieres ayudar a mantener el servidor en línea, cualquier valor hace la diferencia.',
+    'doar agora': 'donar ahora',
+    'copiar código pix': 'copiar código pix',
+    'chave': 'clave',
+    'qualquer valor · obrigado!': 'cualquier valor · ¡gracias!',
+    'falar no discord': 'hablar en discord',
+    'copiado!': '¡copiado!'
   };
     function applyLangDom() {
     var dt = document.querySelectorAll('[data-t]');
@@ -2815,52 +2845,109 @@
     if (dcard) dcard.setAttribute('aria-label', t('apoie o snoop view'));
   }
 
-  /* ETAPA 20: botão de doação. O cartão usa a mesma linguagem dos cartões do painel
-     e abre logo abaixo do botão; fecha com outro toque, Escape ou toque fora.
-     Chave e link ficam em DONATE, no começo deste bloco, para trocar sem mexer no resto. */
-  var DONATE = { pix: '', url: '' };
+  /* ETAPA 21: botão de doação. O cartão é o mesmo do site/app do Snoop: título, texto,
+     QR do Pix, “doar agora”, “copiar código pix”, a chave e o botão do Discord. Ele abre
+     logo abaixo do botão, centralizado no cabeçalho. Fecha com outro toque no botão, com
+     Escape ou com um toque fora. Tudo que muda fica aqui, em DONATE. */
+  var DONATE = {
+    pix: 'xsnoopx@msn.com',      // chave pix (e-mail, telefone, aleatória ou copia-e-cola)
+    url: '',                     // link de pagamento de “doar agora” (vazio = copia a chave)
+    discord: '',                 // convite do discord (vazio = botão não aparece)
+    brcode: ''                   // copia-e-cola do banco (opcional, só para o QR)
+  };
+  /* QR do Pix pronto de fábrica: matriz nível M já calculada (27x27, com 1 módulo de
+     margem clara). Assim o cartão não carrega gerador nenhum e desenha igual em qualquer
+     aparelho; a chave do Pix é fixa, então a matriz também é. */
+  var QR_PIX = [
+    '000000000000000000000000000000000',
+    '000000000000000000000000000000000',
+    '000000000000000000000000000000000',
+    '000000000000000000000000000000000',
+    '000011111110010001001011111110000',
+    '000010000010100100111010000010000',
+    '000010111010010111101010111010000',
+    '000010111010001101110010111010000',
+    '000010111010110000100010111010000',
+    '000010000010011011000010000010000',
+    '000011111110101010101011111110000',
+    '000000000000001001101000000000000',
+    '000010101010001100111000100100000',
+    '000000111001000110110010001110000',
+    '000000110111000011000011100110000',
+    '000001010101000110011010100010000',
+    '000011101011110010011110000010000',
+    '000001100001101111001110001010000',
+    '000010111110100110100100110110000',
+    '000001011001111011101111000100000',
+    '000010010111100100111111100000000',
+    '000000000000100100111000101010000',
+    '000011111110000001011010110110000',
+    '000010000010011100001000100010000',
+    '000010111010101010001111110100000',
+    '000010111010000111001101010100000',
+    '000010111010111110101001101010000',
+    '000010000010011011111011000100000',
+    '000011111110111100111000010110000',
+    '000000000000000000000000000000000',
+    '000000000000000000000000000000000',
+    '000000000000000000000000000000000',
+    '000000000000000000000000000000000'
+  ];
+  function drawQr(host, text) {
+    if (!host) return;
+    if (!text || text !== DONATE.pix) { host.innerHTML = ''; return; }
+    var n = QR_PIX.length, cell = 100 / n, parts = [], y, x;
+    for (y = 0; y < n; y++) {
+      for (x = 0; x < n; x++) {
+        if (QR_PIX[y].charAt(x) !== '1') continue;
+        parts.push('<rect x="' + (x * cell) + '" y="' + (y * cell) + '" width="' + cell + '" height="' + cell + '"/>');
+      }
+    }
+    host.innerHTML = '<svg viewBox="0 0 100 100" width="100%" height="100%" shape-rendering="crispEdges" focusable="false"><g fill="#0b0714">' + parts.join('') + '</g></svg>';
+  }
   function initDonate() {
-    var b = document.getElementById('donOpen'), card = document.getElementById('donCard');
-    if (!b || !card) return;
+    var b = document.getElementById('donOpen'), wrap = document.getElementById('donWrap'), card = document.getElementById('donCard');
+    if (!b || !wrap || !card) return;
     var gid = function (id) { return document.getElementById(id); };
-    var pixRow = gid('dcPixRow'), urlRow = gid('dcUrlRow'), noneRow = gid('dcNoneRow');
-    if (pixRow) pixRow.hidden = !DONATE.pix;
-    if (urlRow) urlRow.hidden = !DONATE.url;
-    if (noneRow) noneRow.hidden = !!(DONATE.pix || DONATE.url);
+    gid('dcKey').textContent = DONATE.pix || '—';
     var open = false;
-    function show(v) { open = v; card.hidden = !v; b.setAttribute('aria-expanded', v ? 'true' : 'false'); }
+    function show(v) { open = v; wrap.hidden = !v; b.setAttribute('aria-expanded', v ? 'true' : 'false'); }
     b.addEventListener('click', function (ev) { ev.stopPropagation(); show(!open); });
-    document.addEventListener('pointerdown', function (ev) {
+    function fora(ev) {
       if (!open) return;
-      if (card.contains(ev.target) || b.contains(ev.target)) return;
+      if (wrap.contains(ev.target) || b.contains(ev.target)) return;
       show(false);
-    }, true);
+    }
+    // Chrome 81 entende pointerdown; o webview antigo do tablet só entende os antigos.
+    if (window.PointerEvent) document.addEventListener('pointerdown', fora, true);
+    else {
+      document.addEventListener('mousedown', fora, true);
+      document.addEventListener('touchstart', fora, true);
+    }
     document.addEventListener('keydown', function (ev) {
       if (open && (ev.key === 'Escape' || ev.key === 'Esc')) show(false);
     });
-    var cp = gid('dcPix');
-    if (cp) cp.addEventListener('click', function () {
+    function copiar(alvo) {
       if (!DONATE.pix) return;
       var done = function () {
-        cp.textContent = t('copiado');
-        setTimeout(function () { cp.textContent = t('copiar chave'); }, 1600);
-        if (window.SVU && SVU.notify) { try { SVU.notify(t('copiado'), 'ok'); } catch (e) {} }
+        var bt = alvo, html = bt.innerHTML;
+        bt.textContent = t('copiado!');
+        setTimeout(function () { bt.innerHTML = html; }, 1600);
       };
-      try {
-        if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(DONATE.pix).then(done, done); return; }
-      } catch (e) { }
-      var ta = document.createElement('textarea');
-      ta.value = DONATE.pix;
-      ta.setAttribute('readonly', 'readonly');
-      ta.style.position = 'fixed'; ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try { document.execCommand('copy'); } catch (e2) { }
-      document.body.removeChild(ta);
-      done();
+      try { if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(DONATE.pix).then(done, done); return; } } catch (e) { }
+      var ta = document.createElement('textarea'); ta.value = DONATE.pix; ta.setAttribute('readonly', 'readonly');
+      ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
+      try { document.execCommand('copy'); } catch (e2) { } document.body.removeChild(ta); done();
+    }
+    gid('dcPix').addEventListener('click', function () { copiar(this); });
+    drawQr(gid('dcQr'), DONATE.pix);
+    gid('dcDoar').addEventListener('click', function () {
+      if (DONATE.url) { window.open(DONATE.url, '_blank'); return; }
+      copiar(this);
     });
-    var op = gid('dcUrl');
-    if (op) op.addEventListener('click', function () { if (DONATE.url) window.open(DONATE.url, '_blank'); });
+    var dc = gid('dcDisc');
+    if (DONATE.discord) dc.addEventListener('click', function () { window.open(DONATE.discord, '_blank'); });
+    else dc.hidden = true;
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initDonate);
   else initDonate();

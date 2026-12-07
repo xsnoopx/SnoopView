@@ -424,6 +424,25 @@ cortado (medido nos dez cartões, nas três pontas).
 - Se a porta já estiver presa quando o app abre, agora aparece um aviso na bandeja em vez de
   o painel ficar mudo.
 
+### O cartão de doação (Etapa 21)
+
+- O botão amarelo do cabeçalho agora abre o **cartão de doação**: título, texto curto, o QR do
+  Pix à esquerda, o botão roxo **doar agora**, o botão dourado **copiar código pix**, a linha
+  `chave: xsnoopx@msn.com · qualquer valor · obrigado!` e o botão **falar no discord**.
+- O cartão abre **centralizado logo abaixo do cabeçalho** e flutua por cima do painel: abrir e
+  fechar não mexe no tamanho dos cartões nem empurra a grade. Fecha com outro toque no botão,
+  com Escape ou com um toque fora.
+- **O QR é desenhado pelo próprio painel**, a partir de uma matriz pronta embutida no
+  `index.html`. Não há gerador em tempo de execução, não há internet e não há serviço de
+  terceiros: o mesmo desenho aparece no PC, no tablet e no celular.
+- Tudo que muda fica em `DONATE`, no começo do bloco de doação:
+  `pix` (a chave, que também é o texto do QR), `url` (link do “doar agora”; vazio copia a
+  chave), `discord` (convite; vazio esconde o botão) e `brcode` (copia-e-cola, opcional).
+  Se trocar a chave, o QR deixa de ser desenhado até a matriz ser trocada junto — o cartão
+  avisa mostrando a chave nova e o QR antigo não aparece.
+- Os textos do cartão entram no mesmo dicionário do resto do painel: português, inglês e
+  espanhol.
+
 ### Onde fica tudo (caminhos)
 
 | O quê | Caminho |
