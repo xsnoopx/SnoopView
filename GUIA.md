@@ -378,6 +378,28 @@ sua escolha fica guardada; ligado, ele volta como estava.
 Se algo parecer grande demais, volte para 100%: nada é cortado em nenhum dos passos, de 88% a
 124% (medido nos dez cartões, em português, inglês e espanhol).
 
+### Abas com ícone, cards que se movem e temperatura maior (Etapa 19)
+As sete abas do topo agora ficam numa faixa de pílulas logo abaixo do nome do painel: cada
+uma com o seu desenho e o rótulo, e a que está aberta preenchida em azul. O relógio e o selo
+“ao vivo · 8h 35m” continuam na primeira linha, à direita, e o título não é mais coberto.
+
+- **Temperaturas** — o número em °C ficou maior (19 px no lugar de 15) e vive numa pílula com
+  o termômetro, a unidade e os watts. Ele cresce junto com o texto: 88%, 100% ou 124%.
+  No cartão estreito da placa de vídeo a pílula é compacta, para não cortar nem em 124%.
+- **Seta do cartão** — o “v” que abria os indicadores virou uma seta desenhada; quando o
+  cartão abre, ela gira para cima.
+- **Mover e redimensionar no Estúdio** — arraste um card; se ele cair em cima de outro, os
+  dois trocam de lugar mantendo o tamanho de cada um. Se a área que sobrou não servir, o
+  outro card vai para o primeiro vão livre do mesmo tamanho. Se nada couber, o card volta e
+  aparece o aviso (o layout não se perde). Puxe o canto para redimensionar.
+- **Ícones dos cartões** — na grade, cada desenho aparece sozinho, com o nome embaixo, sem a
+  barra atrás; o escolhido ganha contorno ciano. São os mesmos 18 desenhos e o “sem ícone”.
+- **Rolagem dos ajustes** — a tela de configurações voltou a rolar com o dedo. O que fica
+  preso é só a página por fora; as listas internas (ajustes, seções, alertas e Estúdio) rolam
+  de verdade.
+
+Se algo parecer grande demais, volte para 100% nos botões − e +: de 88% a 124% nada é
+cortado (medido nos dez cartões, nas três pontas).
 ### Onde fica tudo (caminhos)
 
 | O quê | Caminho |

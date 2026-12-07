@@ -27,16 +27,16 @@
   #board { position:absolute; top:0; left:0; width:1024px; height:600px; transform-origin:top left; z-index:1; }
   .app { position:relative; z-index:1; height:100%; padding:11px 13px; display:flex; flex-direction:column; gap:9px; }
 
-  header { display:flex; align-items:center; justify-content:space-between; height:36px; flex:0 0 auto; }
-  .brand { display:flex; align-items:center; gap:10px; }
-  .mark { width:30px; height:30px; border-radius:9px; object-fit:cover; display:block;
+  header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; row-gap:2px; flex:0 0 auto; }
+  .brand { display:flex; align-items:center; gap:10px; min-width:0; flex:0 1 auto; overflow:hidden; }
+  .mark { flex:0 0 auto; width:30px; height:30px; border-radius:9px; object-fit:cover; display:block;
     box-shadow:0 0 0 1px rgba(34,224,255,.35), 0 6px 18px rgba(21,92,255,.45); }
-  .title { display:flex; flex-direction:column; line-height:1.05; }
+  .title { display:flex; flex-direction:column; line-height:1.05; min-width:0; overflow:hidden; }
   .title b { font-size:16px; letter-spacing:.4px; font-style:italic; background:linear-gradient(90deg,#ffffff,#bfe9ff 55%,#6fe4ff);
     -webkit-background-clip:text; background-clip:text; color:transparent; }
   .title span { font-size:9.5px; letter-spacing:2.4px; text-transform:uppercase; color:#8d99bd; margin-top:2px; }
 
-  .status { display:flex; align-items:center; gap:9px; }
+  .status { display:flex; align-items:center; gap:8px; flex:0 0 auto; }
   .live { display:flex; align-items:center; gap:6px; font-size:10px; letter-spacing:1.6px; color:#8be8ff; text-transform:uppercase; }
   .dot { width:7px; height:7px; border-radius:50%; background:#22d3ee; animation:pulse 1.8s infinite; }
   @keyframes pulse { 0%{box-shadow:0 0 0 0 rgba(34,211,238,.6);} 70%{box-shadow:0 0 0 10px rgba(34,211,238,0);} 100%{box-shadow:0 0 0 0 rgba(34,211,238,0);} }
@@ -120,10 +120,23 @@
   .proc .track { grid-column:1 / -1; height:4px; border-radius:99px; background:rgba(255,255,255,.06); overflow:hidden; margin-top:-3px; }
   .proc .track i { display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,var(--p-proc,#6f8cff),var(--p-cpu,#22d3ee)); transition:width .5s; }
 
-  .views { display:flex; gap:3px; padding:3px; border-radius:999px; background:rgba(255,255,255,.045); border:1px solid rgba(255,255,255,.07); }
-  .views button { border:0; background:transparent; color:#8a95b8; font:600 10px/1 'Segoe UI',Roboto,sans-serif; letter-spacing:.4px;
-    padding:5px 11px; border-radius:999px; cursor:pointer; transition:.25s; }
-  .views button.on { color:#08070f; background:linear-gradient(120deg,#22d3ee,#6f8cff); box-shadow:0 3px 12px rgba(34,211,238,.35); }
+  /* ETAPA 19: a barra de abas virou a faixa de pilulas embaixo do titulo, como na referencia. */
+  .views { display:flex; gap:2px; padding:2px; border-radius:999px; background:rgba(255,255,255,.045);
+    border:1px solid rgba(255,255,255,.07); order:5; flex:0 0 auto; width:max-content; margin:1px auto 0; }
+  .views button { display:inline-flex; align-items:center; background:transparent; color:#8a95b8;
+    font:600 9.6px/1 'Segoe UI',Roboto,sans-serif; letter-spacing:.2px; border:1px solid transparent;
+    padding:3px 8px 3px 6px; border-radius:999px; cursor:pointer; transition:color .2s, background .2s, border-color .2s, box-shadow .2s; }
+  .views button + button { margin-left:1px; }
+  /* ETAPA 19: cada aba ganhou um icone; a ativa fica preenchida e o desenho clareia. */
+  .views button svg { width:12px; height:12px; margin-right:3px; flex:0 0 auto; fill:none; stroke:currentColor;
+    stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; opacity:.9; }
+  .views button { -webkit-tap-highlight-color:transparent; }
+  .views button:hover { color:#cfe0ff; }
+  .views button .vl { white-space:nowrap; }
+  .views button:active { color:#dffaff; background:rgba(34,211,238,.12); }
+  .views button.on { color:#071018; background:linear-gradient(120deg,#22d3ee,#6f8cff);
+    box-shadow:0 3px 12px rgba(34,211,238,.35), 0 0 0 1px rgba(180,240,255,.35) inset; }
+  .views button.on svg { opacity:1; }
   .hidden { display:none !important; }
   .sys .body { align-items:center; }
   .temp { display:flex; align-items:baseline; flex:0 0 auto; }
@@ -275,7 +288,7 @@
   .rates > * + * { margin-top:2px; }
   .rate > * + * { margin-left:6px; }
   .procs > * + * { margin-top:5px; }
-  .views button + button { margin-left:3px; }
+  .views button + button { margin-left:2px; }
   .cc > * + * { margin-top:5px; }
   .ptable > * + * { margin-top:19px; }
   .mini > * + * { margin-top:2px; }
@@ -380,23 +393,22 @@
   .app > * + * { margin-top:10px; }
 
   /* ---------------- HardwareHeader / navegação ---------------- */
-  header { height:44px; }
+  header { min-height:36px; }
   .brand > * + * { margin-left:11px; }
   .mark { width:32px; height:32px; border-radius:10px;
     box-shadow:0 0 0 1px rgba(34,211,238,.35), 0 0 22px rgba(34,211,238,.18), 0 8px 20px rgba(0,0,0,.5); }
   .title b { font-size:16.5px; letter-spacing:.5px; font-style:normal; font-weight:700;
     background:linear-gradient(92deg,#ffffff 0%,#d8f7ff 46%,#7fe6ff 100%);
     -webkit-background-clip:text; background-clip:text; color:transparent; }
-  .title .sub { display:flex; align-items:center; margin-top:3px; font-size:9px; color:var(--dim); letter-spacing:.9px; }
+  .title .sub { display:block; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; margin-top:3px; font-size:9px; color:var(--dim); letter-spacing:.9px; }
   .title .sub i { font-style:normal; margin:0 6px; color:rgba(138,154,192,.5); }
-  .title .sub span { white-space:nowrap; }
-  #host { color:#a9c3ee; letter-spacing:.6px; text-transform:uppercase; font-size:8.5px; }
-  #uptime { color:var(--muted); }
-
+  .title .sub span, .title .sub i { display:inline; white-space:nowrap; }
+  #host { color:#a9c3ee; letter-spacing:.6px; text-transform:uppercase; font-size:8.5px; max-width:96px; }
+  
   .status { align-items:center; gap:5px; flex:0 1 auto; min-width:0; justify-content:flex-end; }
   .views { padding:3px; border-radius:999px; background:rgba(12,20,36,.55);
     border:1px solid rgba(138,182,255,.12); box-shadow:inset 0 1px 0 rgba(255,255,255,.05); }
-  .views button { font:600 10px/1 'Segoe UI',Roboto,sans-serif; letter-spacing:.2px; padding:7px 5px;
+  .views button { font:600 9.6px/1 'Segoe UI',Roboto,sans-serif; letter-spacing:.2px; padding:3px 7px 3px 6px;
     color:#93a3c6; border-radius:999px; transition:color .18s, background .22s, box-shadow .22s; }
   .views button.on { color:#03121b; background:linear-gradient(115deg,#22d3ee 0%,#4f8bff 100%);
     box-shadow:0 4px 14px rgba(34,211,238,.28), inset 0 1px 0 rgba(255,255,255,.35); }
@@ -459,10 +471,29 @@
   .rate .u { font-size:10px; letter-spacing:.4px; color:var(--dim); }
   .kv { font-size:10.5px; color:var(--muted); }
   .kv b { color:#e6eeff; }
-  .temp { padding:2px 7px 2px 5px; border-radius:8px; background:rgba(34,211,238,.05);
-    border:1px solid rgba(34,211,238,.10); width:max-content; }
+  /* ETAPA 19: a memoria tem uma linha a mais (uso, livre e temperatura);
+     com o cabecalho novo ela precisa de 10px a menos entre as linhas. */
+  /* ETAPA 19: cartao estreito (2 colunas) nao cabe a pilula grande; ela fica
+     compacta ali e a temperatura ocupa o espaco que sobra. */
+  #c-gpu .temp { padding:2px 6px 2px 4px; flex:0 0 auto; }
+  #c-gpu .temp .ticon { width:calc(12px * var(--sv-fs,1)); height:calc(12px * var(--sv-fs,1)); margin-right:3px; }
+  #c-gpu .temp b { font-size:calc(17px * var(--sv-fs,1)); }
+  #c-gpu .temp i[data-tu] { font-size:calc(9.5px * var(--sv-fs,1)); }
+  #c-gpu .temp .tpw { display:none; }
+  body.fs-xl #c-gpu .ring, body.fs-xl #c-gpu .ring svg { width:60px; height:60px; }
+  #c-mem .body .col > * + * { margin-top:4px; }
+  #c-mem .body .col .spark { min-height:26px; height:26px; }
+  .temp { padding:3px 9px 3px 6px; border-radius:10px; background:rgba(34,211,238,.06);
+    border:1px solid rgba(34,211,238,.13); width:max-content; display:inline-flex; align-items:center; flex:0 0 auto; }
+  /* ETAPA 19: temperátura do cartão maior e em pílula, fácil de ler no tablet. */
+  .temp .ticon { width:calc(14px * var(--sv-fs,1)); height:calc(14px * var(--sv-fs,1)); flex:0 0 auto;
+    display:flex; align-items:center; justify-content:center; margin-right:4px; align-self:center; color:#7ff0e0; }
+  .temp .ticon svg { width:100%; height:100%; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .temp b { font:700 calc(19px * var(--sv-fs,1))/1 'Segoe UI',Roboto,sans-serif; letter-spacing:-.5px; }
+  .temp i[data-tu] { font-size:calc(10.5px * var(--sv-fs,1)); }
+  .temp .tpw { font-size:calc(10px * var(--sv-fs,1)); }
   .temp .ticon { color:#7fd8ea; font-weight:700; }
-  .temp b { font-size:15px; color:#8ff6e4; }
+  .temp b { font-size:calc(19px * var(--sv-fs,1)); color:#8ff6e4; }
   .temp.hot b { color:#ffbf90; } .temp.warm b { color:#ffd166; } .temp.crit b { color:#ff8080; }
   .temp.hot { border-color:rgba(255,150,80,.22); background:rgba(255,150,80,.06); }
   .temp.warm { border-color:rgba(251,191,36,.24); background:rgba(251,191,36,.06); }
@@ -647,7 +678,12 @@
   .morebtn { position:absolute; top:2px; right:4px; z-index:7; width:25px; height:25px; padding:0;
     display:flex; align-items:center; justify-content:center; border-radius:8px; cursor:pointer;
     color:#91a5c9; background:rgba(140,180,255,.06); border:1px solid rgba(138,182,255,.14);
-    font:700 14px/1 'Segoe UI',Roboto,sans-serif; }
+    }
+  .morebtn { transition:background .16s, color .16s, border-color .16s, box-shadow .16s; }
+  .morebtn svg { width:13px; height:13px; display:block; fill:none; stroke:currentColor; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round;
+    transition:transform .2s; }
+  .morebtn:active { background:rgba(34,211,238,.16); color:#dffaff; }
+  .card.exp .morebtn svg { transform:rotate(180deg); }
   .morebtn:active { background:rgba(34,211,238,.16); color:#dffaff; }
   .card.exp .morebtn { color:#dffaff; background:rgba(34,211,238,.18); border-color:rgba(34,211,238,.4); }
   .micro { margin-top:2px; font-size:9.5px; line-height:1.4; color:#8496bb; white-space:nowrap;
@@ -923,6 +959,21 @@
   .live .abadge { min-width:16px; height:16px; padding:0 4px; margin-left:6px; border-radius:99px; display:inline-grid; place-items:center;
     background:rgba(140,180,255,.08); border:1px solid rgba(140,180,255,.13); color:#8da4c8;
     font:700 7.5px/1 'Segoe UI',Roboto,sans-serif; letter-spacing:0; font-variant-numeric:tabular-nums; }
+  /* ETAPA 19: "ao vivo" virou selo único com o tempo ligado dentro dele (? mín no início). */
+  .live { padding:3px 9px 3px 8px; border-radius:999px; border:1px solid rgba(34,211,238,.24);
+    background:linear-gradient(180deg, rgba(34,211,238,.13), rgba(34,211,238,.04));
+    box-shadow:0 0 14px rgba(34,211,238,.12), 0 0 10px rgba(34,211,238,.10) inset;
+    font-size:8.6px; letter-spacing:.9px; transition:border-color .2s, color .2s, background .2s, box-shadow .2s; }
+  .live .lvsep { width:1px; height:11px; background:rgba(34,211,238,.28); flex:0 0 auto; }
+  .live span, .live b { white-space:nowrap; }
+  .live .lvtime { font-size:7.2px; letter-spacing:.2px; color:#8fd9f0; font-variant-numeric:tabular-nums; text-transform:none; font-weight:600; opacity:.92; }
+  .live .abadge { background:rgba(34,211,238,.16); border-color:rgba(34,211,238,.26); color:#d6fbff; }
+  .live.alarm { color:#ffd18a; border-color:rgba(251,191,36,.32); background:linear-gradient(180deg, rgba(251,191,36,.14), rgba(251,191,36,.04)); }
+  .live.alarm .lvsep { background:rgba(251,191,36,.32); }
+  .live.alarm .lvtime { color:#ffd68a; }
+  .live.crit { border-color:rgba(255,107,107,.34); background:linear-gradient(180deg, rgba(255,107,107,.15), rgba(255,107,107,.04)); }
+  .live.crit .lvsep { background:rgba(255,107,107,.34); }
+  .live.crit .lvtime { color:#ffb3b3; }
   .live.alarm { color:#ffd18a; }
   .live.alarm .dot { background:#fbbf24; animation:pulseWarn 1.9s infinite; }
   .live.alarm .abadge { background:rgba(251,191,36,.14); border-color:rgba(251,191,36,.28); color:#ffd68a; }
@@ -1407,7 +1458,7 @@
   /* escala do texto de todo o painel: --sv-fs vem do botão − / + (0,88 a 1,24) */
   .tag { font-size:calc(9px * var(--sv-fs,1)); }
   .kv { font-size:calc(10.5px * var(--sv-fs,1)); }
-  .temp b { font-size:calc(15px * var(--sv-fs,1)); }
+  .temp b { font-size:calc(19px * var(--sv-fs,1)); }
   .temp .tpw { font-size:calc(9px * var(--sv-fs,1)); }
   .temp .ss { font-size:calc(8px * var(--sv-fs,1)); }
   .micro { font-size:calc(7.8px * var(--sv-fs,1)); }
@@ -1706,6 +1757,19 @@
   .s8canvaswrap .cblk i { width:34px; height:34px; border-radius:8px 0 8px 0; touch-action:none; box-shadow:-1px -1px 0 rgba(4,16,26,.35); }
   .s8canvaswrap .cblk i::before { width:7px; height:7px; }
   .s8canvaswrap .cblk .dotx { position:absolute; left:5px; top:5px; width:4px; height:4px; border-radius:50%; background:var(--c); box-shadow:0 0 6px var(--c); }
+  /* ETAPA 19: ícone de cartão em ladrilho limpo, só o desenho e o nome — sem barra atrás. */
+  .s8themegrid .ic186 { display:flex; flex-direction:column; align-items:center; justify-content:center; padding:6px 2px 5px;
+    border-radius:9px; border-color:rgba(138,182,255,.13); background:rgba(140,180,255,.045); text-align:center;
+    transition:border-color .14s, background .14s, box-shadow .14s, color .14s; }
+  .s8themegrid .ic186 svg { order:-1; display:block; width:18px; height:18px; margin:0 0 4px; padding:0;
+    fill:none; stroke:#8fe6f5; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round; background:none; }
+  .s8themegrid .ic186 .tt { display:block; width:100%; font:600 7.6px/1.15 'Segoe UI',Roboto,sans-serif; letter-spacing:.2px;
+    color:#93a8c6; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .s8themegrid .ic186:active { background:rgba(34,211,238,.12); }
+  .s8themegrid .ic186.on { border-color:rgba(34,211,238,.55); background:linear-gradient(180deg, rgba(34,211,238,.16), rgba(34,211,238,.05));
+    box-shadow:0 0 0 1px rgba(34,211,238,.25), 0 0 14px rgba(34,211,238,.18) inset; }
+  .s8themegrid .ic186.on svg { stroke:#c9fbff; }
+  .s8themegrid .ic186.on .tt { color:#e6fbff; }
   .s8palette { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:4px; margin-top:7px; flex:0 0 auto; }
   .s8palette .stchip { margin:0; padding:6px 6px; min-height:28px; font-size:8.4px; justify-content:flex-start; overflow:hidden; white-space:nowrap; border-radius:7px; }
   .s8palette .stchip b { width:5px; height:5px; margin-right:5px; flex:0 0 auto; }
@@ -1826,7 +1890,7 @@
   body.light::after { background:radial-gradient(120% 100% at 50% 40%, transparent 60%, rgba(30,60,95,.10) 100%); }
   body.light .aurora { opacity:.24; filter:saturate(.5) brightness(1.18); }
   body.light .title b { background:none; color:#0d2b45; -webkit-text-fill-color:#0d2b45; text-shadow:none; }
-  body.light .title .sub, body.light #host, body.light #uptime { color:#4d6782; }
+  body.light .title .sub, body.light #host { color:#4d6782; }
   body.light #cpu-freq { color:#17314e; }
   body.light .title .sub i { color:rgba(20,50,80,.34); }
   body.light .views { background:rgba(255,255,255,.62); border-color:rgba(20,50,80,.13); box-shadow:0 2px 10px rgba(35,65,100,.08); }
@@ -1892,19 +1956,19 @@
       <img class="mark" src="logo-mark.png" alt="Snoop View">
       <div class="title">
         <b>Snoop View</b>
-        <div class="sub"><span>painel de performance</span><i>·</i><span id="host">—</span><i>·</i><span id="uptime">—</span></div>
+        <div class="sub"><span>painel de performance</span><i>·</i><span id="host">—</span></div>
       </div>
     </div>
     <div class="status">
-      <div class="views" id="views"><button data-v="0" class="on">painel</button><button data-v="1">detalhes</button><button data-v="2">sistema</button><button data-v="3">estúdio</button><button data-v="4">controles</button><button data-v="5">diagnóstico</button><button data-v="6">exportar</button></div>
-      <button class="live" id="alertOpen" type="button" title="central de alertas" aria-label="abrir central de alertas"><span class="dot"></span><span>ao vivo</span><b class="abadge" id="alertBadge">0</b></button>
+      
+      <button class="live" id="alertOpen" type="button" title="central de alertas" aria-label="abrir central de alertas"><span class="dot"></span><span>ao vivo</span><b class="abadge" id="alertBadge">0</b><span class="lvsep"></span><span class="lvtime" id="liveUp">—</span></button>
       <span class="clock" id="clock">--:--</span>
       <div class="fsgroup" id="fsGroup"><button type="button" id="fsMinus" title="diminuir o texto de todo o painel" aria-label="diminuir o texto">−</button><b id="fsVal">100%</b><button type="button" id="fsPlus" title="aumentar o texto de todo o painel" aria-label="aumentar o texto">+</button></div>
       <button class="hbtn" id="btnSet" title="configurações" aria-label="configurações"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
       <button class="hbtn" id="btnFull" title="tela cheia" aria-label="tela cheia"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
       <button class="hbtn" id="btnRest" title="modo descanso" aria-label="modo descanso"><svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></svg></button>
     </div>
-  </header>
+  <div class="views" id="views"><button data-v="0" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="12.5" rx="2.4"/><path d="M9 20.5h6M12 17v3.5"/></svg><span class="vl">painel</span></button><button data-v="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h10.5M4 17.5h13.5"/></svg><span class="vl">detalhes</span></button><button data-v="2"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/><path d="M10 3v3.5M14 3v3.5M10 17.5V21M14 17.5V21M3 10h3.5M3 14h3.5M17.5 10H21M17.5 14H21"/></svg><span class="vl">sistema</span></button><button data-v="3"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="3"/><circle cx="12" cy="13.5" r="3.2"/><path d="M8.5 7 9.8 4.6h4.4L15.5 7"/></svg><span class="vl">estúdio</span></button><button data-v="4"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h9M18 7.5h2M4 16.5h4M12.5 16.5H20"/><circle cx="15.5" cy="7.5" r="2.2"/><circle cx="9.5" cy="16.5" r="2.2"/></svg><span class="vl">controles</span></button><button data-v="5"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12.5h3.6l2.3-6.2 3.6 12 2.6-5.8H21"/></svg><span class="vl">diagnóstico</span></button><button data-v="6"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10.5M8 10.8l4 4 4-4M5 19.5h14"/></svg><span class="vl">exportar</span></button></div></header>
 
   <div id="alerts"></div>
 
@@ -2659,7 +2723,13 @@
     var d = document.getElementById('views');
     if (d) {
       var LABS = ['painel', 'detalhes', 'sistema', 'estúdio', 'controles', 'diagnóstico', 'exportar'];
-      for (var i = 0; i < d.children.length && i < LABS.length; i++) d.children[i].textContent = t(LABS[i]);
+      for (var i = 0; i < d.children.length && i < LABS.length; i++) {
+        // ETAPA 19: as abas agora tem icone; o idioma troca so o rotulo e nunca
+        // reescreve o botao inteiro (era isso que apagava o desenho).
+        var bb = d.children[i], lab = bb.querySelector('.vl');
+        if (lab) { lab.textContent = t(LABS[i]); bb.title = t(LABS[i]); }
+        else bb.textContent = t(LABS[i]);
+      }
     }
     var b = document.getElementById('btnSet'); if (b) b.title = t('configurações');
     var f = document.getElementById('btnFull'); if (f) f.title = t('tela cheia');
@@ -2975,6 +3045,14 @@
     var u = ['B', 'KB', 'MB', 'GB', 'TB'], i = 0, v = b || 0;
     while (v >= 1024 && i < u.length - 1) { v /= 1024; i++; }
     return nf.format(v) + ' ' + u[i];
+  }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function upShort(s) {
+    var m = Math.floor(s / 60);
+    if (m < 1) return 'agora';
+    if (m < 60) return m + ' min';
+    if (m < 1440) return Math.floor(m / 60) + 'h ' + pad2(m % 60) + 'm';
+    return Math.floor(m / 1440) + 'd ' + Math.floor(m % 1440 / 60) + 'h';
   }
   function upTime(s) {
     var d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
@@ -3393,7 +3471,8 @@
           var btn = document.createElement('button');
           btn.className = 'morebtn'; btn.type = 'button';
           btn.setAttribute('data-exp', k); btn.setAttribute('aria-label', 'expandir indicadores');
-          btn.innerHTML = '⌄';
+          // ETAPA 19: seta desenhada no lugar do "v", com cantos macios e muda de sentido ao abrir.
+          btn.innerHTML = '<svg viewBox="0 0 24 24"><path d="M6 9.2 12 15.2 18 9.2"></path></svg>';
           btn.addEventListener('click', function (ev) {
             ev.stopPropagation(); toggleMore(k);
           });
@@ -4321,6 +4400,26 @@
     }
     return true;
   }
+  // ETAPA 19: livre para dois blocos ao mesmo tempo (troca de lugar no estudio).
+  function freeAt2(L, skip1, skip2) {
+    if (!layoutOk(L)) return false;
+    for (var i = 0; i < KINDS.length; i++) {
+      var o = KINDS[i];
+      if (o === skip1 || o === skip2 || !cfg.cards[o]) continue;
+      if (overlaps(L, cfg.layout[o] || DEF3[o])) return false;
+    }
+    return true;
+  }
+  function findFree2(w, h, skip1, skip2) {
+    var step = cfg.grid.snap === 2 ? 2 : 1;
+    for (var y = 1; y + h - 1 <= 6; y += step) {
+      for (var x = 1; x + w - 1 <= 12; x += step) {
+        var L = [x, y, w, h];
+        if (freeAt2(L, skip1, skip2)) return L;
+      }
+    }
+    return null;
+  }
   function freeCells() {
     var used = 0;
     for (var i = 0; i < KINDS.length; i++) {
@@ -4483,10 +4582,17 @@
         var hs = hits(k, cur);
         if (!hs.length) cfg.layout[k] = cur;
         else if (hs.length === 1) {
-          var o = hs[0], ol = (cfg.layout[o] || DEF3[o]).slice();
-          if (ol[2] === start[2] && ol[3] === start[3]) {
-            cfg.layout[o] = start.slice(); cfg.layout[k] = cur;
-          } else bad = true;
+          // ETAPA 19: o bloco de baixo cede o lugar; se ele nao couber na area
+          // que ficou vazia, vai para o primeiro espaco livre do mesmo tamanho.
+          var o = hs[0], ol = (cfg.layout[o] || DEF3[o]).slice(), vai = false;
+          var cand = [start[0], start[1], ol[2], ol[3]];
+          if (freeAt2(cand, k, o)) { cfg.layout[o] = cand; vai = true; }
+          else {
+            var spot = findFree2(ol[2], ol[3], k, o);
+            if (spot) { cfg.layout[o] = spot; vai = true; }
+          }
+          if (vai) { cfg.layout[k] = cur; bad = false; }
+          else bad = true;
         } else bad = true;
       }
       if (bad) {
@@ -4655,9 +4761,9 @@
     var cp = el('stIconCard');
     if (cp) cp.textContent = (LABEL[k] || k) + ' · ' + (cur === 'none' ? 'sem ícone' : cur);
     for (i = 0; i < CICONS.length; i++) {
-      h += '<button type="button" class="s8theme' + (CICONS[i].k === cur ? ' on' : '') + '" data-ic="' + CICONS[i].k + '" title="' + esc(CICONS[i].t) + '">' +
-        '<i style="background:rgba(34,211,238,.10)"><span style="display:block;width:15px;height:15px;margin:0 auto;color:#6ff0ff">' +
-        '<svg viewBox="0 0 24 24" style="width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round">' + (ICON_PATH[CICONS[i].k] || '') + '</svg></span></i>' + esc(CICONS[i].t) + '</button>';
+      h += '<button type="button" class="s8theme ic186' + (CICONS[i].k === cur ? ' on' : '') + '" data-ic="' + CICONS[i].k + '" title="' + esc(CICONS[i].t) + '">' +
+        '<span class="tt">' + esc(CICONS[i].t) + '</span>' +
+        '<svg viewBox="0 0 24 24">' + (ICON_PATH[CICONS[i].k] || '') + '</svg></button>';
     }
     box.innerHTML = h;
   }
@@ -5399,7 +5505,9 @@
       if (window.SYS) SYS.onData(d);
 
       setTxt('host', d.host);
-      setTxt('uptime', 'ligado ' + upTime(d.uptime));
+      // ETAPA 19: o tempo ligado agora mora no selo "ao vivo". No canto do nome fica
+      // só a contagem em minutos, curta: nada se cruza com as abas do meio.
+      setTxt('liveUp', upShort(d.uptime));
       setTxt('clock', new Date().toLocaleTimeString('pt-BR'));
 
       if (view === 0) paintCards(d);
@@ -10202,16 +10310,17 @@
   // tela inteira rolar junto; o painel fixo saia da vista e parecia erro.
   // O painel agora nao repassa a rolagem e, se algo rolar por fora desse
   // quadro, a posicao volta sozinha. Nada e reescrito no conteudo.
-  var SCROLLERS = '.setpane, .setrail, .s8pane, .acRulesPane, .acHistoryPane, #app, #board';
+  // ETAPA 19: so o quadro da pagina e contido aqui. As listas internas
+  // (ajustes, secoes, alertas, estudio) rolam de verdade e nao podem ser zeradas.
+  var SCROLLERS = '#app, #board';
   var scrollers = [];
   var busy = false;
   function keepScrolled() {
     if (busy) return;
     var box = document.getElementById('v8');
     if (!box || box.className.indexOf('hidden') >= 0) return;
-    var nuts = [document.scrollingElement, document.body];
-    var nodes = box.querySelectorAll(SCROLLERS);
-    for (var i = 0; i < nodes.length; i++) nuts.push(nodes[i]);
+    // so o que e da pagina; nada de mexer no scroll das listas internas
+    var nuts = [document.scrollingElement, document.body, document.getElementById('app'), document.getElementById('board')];
     busy = true;
     for (var j = 0; j < nuts.length; j++) {
       var n = nuts[j];
@@ -10225,7 +10334,7 @@
     var list = [window, document, document.body];
     var box = document.getElementById('v8');
     if (box) list.push(box);
-    var extra = document.querySelectorAll('.setbody, .s8body, .setrail, .setpane, .setcard, .s8pane');
+    var extra = document.querySelectorAll('.setbody, .s8body, .setcard');
     for (var i = 0; i < extra.length; i++) list.push(extra[i]);
     for (var j = 0; j < list.length; j++) {
       var n = list[j];

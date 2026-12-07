@@ -1083,3 +1083,75 @@ O Snoop View é um app de bandeja (sem janela principal); o navegador do tablet 
 - Caminho do aplicativo:
   `C:\Users\xsnoo\OneDrive\Área de Trabalho\Tab3-SM-T211\SnoopView\SnoopView.exe`.
   Tablet: `http://192.168.1.240:8090/`.
+
+## Etapa 19 — abas em pílula, cards que trocam de lugar e temperatura maior
+
+### O que mudou
+
+- `www\index.html`, cabeçalho: a barra de abas saiu de dentro de `.status` e virou a segunda
+  linha do `<header>` (`order:5; flex:0 0 auto; width:max-content; margin:1px auto 0`). Com
+  sete abas, relógio, zoom e três botões, a linha única passava a precisar de 889 px em
+  776 px disponíveis — o `.status` encolhia e a barra invadia o nome. Duas linhas resolvem
+  sem apertar nenhum rótulo: o cabeçalho fecha em **63 px** (32 do título + 2 + 28 da faixa).
+- Cada aba ganhou um desenho SVG de 12 px e um `<span class="vl">` com o rótulo; a ativa é
+  preenchida com o gradiente ciano/azul e o desenho clareia. A faixa mede **497 px** em
+  português e inglês (centrada em 263..760) e **528 px** em 124% (247..776).
+- `.status` recebeu `flex:0 0 auto`, o `.brand` `min-width:0; overflow:hidden`, o subtítulo
+  `text-overflow:ellipsis` e o `#host` um teto de 96 px: nada mais se cruza, e o que sobra
+  aparece com reticências em vez de empurrar a linha.
+- `applyLangDom()` troca só o texto de `.vl` e o `title`; antes escrevia `textContent` no
+  botão inteiro e apagava o desenho ao trocar de idioma.
+- Ícone de cartão (`renderIcons()`): o botão virou `<span class="tt">` + `<svg>` e a barra
+  `<i>` que fazia o fundo saiu. A grade `.s8themegrid .ic186` ficou em coluna, desenho de
+  18 px com traço 1,75, nome de 7,6 px em uma linha e o escolhido com anel ciano
+  (`border-color` a 55% e brilho interno).
+- Temperatura: `.temp` virou pílula `inline-flex` (fundo ciano a 6%, borda a 13%, raio 10 px)
+  com termômetro de 14 px, valor em **19 px** (era 15), unidade 10,5 px e watts 10 px, tudo
+  multiplicado por `--sv-fs`. No cartão de 2 colunas (`#c-gpu`) a pílula é compacta — 17 px,
+  termômetro de 12 px, sem watts — e, em 124%, o anel cai para 60 px; era o único ponto em
+  que o valor grande era cortado pela borda do cartão.
+- Seta: o `v` do `.morebtn` virou `<svg>` de 13 px com traço 2,2 e cantos redondos;
+  `.card.exp .morebtn svg` gira 180° ao abrir.
+- Estúdio: `onUp()` ganhou troca de lugar. Sem card no caminho, o bloco pousa; com um card,
+  tenta `cand = [start[0], start[1], ol[2], ol[3]]` em `freeAt2()` — a troca preserva o
+  tamanho do outro; se não couber, `findFree2()` procura o primeiro vão do mesmo tamanho.
+  Dois ou mais cards no caminho: recusa, o bloco volta e aparece o aviso, sem perder o layout.
+- Rolagem: `SCROLLERS` passou a ser só `#app, #board`; `keepScrolled()` zera apenas
+  `document.scrollingElement`, `body`, `#app` e `#board`; `bindScrollGuard()` protege
+  `.setbody`, `.s8body` e `.setcard` (antes incluía `.setrail`, `.setpane` e `.s8pane`, e
+  zerava a rolagem das listas — era isso que travava a rolagem dos ajustes).
+- `#c-mem .body .col > * + *` ficou em 4 px e o spark em 26 px: a memória tem uma linha a
+  mais e, com o cabeçalho 27 px mais alto, era o único cartão a estourar (161 > 159).
+  Medido: coluna em 120/120 px a 100%, 122/122 a 88% e 115/115 a 124%.
+- `App.cs`: **3.1.0 / etapa 19**. Nenhuma rota, JSON ou campo novo: `/api/live`,
+  `/api/history`, `/api/config` e `/api/system` seguem com o mesmo contrato.
+
+### Verificação medida
+
+- Sintaxe: **9 scripts, 0 erros** (`check-syntax.js`); `www\index.html` com **635.237 B**.
+- Rolagem dos ajustes com toque de verdade (`Input.dispatchTouchEvent`, 8 passos): a lista
+  parou em **top 223** (antes da correção ficava em 3 — o vigia zerava a cada evento).
+- Estúdio com toque de verdade: `net` saiu de `[1,5,4,2]` para `[3,5,4,2]` e `alerts` de
+  `[5,5,4,2]` para `[1,5,4,2]`, os dois mantendo 4 × 2; o arrasto por ponteiro e a alça
+  (puxada de −90 px) continuam funcionando.
+- Zoom 88%, 100% e 124%: os dez cartões com estouro **0** (`bad: ok`) e a página fechando em
+  **1024×600**; o cabeçalho fica em 63 px nas três pontas e a faixa de abas continua centrada.
+- Idiomas: `pt` → painel|detalhes|sistema|estúdio|controles|diagnóstico|exportar;
+  `en` → panel|details|system|studio|controls|diagnosis|export; `es` → panel|detalles|sistema|
+  estudio|controles|diagnóstico|exportar — nos três, os sete SVG continuam no lugar.
+- Sete telas abertas uma a uma com o console limpo: **0 erros**, nenhuma com corte lateral;
+  o Estúdio fica 9 px acima do limite (a dica do rodapé), sem esconder o canvas.
+- `/api/system`: `"app":{"version":"3.1.0","stage":"19"}`; `/api/live` 200 com 8.601 B,
+  `/api/history` 200 com 41.605 B e a página 200 com 635.237 B.
+- `SnoopView.exe` **3.1.0 / etapa 19**, 193.536 B, SHA-256
+  `CEA193807F66EFFCBDE4CBD01CF8DD770E4F2AB65755BDA169E061FD8E03DC17`; `www\index.html`
+  635.237 B, SHA-256 `9FAE89275CF1F35B3F7BA04A9E83BF54147BF4CE3FCD868CD21B7828E3C50D81`.
+- Portátil sincronizado (`SnoopView.exe` e `www\index.html` iguais aos do app), `LEIA-ME.txt`
+  com a seção da etapa 19 e ZIP com **44 entradas**, 6.732.332 B, SHA-256
+  `B94EB019668AF46C27461BCFFB487C4BB782E7C44BBFAEE49125A4D429CDAB3E`.
+- Backups: `Backups\SnoopView-3.0.0-etapa18.exe` e `Backups\index-3.0.0-etapa18.html`
+  (os anteriores), `Backups\SnoopView-3.1.0-etapa19.exe` e
+  `Backups\index-3.1.0-etapa19.html` (os desta etapa).
+- Caminho do aplicativo:
+  `C:\Users\xsnoo\OneDrive\Área de Trabalho\Tab3-SM-T211\SnoopView\SnoopView.exe`.
+  Tablet: `http://192.168.1.240:8090/`.
