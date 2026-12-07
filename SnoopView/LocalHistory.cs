@@ -145,9 +145,11 @@ namespace SnoopMon
         {
             try
             {
-                File.WriteAllText(Path.Combine(dir, "settings.txt"),
-                    "retention=" + retentionDays.ToString(CultureInfo.InvariantCulture) + "\r\n" +
-                    "sample=" + sampleSeconds.ToString(CultureInfo.InvariantCulture) + "\r\n", new UTF8Encoding(false));
+                string f = Path.Combine(dir, "settings.txt");
+                string text = "retention=" + retentionDays.ToString(CultureInfo.InvariantCulture) + "\r\n" +
+                    "sample=" + sampleSeconds.ToString(CultureInfo.InvariantCulture) + "\r\n";
+                string err;
+                if (!Integrity.AtomicText(f, text, out err)) File.WriteAllText(f, text, new UTF8Encoding(false));
             }
             catch { }
         }

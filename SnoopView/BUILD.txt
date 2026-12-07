@@ -9,7 +9,7 @@ Requisito: .NET Framework 4.8 instalado (Windows 10/11 ja tem).
    & "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe ^
      /out:SnoopView.new.exe /win32icon:icon.ico ^
      /r:System.Drawing.dll /r:System.Windows.Forms.dll /r:System.Management.dll /r:System.Core.dll ^
-     App.cs LocalHistory.cs Export.cs Settings.cs
+     App.cs LocalHistory.cs Export.cs Settings.cs Sensors.cs Integrity.cs
 
 3. Substitua o executavel:
 
@@ -40,6 +40,8 @@ O QUE E GERADO EM TEMPO DE EXECUCAO
 - history\settings.txt          retencao=N, amostra=Ns, inicio=N, balao=N e formato=csv|json|html
 - history\eventos.log           ultimas 60 linhas do que o app aplicou (configuracoes, historico)
 - history\export.txt            pasta escolhida para exportar (folder=...)
+- history\integridade.txt       SHA-256 e tamanho dos arquivos locais (manifesto)
+- history\recuperados\          copia do config invalido e ultimo backup valido
 - se a pasta do exe nao for gravavel, o historico vai para %LOCALAPPDATA%\SnoopView\history
 - o historico da central tecnica continua em memoria (1 amostra/s, ate 24 h) e zera ao
   fechar; o historico local e separado, persistente e gravado a cada 30 s
@@ -68,7 +70,7 @@ CENTRAL DE DIAGNOSTICO (ETAPA 07)
 - marcar analisado fica no localStorage sv.diag.v1, separado por periodo e por id
 - a central nao executa reparo, limpeza, overclock, troca de ventoinha ou encerramento
   de processo; a analise e apenas informativa e a lista de processos e somente leitura
-- AppStage em App.cs deve ser "11" para a versao aparecer no /api/system
+- AppStage em App.cs deve ser "12" para a versao aparecer no /api/system
 
 ESTUDIO VISUAL (ETAPA 08)
 - dez widgets: os seis cartoes originais + relogio, temperaturas, graficos e alertas;
@@ -156,6 +158,32 @@ CONTROLES E CONFIGURACOES (ETAPA 11)
 - /api/app/log devolve as ultimas 12 linhas de eventos.log para a tela de configuracao
 - BUILD: Settings.cs entrou na lista de arquivos; sem System.Windows.Forms novo fora da
   bandeja; /api/live e /api/history nao mudaram de contrato
+
+ARQUITETURA OFFLINE E INTEGRIDADE (ETAPA 12)
+- o painel nao depende de internet, CDN, login, conta externa ou telemetria: HTML, imagens,
+  CSS e JavaScript sao servidos pelo proprio app em www\, sem uma unica URL externa
+- Content-Security-Policy em todas as respostas (HTML e JSON): default-src 'self', sem iframe,
+  sem object, sem form-action e sem base-uri externos; X-Content-Type-Options, Referrer-Policy
+  e Permissions-Policy tambem sao enviados
+- configuracoes: www\config.json, com leitura validada; POST /api/config recusa corpo que nao
+  seja objeto JSON e grava por arquivo temporario + File.Replace (nunca deixa arquivo pela metade)
+- se o config.json chegar invalido, o app guarda a copia em history\recuperados\config-<data>.json
+  e restaura history\recuperados\config-ultimo.json; sem backup valido, escreve {} e segue
+- manifesto local em history\integridade.txt (SHA-256 + tamanho do config e de app/settings/export);
+  na inicializacao o app compara e registra em history\eventos.log o que mudou fora do aplicativo
+- /api/integrity (somente leitura) devolve arquivos, hashes, historico conferido, links externos,
+  estado do CSP e cinco verificacoes (json, manifesto, historico, offline, gravacao)
+- /api/sensors (somente leitura) devolve cada leitura com id, categoria, nome, valor, unidade,
+  fonte, dispositivo, timestamp, idade, estado e ttl; campos extras: est e note
+- estados explicitos: ok, estimated (valor calculado, mostrado com ~), stale (ultima leitura
+  conhecida, com idade), unavailable (sensor ausente ou sem resposta) e warming (primeiro ciclo)
+- valor ausente e null, nunca 0; zero real continua 0; sensor que para de responder vira stale e,
+  depois do ttl, unavailable, sem derrubar a coleta nem o restante da tela
+- a interface continua lendo /api/live (que ganhou apenas o resumo aditivo sensor e cpu.mhzEst) e
+  /api/history sem mudanca de contrato; a tela de configuracoes ganhou a 13a secao Offline
+- a mesma leitura tambem alimenta a secao Offline: toque no rotulo sensores do cartao Temperaturas
+- nenhuma biblioteca essencial e carregada da internet; as DLLs de sensor continuam locais e, se
+  faltarem, o app abre e cada leitura afetada aparece como indisponivel (nunca como normal)
 
 VERSAO PORTATIL
 A pasta SnoopView-Portatil\ (e o zip) e a mesma coisa com o arquivo portatil.flag

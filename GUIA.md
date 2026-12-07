@@ -256,6 +256,38 @@ para ligar e desligar; o botão mostra quantas estão marcadas.
 - O arquivo é gerado na hora: os números são os do histórico guardado (amostras de 30 s) e os
   da leitura no momento do toque (hardware, processos e alertas).
 
+### Offline, integridade e sensores (Etapa 12)
+O Snoop View não precisa de internet para funcionar: o painel, as imagens e todo o código são
+servidos pelo próprio PC. Não há login, conta, CDN, telemetria nem envio de dados para fora —
+o tablet só conversa com o endereço do PC na rede local.
+
+Para conferir isso a qualquer momento, toque no rótulo **sensores** no canto do cartão
+**Temperaturas** (ou abra a engrenagem e escolha **Offline**). A tela mostra:
+
+- **Internet / CDN:** quantos links externos existem no HTML (o esperado é **0**) e se a
+  política de segurança do navegador está ativa.
+- **Configuração e histórico:** se `www\config.json` está válido, quantas linhas do histórico
+  foram conferidas, se a gravação atômica está funcionando e quantas recuperações já ocorreram.
+- **Sensores:** quantos estão com leitura real, estimada, desatualizada ou indisponível. Cada
+  leitura carrega identificador, categoria, nome, valor, unidade, fonte, horário, estado e
+  dispositivo; a lista mostra o que não está normal agora.
+- **Arquivos locais:** SHA-256 curto e estado de cada arquivo (config, preferências, histórico e
+  pasta de exportação). O botão **verificar agora** refaz a conferência.
+
+Os estados são explícitos e nunca se confundem:
+
+| Estado | Significado |
+|---|---|
+| `ok` | leitura real e recente |
+| `≈ estimado` | valor calculado (por exemplo, clock pela média dos núcleos), não é leitura direta |
+| `há N s` | o sensor parou de responder; o último valor conhecido continua visível com a idade |
+| `sem sensor` | o hardware não oferece a leitura ou ela não respondeu; o valor fica vazio, nunca `0` |
+
+Zero real continua zero. Se uma DLL de sensor for apagada, o app abre normalmente e apenas as
+leituras afetadas aparecem como indisponíveis; o restante do painel continua atualizando. As
+preferências e o histórico ficam no PC e continuam lá depois de reiniciar. Para recuperar um
+`config.json` danificado, o app guarda a cópia em `history\recuperados\` e restaura o último
+backup válido sozinho.
 ### Editar o visual
 O layout é um HTML só: `SnoopView\www\index.html`. Salve o arquivo e aperte F5 no
 navegador — não precisa recompilar. O executável só muda se você editar `App.cs`

@@ -71,7 +71,9 @@ namespace SnoopMon
             try
             {
                 if (settingsPath == null || settingsPath.Length == 0) return;
-                File.WriteAllText(settingsPath, "folder=" + folder + "\r\n", new UTF8Encoding(false));
+                string text = "folder=" + folder + "\r\n";
+                string err;
+                if (!Integrity.AtomicText(settingsPath, text, out err)) File.WriteAllText(settingsPath, text, new UTF8Encoding(false));
             }
             catch { }
         }

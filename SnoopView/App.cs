@@ -18,8 +18,8 @@ namespace SnoopMon
 {
     static class Program
     {
-        public const string AppVersion = "2.3.0";
-        public const string AppStage = "11";
+        public const string AppVersion = "2.4.0";
+        public const string AppStage = "12";
         public static DateTime StartedAt = DateTime.Now;
         public static Action SettingsChanged;
 
@@ -44,6 +44,7 @@ namespace SnoopMon
         public double[] Cores = new double[0];
         public double[] CoreMhz = new double[0];
         public double CpuMhz, CpuMhzMin, CpuMhzMax, CpuBaseMhz;
+        public bool CpuMhzEst;
         public int CpuPhys, CpuThreads;
         public double MemPercent, MemUsed, MemTotal;
         public double MemFree, MemCached = -1, MemCommitted = -1, MemCommitLimit = -1;
@@ -1564,7 +1565,7 @@ namespace SnoopMon
                 double coreAvg;
                 var cm = pdh.ReadCoreMhz(out coreAvg);
                 if (cm.Length > 0) m.CoreMhz = cm;
-                if (m.CpuMhz <= 0 && coreAvg > 0) m.CpuMhz = coreAvg;
+                if (m.CpuMhz <= 0 && coreAvg > 0) { m.CpuMhz = coreAvg; m.CpuMhzEst = true; }
                 pdh.ReadDiskIo(out m.DiskRead, out m.DiskWrite);
 
                 ulong totalRam, availRam;
@@ -1650,6 +1651,7 @@ namespace SnoopMon
             m.SampleMs = sw.Elapsed.TotalMilliseconds;
             Last = m;
             LastAt = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            SensorHub.Publish(m, LastAt, AppSettings.CollectMs, samples == 0);
             History.Add(m, LastAt);
             Local.Add(m, LastAt);
             if (samples++ > 0)
@@ -1837,6 +1839,9 @@ namespace SnoopMon
 
     public class HttpServer
     {
+        // ETAPA 12: o painel so carrega recursos deste PC. Nada de CDN, fonte
+        // externa, script remoto ou iframe. A politica vale para toda resposta.
+        public const string Csp = "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; font-src 'self' data:; object-src 'none'; frame-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
         readonly Sampler sampler;
         readonly int port;
         HttpListener listener;
@@ -1934,7 +1939,18 @@ namespace SnoopMon
             byte[] data = Encoding.UTF8.GetBytes(json ?? "{}");
             ctx.Response.ContentType = "application/json; charset=utf-8";
             ctx.Response.Headers["Cache-Control"] = "no-store";
+            Secure(ctx);
             ctx.Response.OutputStream.Write(data, 0, data.Length);
+        }
+
+        // cabecalhos de seguranca: o painel roda isolado nesta rede, sem
+        // permissao de abrir nada externo.
+        static void Secure(HttpListenerContext ctx)
+        {
+            try { ctx.Response.Headers["Content-Security-Policy"] = Csp; } catch { }
+            try { ctx.Response.Headers["X-Content-Type-Options"] = "nosniff"; } catch { }
+            try { ctx.Response.Headers["Referrer-Policy"] = "no-referrer"; } catch { }
+            try { ctx.Response.Headers["Permissions-Policy"] = "geolocation=(), camera=(), microphone=()"; } catch { }
         }
 
         static Dictionary<string, string> ParseForm(string body)
@@ -2066,6 +2082,7 @@ namespace SnoopMon
                             byte[] data = Encoding.UTF8.GetBytes(Snapshot.ToJson(sampler));
                             ctx.Response.ContentType = "application/json; charset=utf-8";
                             ctx.Response.Headers["Cache-Control"] = "no-store";
+                            Secure(ctx);
                             ctx.Response.OutputStream.Write(data, 0, data.Length);
                         }
                         else if (path == "/api/system")
@@ -2073,13 +2090,23 @@ namespace SnoopMon
                             byte[] data = Encoding.UTF8.GetBytes(SystemApi.ToJson(sampler));
                             ctx.Response.ContentType = "application/json; charset=utf-8";
                             ctx.Response.Headers["Cache-Control"] = "no-store";
+                            Secure(ctx);
                             ctx.Response.OutputStream.Write(data, 0, data.Length);
+                        }
+                        else if (path == "/api/sensors")
+                        {
+                            SendJson(ctx, SensorHub.ToJson());
+                        }
+                        else if (path == "/api/integrity")
+                        {
+                            SendJson(ctx, Integrity.CheckJson());
                         }
                         else if (path == "/api/processes")
                         {
                             byte[] data = Encoding.UTF8.GetBytes(ProcessApi.ToJson(sampler));
                             ctx.Response.ContentType = "application/json; charset=utf-8";
                             ctx.Response.Headers["Cache-Control"] = "no-store";
+                            Secure(ctx);
                             ctx.Response.OutputStream.Write(data, 0, data.Length);
                         }
                         else if (path == "/api/history")
@@ -2091,6 +2118,7 @@ namespace SnoopMon
                             byte[] data = Encoding.UTF8.GetBytes(HistoryApi.ToJson(sampler.History, range, series));
                             ctx.Response.ContentType = "application/json; charset=utf-8";
                             ctx.Response.Headers["Cache-Control"] = "no-store";
+                            Secure(ctx);
                             ctx.Response.OutputStream.Write(data, 0, data.Length);
                         }
                         else if (path == "/api/local/status")
@@ -2248,6 +2276,7 @@ namespace SnoopMon
                             byte[] res = Encoding.UTF8.GetBytes(ok ? "{\"ok\":true}" : "{\"ok\":false}");
                             ctx.Response.ContentType = "application/json; charset=utf-8";
                             ctx.Response.Headers["Cache-Control"] = "no-store";
+                            Secure(ctx);
                             ctx.Response.OutputStream.Write(res, 0, res.Length);
                         }
                         else if (path == "/api/config")
@@ -2259,11 +2288,22 @@ namespace SnoopMon
                                 using (var rd = new StreamReader(ctx.Request.InputStream, Encoding.UTF8))
                                     body = rd.ReadToEnd();
                                 if (body.Length > 65536) body = body.Substring(0, 65536);
-                                File.WriteAllText(cfgFile, body, Encoding.UTF8);
-                                byte[] ok = Encoding.UTF8.GetBytes("{\"ok\":true}");
-                                ctx.Response.ContentType = "application/json; charset=utf-8";
-                                ctx.Response.Headers["Cache-Control"] = "no-store";
-                                ctx.Response.OutputStream.Write(ok, 0, ok.Length);
+                                if (!Integrity.JsonObjectOk(body))
+                                {
+                                    SendJson(ctx, "{\"ok\":false,\"error\":\"configuracao invalida: envie um objeto JSON\"}", 400);
+                                }
+                                else
+                                {
+                                    string err;
+                                    if (!Integrity.WriteConfig(cfgFile, body, out err))
+                                    {
+                                        SendJson(ctx, "{\"ok\":false,\"error\":\"nao foi possivel gravar a configuracao\"}", 500);
+                                    }
+                                    else
+                                    {
+                                        SendJson(ctx, "{\"ok\":true}");
+                                    }
+                                }
                             }
                             else
                             {
@@ -2271,6 +2311,7 @@ namespace SnoopMon
                                 byte[] data = Encoding.UTF8.GetBytes(body);
                                 ctx.Response.ContentType = "application/json; charset=utf-8";
                                 ctx.Response.Headers["Cache-Control"] = "no-store";
+                                Secure(ctx);
                                 ctx.Response.OutputStream.Write(data, 0, data.Length);
                             }
                         }
@@ -2284,6 +2325,7 @@ namespace SnoopMon
                                 byte[] data = File.ReadAllBytes(file);
                                 ctx.Response.ContentType = rel.EndsWith(".html") ? "text/html; charset=utf-8" : "application/octet-stream";
                                 ctx.Response.Headers["Cache-Control"] = "no-store";
+                                if (rel.EndsWith(".html")) Secure(ctx);
                                 ctx.Response.OutputStream.Write(data, 0, data.Length);
                             }
                         }
@@ -2428,7 +2470,7 @@ namespace SnoopMon
             var sb = new StringBuilder();
             sb.Append("{\"host\":\"").Append(E(Environment.MachineName)).Append("\",\"uptime\":").Append(N(m.Uptime))
               .Append(",\"ts\":").Append(s.LastAt);
-            sb.Append(",\"cpu\":{\"total\":").Append(N(m.CpuTotal)).Append(",\"mhz\":").Append(N(m.CpuMhz)).Append(",\"cores\":[");
+            sb.Append(",\"cpu\":{\"total\":").Append(N(m.CpuTotal)).Append(",\"mhz\":").Append(N(m.CpuMhz)).Append(",\"mhzEst\":").Append(m.CpuMhzEst ? "true" : "false").Append(",\"cores\":[");
             for (int i = 0; i < m.Cores.Length; i++) { if (i > 0) sb.Append(','); sb.Append(N(m.Cores[i])); }
             sb.Append("],\"cmhz\":[");
             for (int i = 0; i < m.CoreMhz.Length; i++) { if (i > 0) sb.Append(','); sb.Append(N(m.CoreMhz[i])); }
@@ -2520,6 +2562,7 @@ namespace SnoopMon
             sb.Append(",\"history\":{\"cpu\":").Append(Arr(s.CpuHist)).Append(",\"mem\":").Append(Arr(s.MemHist))
               .Append(",\"gpu\":").Append(Arr(s.GpuHist)).Append(",\"net\":").Append(Arr(s.NetHist))
               .Append(",\"tcp\":").Append(Arr(s.CpuTempHist)).Append(",\"tgp\":").Append(Arr(s.GpuTempHist)).Append("}");
+            sb.Append(",\"sensor\":").Append(SensorHub.SummaryJson());
             sb.Append('}');
             return sb.ToString();
         }
@@ -3172,6 +3215,7 @@ namespace SnoopMon
             sampler.Sample();
 
             try { AppSettings.Init(sampler.Local.Dir); } catch { }
+            try { Integrity.Init(sampler.Local.Dir); } catch { }
             collectMs = AppSettings.CollectMs;
 
             server = new HttpServer(sampler, port);

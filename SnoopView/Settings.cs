@@ -73,7 +73,9 @@ namespace SnoopMon
                 sb.Append("collect=").Append(collectMs.ToString(CultureInfo.InvariantCulture)).Append("\r\n");
                 sb.Append("balloon=").Append(trayBalloon ? "1" : "0").Append("\r\n");
                 sb.Append("export=").Append(exportFormat).Append("\r\n");
-                File.WriteAllText(f, sb.ToString(), new UTF8Encoding(false));
+                string text = sb.ToString();
+                string err;
+                if (!Integrity.AtomicText(f, text, out err)) File.WriteAllText(f, text, new UTF8Encoding(false));
             }
             catch { }
         }

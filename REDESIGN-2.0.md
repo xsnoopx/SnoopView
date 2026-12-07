@@ -1,7 +1,7 @@
-# Snoop View 2.0 — Etapas 01 a 11
+# Snoop View 2.0 — Etapas 01 a 12
 
 Redesenho completo da interface (glassmorphism premium / HUD) mantendo o contrato de dados e as seis telas originais (a Etapa 10 acrescentou a sétima tela nova, “exportar”).
-A Etapa 01 foi 100% `www\index.html` (CSS + módulo `SV2`). A Etapa 02 estendeu o `App.cs` com sensores novos e ligou cada cartão a uma ficha de detalhes ao vivo. A Etapa 03 transformou a aba Detalhes em uma central técnica com histórico real, estatísticas por intervalo e seleção de séries. A Etapa 04 transformou a aba Sistema em uma central de inventário do computador e de processos, somente leitura. A Etapa 05 acrescentou uma central de alertas configurável, com limites por sensor, histerese, silenciamento e histórico local. A Etapa 06 acrescentou o histórico persistente em arquivos locais, com retenção configurável, comparação de períodos, picos, médias, temperaturas máximas e ocorrências de alertas. A Etapa 07 acrescentou a **Central de Diagnóstico**, que cruza o histórico local com a leitura atual usando regras determinísticas e permite marcar achados como analisados. A Etapa 08 transformou o **Estúdio** em um editor visual completo: dez widgets, grade configurável, encaixe, redimensionamento, temas, cores personalizadas, perfis independentes, prévia e restauração do padrão. A Etapa 09 transformou esses perfis em **perfis completos**: cada um guarda layout, widgets, sensores, tema, cores, preferências, pontos dos gráficos e intervalo de atualização, com cinco perfis prontos (Completo, Gaming, Minimalista, Monitoramento térmico e Diagnóstico) e operações de criar, renomear, duplicar, excluir, ativar, exportar e importar. A Etapa 10 acrescentou a **exportação local**: uma tela (a oitava) para salvar histórico de sensores, hardware, alertas, diagnósticos, processos e desempenho em CSV, JSON ou relatório HTML, com filtro de período e de categoria, na pasta que você escolher — sem enviar nada para a internet.
+A Etapa 01 foi 100% `www\index.html` (CSS + módulo `SV2`). A Etapa 02 estendeu o `App.cs` com sensores novos e ligou cada cartão a uma ficha de detalhes ao vivo. A Etapa 03 transformou a aba Detalhes em uma central técnica com histórico real, estatísticas por intervalo e seleção de séries. A Etapa 04 transformou a aba Sistema em uma central de inventário do computador e de processos, somente leitura. A Etapa 05 acrescentou uma central de alertas configurável, com limites por sensor, histerese, silenciamento e histórico local. A Etapa 06 acrescentou o histórico persistente em arquivos locais, com retenção configurável, comparação de períodos, picos, médias, temperaturas máximas e ocorrências de alertas. A Etapa 07 acrescentou a **Central de Diagnóstico**, que cruza o histórico local com a leitura atual usando regras determinísticas e permite marcar achados como analisados. A Etapa 08 transformou o **Estúdio** em um editor visual completo: dez widgets, grade configurável, encaixe, redimensionamento, temas, cores personalizadas, perfis independentes, prévia e restauração do padrão. A Etapa 09 transformou esses perfis em **perfis completos**: cada um guarda layout, widgets, sensores, tema, cores, preferências, pontos dos gráficos e intervalo de atualização, com cinco perfis prontos (Completo, Gaming, Minimalista, Monitoramento térmico e Diagnóstico) e operações de criar, renomear, duplicar, excluir, ativar, exportar e importar. A Etapa 10 acrescentou a **exportação local**: uma tela (a oitava) para salvar histórico de sensores, hardware, alertas, diagnósticos, processos e desempenho em CSV, JSON ou relatório HTML, com filtro de período e de categoria, na pasta que você escolher — sem enviar nada para a internet. A Etapa 11 unificou controles e configurações em uma tela de doze seções, aberta pela engrenagem. A Etapa 12 fechou a **arquitetura offline**: o painel não carrega nada da internet, as configurações e o histórico são gravados de forma atômica e conferidos por manifesto, e cada sensor passou a ser publicado por uma camada padronizada com estado explícito (`ok`, `estimated`, `stale`, `unavailable`, `warming`) — sem transformar sensor ausente em zero.
 
 ## Identidade
 
@@ -599,6 +599,91 @@ Enquanto as preferências do servidor não chegam, as seções que dependem dela
 - Endereços diretos: `?abrir=config` e `#ajustes` abrem a tela já no primeiro painel; a engrenagem fica acesa enquanto os ajustes estão abertos e apaga ao voltar para o painel.
 - Header: sobram 10 px entre a última pílula e o “AO VIVO”; a engrenagem termina em 936 px de 996 px.
 
+## Etapa 12 — arquitetura offline e integridade dos dados
+
+O painel inteiro é local. `www\index.html` não contém nenhuma referência `http(s)://`; o app
+serve HTML, CSS, JavaScript, imagens e fontes do próprio disco. Não há login, conta, CDN,
+telemetria, fonte remota nem biblioteca carregada pela internet. O tablet só se comunica com
+o endereço do PC na rede local.
+
+### Camada de sensores
+
+`Sensors.cs` concentra a leitura em `SensorReading` + `SensorHub`, entre a coleta e a interface:
+
+```
+Sampler.Sample() ──► SensorHub.Publish(métricas, ts, collectMs, primeiroCiclo)
+                         ├── /api/live        (resumo aditivo em "sensor")
+                         ├── /api/sensors     (lista completa, somente leitura)
+                         └── tela Offline     (contagens e problemas atuais)
+```
+
+Cada leitura publica `id`, `category`, `name`, `value`, `unit`, `source`, `device`, `ts`,
+`age`, `state`, `est` e `ttl`; `value` é `null` quando não existe leitura — nunca `0` por
+ausência. Os estados são:
+
+| estado | quando | na tela |
+|---|---|---|
+| `ok` | leitura real dentro do TTL | valor normal |
+| `estimated` | valor calculado (clock pela média dos núcleos) | prefixo `≈` |
+| `stale` | já foi lido, mas o ciclo atual não trouxe o sensor | último valor + `há N s` |
+| `unavailable` | hardware não oferece ou não respondeu | vazio/`—`, nunca zero |
+| `warming` | primeiro ciclo, sem leitura ainda | `aguardando` |
+
+`End()` marca como `stale` tudo que não foi tocado no ciclo; `Fail()` faz o mesmo quando a
+coleta inteira falha, sem apagar valores nem derrubar a tela. O TTL padrão é
+`max(2500 ms, 3 × intervalo de coleta)`; armazenamento (discos/histórico) usa 45 s e ping 15 s.
+
+`/api/live` e `/api/history` mantêm o contrato anterior. O primeiro ganhou `cpu.mhzEst` e o
+objeto aditivo `sensor` (`counts`, `states`, `age`, `est`, `off`, `failures`), consumido pelos
+selos do cartão de temperaturas e pelo resumo do cabeçalho. A interface não importa nenhuma
+biblioteca de hardware: só lê JSON.
+
+### Gravação e recuperação
+
+- `www\config.json`, `history\settings.txt`, `history\app.txt` e `history\export.txt` são
+  gravados em arquivo temporário e trocados com `File.Replace` (com fallback de cópia), então
+  uma queda no meio da escrita não deixa arquivo truncado.
+- `POST /api/config` valida que o corpo é um objeto JSON balanceado antes de gravar; corpo
+  inválido responde **400** e o arquivo anterior fica intacto.
+- Na inicialização, `Integrity.Init` compara SHA-256 e tamanho de cada arquivo com o manifesto
+  `history\integridade.txt` e registra em `history\eventos.log` o que mudou fora do app.
+- `config.json` inválido é copiado para `history\recuperados\config-<data>.json` e substituído
+  pelo último backup válido (`config-ultimo.json`); sem backup, o app grava `{}` e continua.
+- `GET /api/integrity` devolve `files` (nome, papel, tamanho, SHA-256, estado), `history`
+  (arquivos, linhas conferidas, malformadas, carimbos inválidos), `offline` (links externos,
+  CSP, tamanho do HTML) e `checks` (`json`, `manifest`, `history`, `offline`, `writable`).
+- Todas as respostas HTML e JSON levam `Content-Security-Policy` restritiva (`default-src
+  'self'`, sem iframe/object), `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`
+  e `Permissions-Policy` sem câmera, microfone ou geolocalização.
+
+### Verificação medida
+
+- **Rede:** captura CDP de 7 s no painel: 24 requisições, 11 URLs únicas, **um único host**
+  (`127.0.0.1:8090`) e **0 requisições externas**; nenhuma exceção de JavaScript.
+- **Sensores:** 35 leituras publicadas, **34 `ok`** e 1 `unavailable` (temperatura de VRAM que
+  o adaptador não informa). Sem a DLL do LibreHardwareMonitor: 24 `ok`, 11 `unavailable`, app
+  abriu e o restante continuou atualizando; CPU/GPU seguiram via Afterburner quando disponível.
+- **Zero × ausente:** `Put(0, ok)` devolveu `state:"ok", value:0`; leitura sem sensor devolveu
+  `value:null` e `unavailable`; após 500 ms acima do TTL, `value:7.25` virou `stale` (valor
+  preservado, sem virar zero). `Fail()` marcou tudo como `stale` e manteve o último valor.
+- **Config:** corpo inválido → **400**, SHA-256 do arquivo igual antes e depois, sem `.tmp`.
+  `config.json` corrompido e app reiniciado → `recoveries:1`, cópia de 16 B em `recuperados`,
+  backup válido restaurado (6.989 B) e `checks.json:true`; o JSON restaurado ficou semanticamente
+  idêntico ao original.
+- **Histórico:** 776 linhas conferidas, **0 malformadas**, **0 carimbos inválidos**; o arquivo
+  continua crescendo entre reinícios e a retenção não toca no `config.json`.
+- **Interface:** 13 seções cabem na barra de 415 px sem rolagem; os selos de temperatura mostram
+  `sem sensor`/`há N s` e o cartão mostra `sensores 33/35 · 2 sem sensor` (ou a contagem do
+  momento), sem overflow em 1024×600.
+
+### Limitações conhecidas
+
+- O contrato de sensores é tão bom quanto o que o hardware expõe: VRAM, ventoinha, tensão ou
+  SMART podem não existir; nesse caso o estado é `unavailable`, não um valor inventado.
+- A idade de `stale` é exibida em segundos e cresce com o tempo; o app não “rejuvenesce” uma
+  leitura antiga.
+- A recuperação automática cobre o `config.json`. Arquivos CSV do histórico são somente
+  verificados (linhas e carimbos); não são reescritos nem reparados.
 ## Compatibilidade
 
 - `/api/live`, `/api/history`, `/api/system`, `/api/processes`, `/api/config` e as rotas locais mantêm o mesmo contrato. As rotas de exportação são novas e só leem.

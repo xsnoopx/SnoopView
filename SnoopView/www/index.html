@@ -435,6 +435,15 @@
   .temp.crit { border-color:rgba(255,107,107,.3); background:rgba(255,107,107,.08); }
   .temp .tpw { color:var(--dim); margin-left:6px; padding-left:6px; border-left:1px solid rgba(255,255,255,.14); font-size:9px; }
   .temp { white-space:nowrap; }
+  .temp .ss { font-style:normal; margin-left:6px; padding-left:6px; border-left:1px solid rgba(255,255,255,.14); font-size:8px; font-weight:700; letter-spacing:.2px; color:#ffd08a; }
+  .temp .ss.bad { color:#ff9a9a; }
+  #sensBadge { cursor:pointer; }
+  #sensBadge.warn { color:#ffcf7a; }
+  .schip { font-style:normal; font-size:6.8px; font-weight:700; letter-spacing:.3px; padding:2px 6px; border-radius:20px; border:1px solid rgba(127,216,234,.25); color:#8ff6e4; background:rgba(34,211,238,.07); white-space:nowrap; }
+  .schip.warn { color:#ffd166; border-color:rgba(251,191,36,.3); background:rgba(251,191,36,.07); }
+  .schip.bad { color:#ff9a9a; border-color:rgba(255,107,107,.3); background:rgba(255,107,107,.07); }
+  .schip s { text-decoration:none; color:#7f8db5; margin-left:4px; font-weight:600; }
+  .ssha { text-decoration:none; margin-left:5px; color:#6f8ba8; font-size:6.8px; font-weight:600; letter-spacing:.3px; }
 
   .bar { height:6px; background:rgba(160,196,255,.075); }
   .bar i { box-shadow:0 0 10px rgba(34,211,238,.35); }
@@ -1827,7 +1836,7 @@
         <div class="col">
           <div class="cores" id="cores"></div>
           <div class="kv"><span id="cpu-freq">—</span><span id="cpu-peak">—</span></div>
-          <div class="temp"><span class="ticon">T</span><b id="cpu-temp">—</b><i data-tu>°C</i><span class="tpw" id="cpu-pw"></span></div>
+          <div class="temp"><span class="ticon">T</span><b id="cpu-temp">—</b><i data-tu>°C</i><s class="ss" id="cpu-temp-ss"></s><span class="tpw" id="cpu-pw"></span></div>
           <div class="micro" id="cpu-mini">—</div>
         </div>
       </div>
@@ -1864,7 +1873,7 @@
         <div class="col">
           <canvas class="spark" id="gpu-spark"></canvas>
           <div class="kv"><span>engine 3D</span><b id="gpu-model">—</b></div>
-          <div class="temp hot"><span class="ticon">T</span><b id="gpu-temp">—</b><i data-tu>°C</i><span class="tpw" id="gpu-hot"></span></div>
+          <div class="temp hot"><span class="ticon">T</span><b id="gpu-temp">—</b><i data-tu>°C</i><s class="ss" id="gpu-temp-ss"></s><span class="tpw" id="gpu-hot"></span></div>
           <div class="micro" id="gpu-mini">—</div>
         </div>
       </div>
@@ -1927,7 +1936,7 @@
     </section>
 
     <section class="card" id="c-temps" style="--accent:#ffb545; display:none">
-      <div class="head"><span class="label">Temperaturas</span><span class="tag">sensores</span></div>
+      <div class="head"><span class="label">Temperaturas</span><span class="tag" id="sensBadge" role="button" tabindex="0" title="sensores e operação offline">sensores —</span></div>
       <div class="body" style="flex-direction:column; align-items:stretch">
         <div class="wtemps">
           <div class="wt" id="wt-cpu-row"><span>processador</span><b><span id="wt-cpu">—</span><i data-tu>°C</i></b></div>
@@ -2342,6 +2351,53 @@
     var x = el(extraId);
     if (x) x.textContent = extra > 0 ? (extraId === 'cpu-pw' ? extra.toFixed(0) + ' W' : 'pico ' + nf.format(tempVal(extra)).replace(',0', '') + '°') : '';
   }
+
+  // ETAPA 12: o que o sensor respondeu. A leitura chega pelo contrato de /api/live
+  // (sensor.states) e nunca transforma ausente em zero.
+  function sensState(s, id) {
+    if (!s || !s.states) return 'sem dado';
+    var st = s.states[id];
+    if (st === 'ok') return '';
+    if (st === 'estimated') return '≈ estimado';
+    if (st === 'warming') return 'aguardando';
+    if (st === 'stale') {
+      var age = s.age && s.age[id] != null ? s.age[id] : 0;
+      return age > 0 ? 'há ' + age + ' s' : 'sem atualização';
+    }
+    if (st === 'unavailable') return 'sem sensor';
+    return st || 'sem dado';
+  }
+
+  function sensNote(key, eid) {
+    var st = sensState(last && last.sensor, key);
+    var e = el(eid);
+    if (!e) return;
+    e.textContent = st;
+    e.className = 'ss' + (st && st.indexOf('sem sensor') === 0 ? ' bad' : '');
+    e.style.display = st ? '' : 'none';
+  }
+
+  // resumo no cabecalho: toca para abrir a tela de sensores e operacao offline
+  function sensBadge(s) {
+    var b = el('sensBadge');
+    if (!b) return;
+    if (!s || !s.counts) { b.textContent = 'sensores —'; b.className = 'tag warn'; return; }
+    var c = s.counts, total = (c.ok || 0) + (c.estimated || 0) + (c.stale || 0) + (c.unavailable || 0) + (c.warming || 0);
+    var bad = (c.unavailable || 0) + (c.stale || 0);
+    var txt = 'sensores ' + (c.ok || 0) + '/' + total;
+    if (c.stale) txt += ' · ' + c.stale + ' parado' + (c.stale > 1 ? 's' : '');
+    else if (c.unavailable) txt += ' · ' + c.unavailable + ' sem sensor';
+    b.textContent = txt;
+    b.className = 'tag' + (bad ? ' warn' : '');
+  }
+
+  if (document.addEventListener) document.addEventListener('click', function (ev) {
+    var t = ev.target;
+    while (t && t !== document.body) {
+      if (t.id === 'sensBadge') { if (window.SET) SET.openSec('off'); return; }
+      t = t.parentNode;
+    }
+  }, true);
 
   function linesGrad(canvas, color) {
     var g = canvas.getContext('2d').createLinearGradient(0, 0, 0, canvas.height || 30);
@@ -4546,7 +4602,7 @@
       meter('c-mem', pal().mem, mem, 'mem-val');
       setCores(d.cpu.cores);
       el('cpu-tag').textContent = (d.cpu.phys || d.cpu.cores.length) + 'c / ' + (d.cpu.threads || d.cpu.cores.length) + 't';
-      el('cpu-freq').textContent = fmtMhz(d.cpu.mhz);
+      el('cpu-freq').textContent = (d.cpu.mhzEst && d.cpu.mhz > 0 ? '≈ ' : '') + fmtMhz(d.cpu.mhz);
       setCoresGrid(d.cpu.cores);
       setPTable(d.top);
 
@@ -4577,6 +4633,9 @@
       var tp = d.temp || {}, dt = el('temp-spark');
       setTemp('cpu-temp', tp.cpu, 'cpu-pw', tp.cpupw, 65, 80);
       setTemp('gpu-temp', tp.gpu, 'gpu-hot', tp.hot, 70, 85);
+      sensNote('cpu.temp', 'cpu-temp-ss');
+      sensNote('gpu.temp', 'gpu-temp-ss');
+      sensBadge(d.sensor);
       el('mem-temp').innerHTML = tempInline(tp);
 
       setProcs(d.top);
@@ -8370,7 +8429,7 @@
   var state = {
     open: false, sec: 'freq', srv: null, hist: null, lh: null, exp: null,
     lhFmt: '', busy: false, procBusy: false, procs: [], procAt: 0,
-    alertCfg: null, notice: '', noticeBad: false
+    alertCfg: null, notice: '', noticeBad: false, integ: null, sens: null
   };
   var SECTIONS = [
     { k: 'freq', t: 'Frequência', d: 'coleta e tela', icon: '<path d="M12 4.5v3M12 16.5v3M4.5 12h3M16.5 12h3"/><circle cx="12" cy="12" r="4.2"/>' },
@@ -8384,6 +8443,7 @@
     { k: 'noti', t: 'Notificações', d: 'avisos na tela', icon: '<path d="M6 17.5V9.8a6 6 0 0 0 12 0v7.7"/><path d="M10 20h4"/>' },
     { k: 'perf', t: 'Perfis', d: 'trocar, criar e excluir', icon: '<circle cx="12" cy="8.5" r="3.4"/><path d="M5.5 20c0-3.4 2.9-5.6 6.5-5.6s6.5 2.2 6.5 5.6"/>' },
     { k: 'expo', t: 'Exportação', d: 'pasta e formato', icon: '<path d="M12 3.5v10"/><path d="M8.2 9.8L12 13.6l3.8-3.8"/><path d="M4.5 15.5v3a1.6 1.6 0 0 0 1.6 1.6h11.8a1.6 1.6 0 0 0 1.6-1.6v-3"/>' },
+    { k: 'off', t: 'Offline', d: 'integridade e sensores', icon: '<path d="M12 3.5v6M12 14.5v6M3.5 12h6M14.5 12h6"/><circle cx="12" cy="12" r="3"/>' },
     { k: 'rest', t: 'Restaurar', d: 'voltar aos padrões', icon: '<path d="M4.5 12a7.5 7.5 0 1 0 7.5-7.5"/><path d="M4.5 12V7.5h4"/>' }
   ];
 
@@ -8416,7 +8476,15 @@
         if (state.open && state.sec === 'aler') paintPane();
       }).catch(function () { state.procBusy = false; });
   }
-  function loadAll() { loadServer(); loadHistory(); loadExport(); }
+  function loadAll() { loadServer(); loadHistory(); loadExport(); loadIntegrity(); }
+
+  function loadIntegrity() {
+    Promise.all([
+      fetch('/api/integrity?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }),
+      fetch('/api/sensors?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); })
+    ]).then(function (res) { state.integ = res[0]; state.sens = res[1]; paint(); })
+      .catch(function () { state.integ = { ok: false, at: Date.now(), files: [], offline: {}, checks: {}, history: {}, error: 'falha ao ler os arquivos locais' }; state.sens = null; paint(); });
+  }
 
   function post(url, body) {
     return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body })
@@ -8732,6 +8800,62 @@
     return nf.format(v * 10) / 10 + ' ' + u[i].replace('.', ',');
   }
 
+  function chip(t, cls) { return '<b class="schip ' + (cls || '') + '">' + esc(t) + '</b>'; }
+  function shortSha(s) { return s ? String(s).substring(0, 8) : ''; }
+
+  // ETAPA 12: mostra o que foi verificado no disco e o estado de cada sensor.
+  function paneOff() {
+    var h = '<h3>Operação offline</h3>' +
+      '<div class="lead">Tudo roda neste PC: leitura, histórico e configuração. Nenhum login, conta, CDN ou serviço em nuvem.</div>';
+    var ig = state.integ;
+    if (!ig) return h + notice() + '<div class="setnote">verificando os arquivos locais…</div>';
+    var off = ig.offline || {}, ch = ig.checks || {}, hs = ig.history || {};
+    var histBad = (hs.malformed || 0) + (hs.badStamps || 0);
+    h += '<div class="setgrp">';
+    h += row('Internet', 'o painel não carrega nada de fora', chip(off.external ? off.external + ' externos' : '0 externos', off.external ? 'bad' : 'ok'));
+    h += row('CDN e bibliotecas', 'HTML local de ' + Math.round((off.indexBytes || 0) / 1024) + ' KB; scripts e fontes do próprio PC', chip(off.csp ? 'CSP ativa' : 'sem CSP', off.csp ? 'ok' : 'bad'));
+    h += row('Login, conta e telemetria', 'nenhuma credencial e nenhum envio externo', chip('não usa', 'ok'));
+    h += row('Configuração', 'www\\config.json · gravação atômica', chip(ch.json ? 'válida' : 'inválida', ch.json ? 'ok' : 'bad'));
+    h += row('Histórico local', (hs.files || 0) + ' arquivos · ' + nf.format(hs.rows || 0) + ' linhas conferidas', chip(histBad ? 'revisar' : 'íntegro', histBad ? 'warn' : 'ok'));
+    h += row('Gravação no disco', 'temporário + troca: nunca fica pela metade', chip(ch.writable ? 'ok' : 'falhou', ch.writable ? 'ok' : 'bad'));
+    h += row('Última verificação', 'recuperações: ' + (ig.recoveries || 0) + ' · ' + new Date(ig.at).toLocaleTimeString('pt-BR'), chip(ig.ok ? 'tudo certo' : 'atenção', ig.ok ? 'ok' : 'warn'));
+    h += '</div>';
+    var sn = state.sens;
+    h += '<h3 style="margin-top:12px">Sensores</h3><div class="lead">Cada leitura tem identificador, categoria, nome, valor, unidade, fonte, horário, estado e dispositivo. Valor ausente fica vazio, nunca zero.</div>';
+    if (!sn) h += '<div class="setnote">lendo os sensores…</div>';
+    else {
+      var c = sn.counts || {}, i;
+      h += '<div class="setgrp">';
+      h += row('Leitura real', 'disponível agora', chip((c.ok || 0) + ' ok', 'ok'));
+      h += row('Estimada', 'calculada e marcada com ≈', chip((c.estimated || 0) + ' ≈', c.estimated ? 'warn' : 'ok'));
+      h += row('Desatualizada', 'o sensor parou de responder', chip((c.stale || 0) + (c.stale ? ' parados' : ''), c.stale ? 'warn' : 'ok'));
+      h += row('Indisponível', 'sem sensor ou sem resposta', chip((c.unavailable || 0) + ' sem leitura', c.unavailable ? 'bad' : 'ok'));
+      h += '</div>';
+      var issues = [];
+      for (i = 0; i < (sn.items || []).length; i++) if (sn.items[i].state !== 'ok') issues.push(sn.items[i]);
+      if (issues.length) {
+        h += '<div class="setnote">o que não está normal agora</div><div class="setgrp">';
+        for (i = 0; i < issues.length && i < 8; i++) {
+          var it = issues[i];
+          h += row(esc(it.name || it.id), esc(it.source || '') + ' · ' + esc(it.device || 'dispositivo não identificado'),
+            chip(it.state === 'stale' ? ('há ' + (it.age || 0) + ' s') : 'sem leitura', it.state === 'stale' ? 'warn' : 'bad'));
+        }
+        h += '</div>';
+      }
+      h += '<div class="setbtns"><button type="button" data-act="off-check">verificar agora</button></div>';
+      h += '<div class="setnote">' + (sn.count || 0) + ' sensores no contrato · falhas de coleta: ' + (sn.failures || 0) + '</div>';
+    }
+    h += '<h3 style="margin-top:12px">Arquivos locais</h3><div class="setgrp">';
+    for (var j = 0; j < (ig.files || []).length; j++) {
+      var ff = ig.files[j];
+      h += row(esc(ff.name), esc(ff.role) + (ff.exists ? ' · ' + size(ff.bytes) : ' · ainda não criado'),
+        chip(ff.state, ff.state === 'ok' ? 'ok' : (ff.state === 'ausente' ? 'warn' : 'bad')) + (ff.sha ? '<s class="ssha">' + shortSha(ff.sha) + '</s>' : ''));
+    }
+    h += '</div>';
+    h += '<div class="setnote">' + (ig.lastRecovery ? 'recuperação: ' + esc(ig.lastRecovery) : 'nenhum arquivo precisou de reparo') + '.</div>';
+    return h + notice();
+  }
+
   function paneHTML() {
     switch (state.sec) {
       case 'freq': return paneFreq();
@@ -8745,6 +8869,7 @@
       case 'noti': return paneNoti();
       case 'perf': return panePerf();
       case 'expo': return paneExpo();
+      case 'off': return paneOff();
       default: return paneRest();
     }
   }
@@ -8800,6 +8925,7 @@
 
   function actions(act) {
     switch (act) {
+      case 'off-check': state.integ = null; state.sens = null; paint(); loadIntegrity(); break;
       case 'tema-studio': if (window.SVNAV) SVNAV.go(3); break;
       case 'aler-center': if (window.AL && AL.openCenter) AL.openCenter('active'); else if (el('alertOpen')) el('alertOpen').click(); break;
       case 'aler-rules': if (window.AL && AL.openCenter) AL.openCenter('rules'); break;
@@ -8906,7 +9032,8 @@
   window.SET = {
     onView: onView,
     sync: function () { if (state.open) paint(); },
-    open: function () { if (window.SVNAV) SVNAV.go(7); }
+    open: function () { if (window.SVNAV) SVNAV.go(7); },
+    openSec: function (key) { if (key) state.sec = key; if (window.SVNAV) SVNAV.go(7); if (state.open) paint(); }
   };
   // endereco direto (#ajustes ou ?abrir=config): a tela ja abriu antes deste modulo existir
   if (window.SVNAV && SVNAV.now() === 7) onView(7);
