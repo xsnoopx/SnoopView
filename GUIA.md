@@ -443,6 +443,22 @@ cortado (medido nos dez cartões, nas três pontas).
 - Os textos do cartão entram no mesmo dicionário do resto do painel: português, inglês e
   espanhol.
 
+### Correções da Etapa 22 (3.3.1)
+
+- **Salvar as opções**: o painel mostrava “não foi possível salvar” em toda mudança, mesmo
+  quando a configuração era gravada. Agora ele só mostra esse aviso se a gravação falhar de
+  verdade; quando dá certo, o rodapé mostra “salvo no PC”.
+- **Estúdio**: o bloco agora segue o dedo pelo **centro** e, ao soltar em cima de outro bloco,
+  troca de lugar com ele — inclusive quando a grade está cheia. A troca escolhe o bloco mais
+  próximo do centro. Se o toque se perder (dedo sai da tela), o editor se destrava sozinho em
+  15 s; quando não há espaço, a barra do Estúdio avisa “posição ocupada” e explica como abrir
+  espaço.
+- **Central de alertas → Regras**: as 12 regras voltaram a aparecer com os controles de
+  limite (+/−), severidade, histerese, tempo de espera, repetição, liga/desliga e silenciar.
+  O limite continua em °C ou °F conforme a preferência de temperatura.
+
+Nada mudou no contrato de `/api/live` e `/api/history`; o `config.json` do usuário não é
+alterado pela atualização.
 ### Onde fica tudo (caminhos)
 
 | O quê | Caminho |

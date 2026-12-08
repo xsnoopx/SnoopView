@@ -22,8 +22,8 @@ namespace SnoopMon
 {
     static class Program
     {
-        public const string AppVersion = "3.3.0";
-        public const string AppStage = "21";
+        public const string AppVersion = "3.3.1";
+        public const string AppStage = "22";
         public static DateTime StartedAt = DateTime.Now;
         public static Action SettingsChanged;
 
@@ -2119,7 +2119,13 @@ namespace SnoopMon
                 t.Start();
                 return true;
             }
-            catch (Exception ex) { LastError = ex.Message; listener = null; return false; }
+            catch (Exception ex)
+            {
+                LastError = ex.Message;
+                listener = null;
+                try { AppSettings.Log("escuta: falha ao abrir (" + mode + "): " + ex.Message); } catch { }
+                return false;
+            }
         }
 
         public void Stop()
@@ -2312,7 +2318,12 @@ namespace SnoopMon
             {
                 HttpListenerContext ctx;
                 try { ctx = l.GetContext(); }
-                catch { loopAlive = false; return; }
+                catch (Exception ex)
+                {
+                    loopAlive = false;
+                    try { AppSettings.Log("escuta parou: " + ex.GetType().Name + " · " + ex.Message); } catch { }
+                    return;
+                }
                 ThreadPool.QueueUserWorkItem(_ =>
                 {
                     try

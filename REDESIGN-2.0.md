@@ -1266,3 +1266,44 @@ O Snoop View é um app de bandeja (sem janela principal); o navegador do tablet 
 - Caminho do aplicativo:
   `C:\Users\xsnoo\OneDrive\Área de Trabalho\Tab3-SM-T211\SnoopView\SnoopView.exe`.
   Tablet: `http://192.168.1.240:8090/`.
+
+## Etapa 22 — correções de uso (3.3.1)
+
+### O que mudou
+
+- **Salvar**: `saveCfg` passou a devolver `true`/`false`; o `panel()` do painel usa esse
+  retorno para escolher entre “salvo no PC” e “não foi possível salvar”. Antes a promessa
+  resolvia `undefined` e o aviso vermelho aparecia em toda alteração, mesmo com o POST
+  `/api/config` respondendo `{"ok":true}`.
+- **Estúdio**: o arraste calcula a célula pelo **centro** do bloco (não pelo canto), então
+  soltar o card sobre outro encaixa e troca os dois de lugar. A escolha do alvo é pelo
+  centro mais próximo quando o retângulo solto toca mais de um bloco; a troca direta usa o
+  slot do alvo e devolve o alvo para o slot inicial. O editor ganhou um guarda de 15 s para
+  não ficar preso se o `pointerup`/`touchend` se perder.
+- **Central de alertas → Regras**: `renderRules()` usava `thrDisplay` e `saveRuleChange()`
+  usava `fromDisp`, funções que existiam só no escopo da central de opções. As duas foram
+  definidas também no escopo da central de alertas; as 12 regras voltam a renderizar com
+  limite, severidade, histerese, espera, repetição, liga/desliga e silenciar.
+- **Servidor**: o `HttpServer` agora registra no `eventos.log` a exceção que derruba o
+  `GetContext()` (“escuta parou: …”) e a falha de abertura (“escuta: falha ao abrir …”), para
+  diagnosticar a porta que ficava sem resposta.
+
+### Testes
+
+- `check-syntax.js`: 9 scripts, **0 erros**.
+- Central de alertas no app real (`http://192.168.1.240:8090/`): **12 regras**; o “+” do
+  limite passou de 85 para 86 e o valor sobreviveu ao re-render.
+- Estúdio: arrastar CPU (1,1) até o centro da GPU (5,1) trocou os dois (`cpu=5,1`,
+  `gpu=1,1`); o arraste para posição ocupada mostrou “posição ocupada — 0 células livres”.
+- `/api/system` respondeu `{"app":{"version":"3.3.1","stage":"22"}}`; o POST
+  `/api/config` respondeu `{"ok":true}`.
+- O `config.json` do usuário foi restaurado do commit (os testes não deixam layout trocado).
+
+### Arquivos
+
+- `SnoopView.exe` **3.3.1 / etapa 22**, 196.096 B, SHA-256
+  `15EAA99C353764890F730FA2CA56DFE7AD1283053938A2AEEDABEC574A442DE3`.
+- `www\index.html` 652.481 B, SHA-256
+  `D53D20679B6D42934A7ACF88625814C53BA6C80BF427AFF97FB6DD1AB88F0BF6`.
+- Cópias: `Backups\SnoopView-3.3.0-etapa21.exe` e `Backups\index-3.3.1-etapa22.html`.
+- `www\config.json` continua fora do commit (estado do usuário).

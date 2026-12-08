@@ -4749,6 +4749,8 @@
     if (ev.cancelable) ev.preventDefault();
     ev.stopPropagation();
     dragActive = true;
+    // se o dedo sair da tela e o up se perder, libera o estudio sozinho
+    var guard = setTimeout(function () { dragActive = false; unbind(); }, 15000);
     var model = kind === 'touch' ? 'touch' : (window.PointerEvent ? 'pointer' : 'mouse');
     selK = k; syncStudio();
     var cv = el('stCanvas'), rect = cv.getBoundingClientRect();
@@ -4776,8 +4778,11 @@
         cur[2] = clamp(nw, 2, 13 - start[0]);
         cur[3] = clamp(nh, 2, 7 - start[1]);
       } else {
-        var nx = Math.round((start[0] - 1 + dx / cw) / step) * step + 1;
-        var ny = Math.round((start[1] - 1 + dy / ch) / step) * step + 1;
+        // ETAPA 22: o card segue o dedo pelo centro; soltar sobre outro card encaixa nele
+        var cx0 = start[0] - 1 + start[2] / 2, cy0 = start[1] - 1 + start[3] / 2;
+        var ncx = Math.round((cx0 + dx / cw) / step) * step, ncy = Math.round((cy0 + dy / ch) / step) * step;
+        var nx = Math.round(ncx - start[2] / 2) + 1;
+        var ny = Math.round(ncy - start[3] / 2) + 1;
         cur[0] = clamp(nx, 1, 13 - start[2]);
         cur[1] = clamp(ny, 1, 7 - start[3]);
       }
@@ -4789,6 +4794,7 @@
       }
     }
     function onUp() {
+      clearTimeout(guard);
       unbind();
       dragActive = false;
       if (!moved) { syncStudio(); return; }
@@ -4799,19 +4805,37 @@
       } else {
         var hs = hits(k, cur);
         if (!hs.length) cfg.layout[k] = cur;
-        else if (hs.length === 1) {
-          // ETAPA 19: o bloco de baixo cede o lugar; se ele nao couber na area
-          // que ficou vazia, vai para o primeiro espaco livre do mesmo tamanho.
-          var o = hs[0], ol = (cfg.layout[o] || DEF3[o]).slice(), vai = false;
-          var cand = [start[0], start[1], ol[2], ol[3]];
-          if (freeAt2(cand, k, o)) { cfg.layout[o] = cand; vai = true; }
-          else {
-            var spot = findFree2(ol[2], ol[3], k, o);
-            if (spot) { cfg.layout[o] = spot; vai = true; }
+        else {
+          // ETAPA 22: soltar perto de mais de um bloco escolhe o mais perto do centro
+          var ccx = cur[0] - 1 + cur[2] / 2, ccy = cur[1] - 1 + cur[3] / 2, alvo = null, dist = 1e9;
+          for (var hi = 0; hi < hs.length; hi++) {
+            var ol0 = cfg.layout[hs[hi]] || DEF3[hs[hi]];
+            var dxc = (ol0[0] - 1 + ol0[2] / 2) - ccx, dyc = (ol0[1] - 1 + ol0[3] / 2) - ccy;
+            var d2 = dxc * dxc + dyc * dyc;
+            if (d2 < dist) { dist = d2; alvo = hs[hi]; }
           }
-          if (vai) { cfg.layout[k] = cur; bad = false; }
-          else bad = true;
-        } else bad = true;
+          var o = alvo, ol = (cfg.layout[o] || DEF3[o]).slice(), vai = false;
+          // 1) troca direta: o card toma o lugar do alvo e o alvo volta para o lugar do card
+          var encaixa = [ol[0], ol[1], cur[2], cur[3]];
+          var volta = [start[0], start[1], ol[2], ol[3]];
+          if (freeAt2(encaixa, k, o) && freeAt2(volta, k, o)) {
+            cfg.layout[k] = encaixa;
+            cfg.layout[o] = volta;
+            vai = true;
+          }
+          // 2) sem troca direta: o alvo procura um vao do mesmo tamanho
+          if (!vai) {
+            var cand = [start[0], start[1], ol[2], ol[3]];
+            if (freeAt2(cand, k, o)) { cfg.layout[o] = cand; vai = true; }
+            else {
+              var spot = findFree2(ol[2], ol[3], k, o);
+              if (spot) { cfg.layout[o] = spot; vai = true; }
+            }
+            if (vai && freeAt2(cur, k, o)) cfg.layout[k] = cur;
+            else vai = false;
+          }
+          bad = !vai;
+        }
       }
       if (bad) {
         msg('posição ocupada — ' + freeCells() + ' células livres; use − para abrir espaço');
@@ -5087,8 +5111,10 @@
       var r = await fetch('/api/config', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cfg) });
       if (!r.ok) throw new Error('http ' + r.status);
       markSaved('salvo no PC');
+      return true;
     } catch (e) {
       markDirty('erro ao salvar: ' + (e && e.message ? e.message : e));
+      return false;
     }
   }
   function readTheme(j) {
@@ -7455,6 +7481,16 @@
     return h + ' h' + (mm ? ' ' + mm + ' min' : '');
   }
   function severityLabel(s) { return s === 'crit' ? 'crítico' : 'atenção'; }
+  // o limite e guardado em °C; a caixa mostra o que estiver escolhido
+  function fromDisp(v) {
+    v = Number(v); if (!isFinite(v)) return v;
+    return SVU.tempMode() === 'f' ? (v - 32) * 5 / 9 : v;
+  }
+  function thrDisplay(r, v) {
+    if (r.dir === 'smart') return v;
+    if (SVU.tempMode() === 'f' && r.unit === '°C') return Math.round(SVU.tempVal(v));
+    return v;
+  }
   function dirLabel(rule, cfg) {
     if (rule.dir === 'smart') return 'saúde diferente de saudável';
     if (rule.dir === 'below') return 'abaixo de ' + fmt(cfg.threshold, rule.unit) + ' livre';
