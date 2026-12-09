@@ -1428,7 +1428,6 @@ mudança quando a área de destino estava **livre**:
 - **Setas do MOVER** usam o mesmo arranjo do arraste.
 - **Aviso explícito**: a troca aparece no aviso do aparelho ("trocou de lugar com placa
   de vídeo").
-- **Puxador do canto**: 18 px → 30 px, para o dedo acertar no tablet.
 - **Toque**: o `touchmove` do gesto chama `preventDefault`, então a página não rola
   junto com o dedo e a grade não foge debaixo do bloco.
 

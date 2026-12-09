@@ -458,7 +458,7 @@ de cima. Daí a sensação de que clicar num bloco matava o editor.
   as setas do **MOVER**.
 - **O aviso diz o que aconteceu**: "trocou de lugar com placa de vídeo", "tamanho
   alterado" ou "não há espaço para isso agora".
-- **Puxador do canto maior** (30 px) e o gesto no toque não rola mais a página junto.
+- **No toque**, o gesto não rola mais a página junto com o dedo.
 ### Porta liberada sem administrador (Etapa 24 / 3.3.3)
 
 O painel escuta pelo HTTP.sys, e o HTTP.sys só entrega a porta 8090 para quem tem
