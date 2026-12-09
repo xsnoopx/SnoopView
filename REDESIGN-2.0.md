@@ -1398,3 +1398,41 @@ escutando nela — e o aviso da bandeja culpava "outro programa na porta". O log
 
 - `SnoopView.exe` **3.3.3 / etapa 24**, 199.680 B, SHA-256 `6FE12D7E0600F192101A7E673186F3A86378498BE9ED18259AB236E8C693A187`
 - Rodando sem administrador (iniciado pelo `explorer.exe`) escutando em `0.0.0.0:8090`.
+
+## Etapa 25 — Estúdio que edita na grade cheia (3.4.0)
+
+### O que estava errado
+
+O layout padrão ocupa as 72 células da grade (12 × 6). O Estúdio, porém, só aceitava
+mudança quando a área de destino estava **livre**:
+
+- **Redimensionar** nunca acontecia — o bloco crescia durante o gesto e voltava ao
+  tamanho antigo na solta, com o aviso "sem espaço".
+- **Mover** entregava o bloco por cima do vizinho, marcado como "encaixado por cima".
+  O cartão coberto sumia da vista e o toque passava a pegar o de cima: a impressão de
+  que clicar no bloco matava o editor.
+- Os botões **+** de largura/altura ficavam desabilitados e as setas respondiam
+  "posição ocupada". Resultado: com a grade cheia, nada se mexia.
+
+### O que mudou
+
+- **`encaixarBloco`**: soltar um bloco em cima de outro troca os dois de lugar — quem
+  estava no destino assume a vaga que ficou livre (quando o tamanho serve); se não
+  servir, procura a célula livre mais próxima. Sem vaga nenhuma, o gesto volta inteiro,
+  sem deixar bloco sobreposto.
+- **`alargarBloco`**: crescer rouba a faixa do vizinho encostado na borda que cresceu
+  (ele nunca fica menor que 2 × 2). É o que faz o + e o puxador funcionarem com a grade
+  cheia.
+- **`cabeCrescer`**: os botões + deixam de ficar desabilitados quando o vizinho pode
+  ceder espaço.
+- **Setas do MOVER** usam o mesmo arranjo do arraste.
+- **Aviso explícito**: a troca aparece no aviso do aparelho ("trocou de lugar com placa
+  de vídeo").
+- **Puxador do canto**: 18 px → 30 px, para o dedo acertar no tablet.
+- **Toque**: o `touchmove` do gesto chama `preventDefault`, então a página não rola
+  junto com o dedo e a grade não foge debaixo do bloco.
+
+### Estado
+
+- `SnoopView.exe` **3.4.0 / etapa 25**, 199.680 B, SHA-256 `E4F0AE99E0FB2730CB193F9027640CBF8A7C9F3BE10DD83969ED23F166C251C4`
+- Painel em `http://192.168.1.240:8090/`, `cfg.layout` de teste restaurado (config.json sem alteração).

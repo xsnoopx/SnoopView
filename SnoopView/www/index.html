@@ -180,7 +180,8 @@
   .stcanvas { position:relative; }
   .cblk.drag { box-shadow:0 10px 26px rgba(4,12,22,.55), 0 0 0 1px var(--c,#22d3ee); cursor:grabbing; opacity:.96; }
   .cblk.drag i { opacity:1; }
-  .cblk i { position:absolute; right:0; bottom:0; width:18px; height:18px; border-radius:8px 0 10px 0;
+  /* ETAPA 25: puxador maior - no tablet o canto de 18px estava fora do dedo */
+  .cblk i { position:absolute; right:0; bottom:0; width:30px; height:30px; border-radius:10px 0 10px 0;
     background:var(--c,#22d3ee); opacity:.72; cursor:nwse-resize; touch-action:none; }
   @media (max-width:900px) { .cblk i { width:26px; height:26px; } }
   .cblk i::before { content:''; position:absolute; right:4px; bottom:4px; width:8px; height:8px;
@@ -4675,6 +4676,88 @@
     }
     return melhor;
   }
+  // ETAPA 25: o Estudio nao recusa de primeira. Soltar um bloco em cima de outro troca
+  // os dois de lugar; crescer rouba a faixa do vizinho da frente. Com a grade cheia o
+  // editor continua editando - so avisa quando nao ha mesmo para onde empurrar.
+  function copiarLayout() {
+    var c = {}, k;
+    for (k in cfg.layout) if (cfg.layout.hasOwnProperty(k)) c[k] = cfg.layout[k].slice();
+    return c;
+  }
+  function restaurarLayout(c) {
+    var k;
+    for (k in c) if (c.hasOwnProperty(k)) cfg.layout[k] = c[k].slice();
+  }
+  function areaSobre(L, o) {
+    if (!o) return 0;
+    var w = Math.min(L[0] + L[2], o[0] + o[2]) - Math.max(L[0], o[0]);
+    var h = Math.min(L[1] + L[3], o[1] + o[3]) - Math.max(L[1], o[1]);
+    return (w > 0 && h > 0) ? w * h : 0;
+  }
+  // ETAPA 25: o bloco vai para L e quem estava no caminho entra no lugar que ficou vago
+  // (troca de lugar); se a vaga antiga nao servir, o vizinho procura a celula livre mais
+  // proxima. Sem vaga nenhuma, nada muda e o gesto volta - sem deixar bloco por cima.
+  function encaixarBloco(k, L) {
+    L = [+L[0], +L[1], +L[2], +L[3]];
+    var antes = copiarLayout();
+    var antigo = (cfg.layout[k] || DEF3[k]).slice();
+    cfg.layout[k] = L;
+    var viz = hits(k, L);
+    viz.sort(function (a, b) { return areaSobre(L, cfg.layout[b]) - areaSobre(L, cfg.layout[a]); });
+    for (var i = 0; i < viz.length; i++) {
+      var v = viz[i], Lv = (cfg.layout[v] || DEF3[v]).slice(), posto = null;
+      if (antigo[2] >= Lv[2] && antigo[3] >= Lv[3]) {
+        var cand = [antigo[0], antigo[1], Lv[2], Lv[3]];
+        if (freeAt(cand, v)) posto = cand;
+      }
+      if (!posto) posto = findFree2(Lv[2], Lv[3], v, k);
+      if (!posto) { restaurarLayout(antes); return false; }
+      cfg.layout[v] = posto;
+    }
+    return viz;
+  }
+  // ETAPA 25: diz se o + pode crescer (sem mexer na grade) - com a grade cheia o botao
+  // tambem vale, porque o vizinho da frente cede uma faixa
+  function cabeCrescer(k, L) {
+    if (!layoutOk(L)) return false;
+    if (freeAt(L, k)) return true;
+    var antigo = (cfg.layout[k] || DEF3[k]).slice();
+    var viz = hits(k, L);
+    for (var i = 0; i < viz.length; i++) {
+      var v = viz[i], Lv = (cfg.layout[v] || DEF3[v]).slice(), novo = null;
+      var corteL = (L[0] + L[2]) - Lv[0];
+      if (L[2] > antigo[2] && corteL > 0 && Lv[2] - corteL >= 2) novo = [Lv[0] + corteL, Lv[1], Lv[2] - corteL, Lv[3]];
+      if (!novo) {
+        var corteT = (L[1] + L[3]) - Lv[1];
+        if (L[3] > antigo[3] && corteT > 0 && Lv[3] - corteT >= 2) novo = [Lv[0], Lv[1] + corteT, Lv[2], Lv[3] - corteT];
+      }
+      if (!novo || !layoutOk(novo) || !freeAt2(novo, v, k)) return false;
+    }
+    return true;
+  }
+  // ETAPA 25: crescer sem vaga rouba a faixa do vizinho encostado na borda que cresceu
+  // (ele nunca fica menor que 2 x 2). Se nem isso cabe, o tamanho antigo volta.
+  function alargarBloco(k, L) {
+    L = [+L[0], +L[1], +L[2], +L[3]];
+    if (freeAt(L, k)) { cfg.layout[k] = L; return 'livre'; }
+    var antes = copiarLayout();
+    var antigo = (cfg.layout[k] || DEF3[k]).slice();
+    cfg.layout[k] = L;
+    var viz = hits(k, L), ok = true;
+    for (var i = 0; i < viz.length && ok; i++) {
+      var v = viz[i], Lv = (cfg.layout[v] || DEF3[v]).slice(), novo = null;
+      var corteL = (L[0] + L[2]) - Lv[0];
+      if (L[2] > antigo[2] && corteL > 0 && Lv[2] - corteL >= 2) novo = [Lv[0] + corteL, Lv[1], Lv[2] - corteL, Lv[3]];
+      if (!novo) {
+        var corteT = (L[1] + L[3]) - Lv[1];
+        if (L[3] > antigo[3] && corteT > 0 && Lv[3] - corteT >= 2) novo = [Lv[0], Lv[1] + corteT, Lv[2], Lv[3] - corteT];
+      }
+      if (!novo || !layoutOk(novo) || !freeAt(novo, v)) { ok = false; break; }
+      cfg.layout[v] = novo;
+    }
+    if (!ok) { restaurarLayout(antes); return false; }
+    return 'encolheu';
+  }
   function freeAt(L, skip) {
     if (!layoutOk(L)) return false;
     for (var i = 0; i < KINDS.length; i++) {
@@ -4945,6 +5028,9 @@
       return [clamp(nx + 1, 1, 13 - wAlvo), clamp(ny + 1, 1, 7 - hAlvo), wAlvo, hAlvo];
     }
     function onMove(e) {
+      // ETAPA 25: no toque a pagina nao pode rolar junto com o dedo (o bloco andava
+      // e a grade fugia); o preventDefault vale nos dois motores
+      if (e && e.cancelable && (e.touches || e.changedTouches)) e.preventDefault();
       var p = point(e);
       if (!p) return;
       px = p.clientX; py = p.clientY;
@@ -5002,32 +5088,37 @@
         syncStudio();
         return;
       }
-      // solta na celula que o quadro esta mostrando (sem pular para a posicao do dedo)
-      // ETAPA 23: vale a melhor celula livre que o gesto mostrou, nao so a do ultimo pixel
-      var L;
-      // ETAPA 23: muda o TAMANHO - so vale se o cresceu couber sem cobrir ninguem
-      // ETAPA 23: crescer/diminuir nunca cobre nem empurra ninguem - se a area nao esta livre, nao muda
-      if (mode === 'size') L = (viva && pousada && areaLivre(pousada, false, k) ? pousada : start).slice();
-      // ETAPA 23: o MOVER sempre entrega o lugar escolhido na camada livre (por cima de qualquer bloco)
-      else L = (pousada || Lfinal || start || cfg.layout[k] || start).slice();
-      // ETAPA 23: o MOVER sempre entrega o lugar escolhido (camada livre) - nada de voltar para a celula antiga
-      if (mode === 'move') {
-        pousada = L.slice(); pousou = true;
-        var ocupou = cartoesEm(pousada, k).length > 0;
-        // ETAPA 23: a marca de 'encaixado por cima' fica FORA da celula (o array precisa
-        // continuar [x,y,w,h]; propriedade extra nao sobrevive ao JSON nem ao slice)
-        if (moved && ocupou) { fora[k] = 1; } else if (moved) { fora[k] = 0; }
-        repetido[k] = '';
+      // ETAPA 25: a solta entrega o lugar do gesto com arranjo - ou devolve o bloco ao
+      // lugar de antes quando nao ha mesmo para onde empurrar (nunca deixa um por cima
+      // do outro, que era o que travava o editor na grade cheia).
+      var L = (mode === 'size' ? (viva && pousada ? pousada : start) : (pousada || Lfinal || start)).slice();
+      var fez = 'nada';
+      if (mode === 'size') {
+        if (L[2] !== start[2] || L[3] !== start[3]) {
+          var r1 = alargarBloco(k, L);
+          if (r1) { fez = (r1 === 'encolheu') ? 'tamanho' : 'tamanho'; L = cfg.layout[k].slice(); }
+          else { L = start.slice(); fez = 'preso'; }
+        } else { L = start.slice(); }
+      } else if (moved) {
+        if (L[0] !== start[0] || L[1] !== start[1]) {
+          var viz = encaixarBloco(k, L);
+          if (viz) {
+            fez = 'mover'; L = cfg.layout[k].slice();
+            // ETAPA 25: a troca de lugar fica explicita no aviso do aparelho
+            if (viz.length) toast('trocou de lugar com ' + (LABEL[viz[0]] || viz[0]));
+          }
+          else { L = start.slice(); fez = 'preso'; }
+        } else { L = start.slice(); }
       }
-      // ETAPA 23: a celula entregue e SEMPRE a que o quadro mostra na solta (nada de voltar)
-      if (moved && L && L.length === 4) { cfg.layout[k] = [L[0], L[1], L[2], L[3]]; }
-      // ETAPA 23: a mensagem diz a verdade - avisa quando a camada livre cobriu um bloco
-      var mudou = pousada[0] !== start[0] || pousada[1] !== start[1] || pousada[2] !== start[2] || pousada[3] !== start[3];
-      if (mudou) { markDirty(fora[k] ? 'encaixado por cima do vizinho - não salvo' : 'layout alterado - não salvo'); }
-      else if (mode === 'size') {
-        msg('sem espaço para esse tamanho - libere células (use - ou arraste um bloco para fora)');
-        toast('crescer não coube: ' + freeCells() + ' células livres');
-      } else {
+      if (fez === 'mover' || fez === 'tamanho') { pousada = L.slice(); pousou = true; fora[k] = 0; repetido[k] = ''; }
+      // a mensagem diz a verdade: trocou de lugar, cresceu, ou nao havia para onde empurrar
+      var mudou = L[0] !== start[0] || L[1] !== start[1] || L[2] !== start[2] || L[3] !== start[3];
+      if (mudou) { markDirty(mode === 'size' ? 'tamanho alterado - não salvo' : 'layout alterado - não salvo'); }
+      else if (fez === 'preso') {
+        msg('nao ha espaco para isso agora - diminua outro bloco (ou use ocultar) e tente de novo');
+        toast('sem espaço livre: diminua ou oculte um bloco');
+      }
+      else {
         msg('não mudou de lugar');
         toast('posicione o bloco em outra parte da grade');
       }
@@ -5105,14 +5196,17 @@ function toggleWidget(k) {
       msg(delta > 0 ? 'este é o maior tamanho que cabe aqui' : 'este é o menor tamanho');
       return;
     }
-    if (!freeAt(L, selK)) {
-      // Antes o cartão era jogado para outra célula livre da grade, o que
-      // parecia um bug no tablet. Agora ele só cresce se couber no lugar.
-      msg(delta > 0 ? 'sem espaço ao lado — diminua outro cartão ou oculte um' : 'posição ocupada');
-      if (delta > 0) toast('sem espaço para crescer: diminua outro bloco ou oculte um widget');
-      return;
+    // ETAPA 25: crescer rouba a faixa do vizinho da frente antes de desistir
+    if (delta > 0) {
+      if (!alargarBloco(selK, L)) {
+        msg('sem espaço ao lado — diminua outro bloco ou oculte um');
+        toast('sem espaço para crescer: diminua ou oculte um bloco');
+        return;
+      }
+    } else {
+      if (!freeAt(L, selK)) { msg('posição ocupada'); return; }
+      cfg.layout[selK] = L;
     }
-    cfg.layout[selK] = L;
     buildCanvas(); applyCfg(); syncStudio(); markDirty('tamanho alterado — não salvo');
   }
   function nudge(dx, dy) {
@@ -5121,13 +5215,14 @@ function toggleWidget(k) {
     N[0] = clamp(N[0] + dx, 1, 13 - L[2]);
     N[1] = clamp(N[1] + dy, 1, 7 - L[3]);
     if (N[0] === L[0] && N[1] === L[1]) { msg('já está na borda da grade'); return; }
-    var hs = hits(selK, N);
-    if (!hs.length) { cfg.layout[selK] = N; }
-    else if (hs.length === 1) {
-      var o = hs[0], ol = (cfg.layout[o] || DEF3[o]).slice();
-      if (ol[2] === L[2] && ol[3] === L[3]) { cfg.layout[o] = L; cfg.layout[selK] = N; }
-      else { msg('posição ocupada por ' + LABEL[o] + ' — ' + freeCells() + ' células livres'); toast('posição ocupada: ' + freeCells() + ' células livres'); return; }
-    } else { msg('posição ocupada — ' + freeCells() + ' células livres'); toast('posição ocupada: ' + freeCells() + ' células livres'); return; }
+    // ETAPA 25: a seta usa o mesmo arranjo do arraste - troca de lugar em vez de recusar
+    var viz = encaixarBloco(selK, N);
+    if (!viz) {
+      msg('posição ocupada — ' + freeCells() + ' células livres');
+      toast('posição ocupada: ' + freeCells() + ' células livres');
+      return;
+    }
+    if (viz.length) toast('trocou de lugar com ' + (LABEL[viz[0]] || viz[0]));
     buildCanvas(); applyCfg(); syncStudio(); markDirty('posição alterada — não salvo');
   }
   function setColumns(c) {
@@ -5291,7 +5386,7 @@ function toggleWidget(k) {
         if (dim === 'w') LL[2] = clamp(LL[2] + del, 2, 13 - LL[0]);
         else LL[3] = clamp(LL[3] + del, 2, 7 - LL[1]);
         var same = LL[2] === cfg.layout[selected][2] && LL[3] === cfg.layout[selected][3];
-        bs[bi].disabled = same || (del > 0 && !freeAt(LL, selected));
+        bs[bi].disabled = same || (del > 0 && !cabeCrescer(selected, LL));
       }
     }
     var free = freeCells(), freeEl = el('stFree');
@@ -5302,7 +5397,7 @@ function toggleWidget(k) {
     }
     var hint = el('st-hint');
     if (hint) hint.textContent = free === 0
-      ? 'grade cheia · toque num bloco e use − para abrir espaço; depois arraste'
+      ? 'grade cheia · arraste um bloco por cima do outro: os dois trocam de lugar'
       : 'arraste os blocos · puxe o canto para redimensionar · setas movem';
     if (hide) { hide.disabled = !selected; hide.textContent = selected ? 'ocultar' : 'ocultar'; }
     renderIndicators();

@@ -443,6 +443,22 @@ cortado (medido nos dez cartões, nas três pontas).
 - Os textos do cartão entram no mesmo dicionário do resto do painel: português, inglês e
   espanhol.
 
+### Estúdio que edita com a grade cheia (Etapa 25 / 3.4.0)
+
+O layout padrão ocupa as 72 células (12 × 6). O Estúdio, porém, só mexia quando havia
+espaço livre: o bloco crescia durante o gesto e voltava ao tamanho antigo, e o bloco
+arrastado ficava **por cima** do vizinho — que sumia da vista e deixava o toque pegar o
+de cima. Daí a sensação de que clicar num bloco matava o editor.
+
+- **Arrastar para cima de outro bloco troca os dois de lugar.** O vizinho assume a vaga
+  que ficou livre; se o tamanho não servir, ele procura a célula livre mais próxima. Sem
+  vaga nenhuma, o gesto volta inteiro e nada fica sobreposto.
+- **Crescer rouba a faixa do vizinho** encostado na borda que cresceu (ele nunca fica
+  menor que 2 × 2). Vale para o puxador do canto, para o **+** de largura/altura e para
+  as setas do **MOVER**.
+- **O aviso diz o que aconteceu**: "trocou de lugar com placa de vídeo", "tamanho
+  alterado" ou "não há espaço para isso agora".
+- **Puxador do canto maior** (30 px) e o gesto no toque não rola mais a página junto.
 ### Porta liberada sem administrador (Etapa 24 / 3.3.3)
 
 O painel escuta pelo HTTP.sys, e o HTTP.sys só entrega a porta 8090 para quem tem
