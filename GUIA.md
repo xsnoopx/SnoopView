@@ -443,6 +443,12 @@ cortado (medido nos dez cartões, nas três pontas).
 - Os textos do cartão entram no mesmo dicionário do resto do painel: português, inglês e
   espanhol.
 
+### Trocar de perfil e continuar arrastando (Etapa 28 / 3.4.3)
+
+Cada perfil guarda também o tamanho dos blocos (o `Completo`, por exemplo, usa 3×3 e 2×3).
+Antes, arrastar um bloco em cima de outro de tamanho diferente era recusado e o painel parecia
+travado depois de trocar de perfil. Agora os dois trocam de retângulo inteiro, inclusive de
+tamanho, e o aviso diz “(tamanhos trocados)”. Para desfazer, arraste de volta.
 ### Gesto fino e troca de lugar (Etapa 27 / 3.4.2)
 
 A etapa 26 fez o toque chegar; faltava o Estúdio aceitar o gesto. Agora:

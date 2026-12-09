@@ -3876,7 +3876,7 @@
     profiles: { active: 'Padrão', seeded: 0, items: {} }
   };
   // ---------------- unidades (ETAPA 11) ----------------
-  var APP_VER = '3.4.2';
+  var APP_VER = '3.4.3';
 // as leituras continuam em °C e em bytes/s; a conversao acontece so na tela
   function tempMode() { return cfg.units && cfg.units.temp === 'f' ? 'f' : 'c'; }
   function tempVal(v) { return tempMode() === 'f' ? (v * 9 / 5 + 32) : v; }
@@ -4713,52 +4713,58 @@
     }
     return false;
   }
+  // ETAPA 28: soltar um bloco em cima de outro sempre resulta em troca de lugar. Primeiro
+  // o Estudio tenta manter o bloco onde o dedo soltou e achar vaga para o vizinho; se a
+  // grade nao tem espaco (cheia, ou com tamanhos misturados depois de trocar de perfil),
+  // os dois trocam de retangulo inteiro - inclusive de tamanho. Sem isso, um painel com
+  // blocos de tamanhos diferentes recusava toda solta e parecia travado.
   function encaixarBloco(k, L) {
     L = [+L[0], +L[1], +L[2], +L[3]];
     var antes = copiarLayout();
     var antigo = (cfg.layout[k] || DEF3[k]).slice();
     cfg.layout[k] = L;
     var viz = hits(k, L);
-    viz.sort(function (a, b) { return areaSobre(L, cfg.layout[b]) - areaSobre(L, cfg.layout[a]); });
-    // ETAPA 27: o caso comum da grade cheia e soltar um bloco em cima de outro DO MESMO
-    // tamanho. Aqui a troca e exata: cada um assume o retangulo do outro, sem depender de
-    // sobra de espaco (antes a conta esbarrava no proprio bloco arrastado e recusava).
-    if (viz.length === 1) {
-      var unico = viz[0], U = (cfg.layout[unico] || DEF3[unico]).slice();
-      if (U[2] === L[2] && U[3] === L[3]) {
-        cfg.layout[k] = U;
-        cfg.layout[unico] = antigo;
-        if (sobreposto()) { restaurarLayout(antes); return false; }
-        return viz;
-      }
+    if (!viz.length) {
+      if (sobreposto()) { restaurarLayout(antes); return false; }
+      return viz;
     }
-    // sentido do gesto: e para la que o vizinho cede primeiro
+    viz.sort(function (a, b) { return areaSobre(L, cfg.layout[b]) - areaSobre(L, cfg.layout[a]); });
+    // retrato da grade com o bloco onde caiu: e daqui que a troca de retangulos parte
+    var base = copiarLayout();
+    function trocar() {
+      // o laco acima pode ter movido o vizinho: o retangulo de troca e o do retrato
+      var v = viz[0], V = (base[v] || DEF3[v]).slice();
+      restaurarLayout(base);
+      cfg.layout[k] = V;
+      cfg.layout[v] = antigo;
+      if (sobreposto()) { restaurarLayout(antes); return false; }
+      return viz;
+    }
+    // 1) o bloco fica onde o dedo soltou e o vizinho procura lugar
     var sxg = L[0] > antigo[0] ? 1 : (L[0] < antigo[0] ? -1 : 0);
     var syg = L[1] > antigo[1] ? 1 : (L[1] < antigo[1] ? -1 : 0);
     for (var i = 0; i < viz.length; i++) {
-      var v = viz[i], Lv = (cfg.layout[v] || DEF3[v]).slice(), posto = null, s, cand;
-      // 1) a vaga que o bloco arrastado deixou
+      var v = viz[i], Lv = (cfg.layout[v] || DEF3[v]).slice(), posto = null, st, cand;
+      // a vaga que o bloco arrastado deixou
       if (antigo[2] >= Lv[2] && antigo[3] >= Lv[3]) {
         cand = [antigo[0], antigo[1], Lv[2], Lv[3]];
-        // o bloco arrastado pode ainda cobrir parte da vaga antiga (gesto pequeno):
-        // a vaga vale para o vizinho desde que nao encoste nele
         if (!overlaps(cand, L) && freeAt(cand, v)) posto = cand;
       }
-      // 2) empurrar no sentido do gesto (o vizinho sai da frente e abre caminho)
+      // empurrar no sentido do gesto
       if (!posto && (sxg || syg)) {
-        for (s = 1; s <= 6 && !posto; s++) {
-          cand = [clamp(Lv[0] + sxg * s, 1, 13 - Lv[2]), clamp(Lv[1] + syg * s, 1, 7 - Lv[3]), Lv[2], Lv[3]];
+        for (st = 1; st <= 6 && !posto; st++) {
+          cand = [clamp(Lv[0] + sxg * st, 1, 13 - Lv[2]), clamp(Lv[1] + syg * st, 1, 7 - Lv[3]), Lv[2], Lv[3]];
           if (cand[0] === Lv[0] && cand[1] === Lv[1]) continue;
           if (!layoutOk(cand)) continue;
           if (freeAt(cand, v)) posto = cand;
         }
       }
-      // 3) a celula livre mais proxima
+      // a celula livre mais proxima
       if (!posto) posto = findFree2(Lv[2], Lv[3], v, k);
-      if (!posto) { restaurarLayout(antes); return false; }
+      if (!posto) return trocar();
       cfg.layout[v] = posto;
     }
-    if (sobreposto()) { restaurarLayout(antes); return false; }
+    if (sobreposto()) return trocar();
     return viz;
   }
   // ETAPA 25: diz se o + pode crescer (sem mexer na grade) - com a grade cheia o botao
@@ -5166,7 +5172,8 @@
           if (viz) {
             fez = 'mover'; L = cfg.layout[k].slice();
             // ETAPA 25: a troca de lugar fica explicita no aviso do aparelho
-            if (viz.length) toast('trocou de lugar com ' + (LABEL[viz[0]] || viz[0]));
+            // ETAPA 28: quando os blocos tem tamanhos diferentes a troca tambem troca o tamanho
+            if (viz.length) toast('trocou de lugar com ' + (LABEL[viz[0]] || viz[0]) + ((L[2] !== start[2] || L[3] !== start[3]) ? ' (tamanhos trocados)' : ''));
           }
           else { L = start.slice(); fez = 'preso'; }
         } else { L = start.slice(); }
@@ -5289,7 +5296,7 @@ function toggleWidget(k) {
       toast('posição ocupada: ' + freeCells() + ' células livres');
       return;
     }
-    if (viz.length) toast('trocou de lugar com ' + (LABEL[viz[0]] || viz[0]));
+    if (viz.length) toast('trocou de lugar com ' + (LABEL[viz[0]] || viz[0]) + ((cfg.layout[selK][2] !== L[2] || cfg.layout[selK][3] !== L[3]) ? ' (tamanhos trocados)' : ''));
     buildCanvas(); applyCfg(); syncStudio(); markDirty('posição alterada — não salvo');
   }
   function setColumns(c) {

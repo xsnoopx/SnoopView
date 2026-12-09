@@ -1499,3 +1499,32 @@ defeitos somados:
 - Testado com toque real (Chrome sem janela, 1024×600, emulação de dedo): trocas
   cruzadas entre cantos opostos da grade, movimento de uma célula, puxador encolhendo de
   4 para 2 colunas, e 24 gestos aleatórios sem nenhuma sobreposição.
+
+## Etapa 28 — arrastar funciona em qualquer perfil (3.4.3)
+
+### O que a troca de perfil revelou
+
+Os perfis não guardam só quais cartões aparecem: guardam o **tamanho** de cada um. O perfil
+`Completo`, por exemplo, usa quatro blocos de 3×3 e seis de 2×3. A partir da etapa 27 a troca
+de lugar só aceitava blocos do **mesmo tamanho** — e a grade, cheia, não tinha sobra para
+acomodar ninguém. Resultado: depois de trocar de perfil, toda solta caía em cima de um bloco
+de tamanho diferente e era recusada com “não há espaço”. O editor parecia travado de novo.
+
+### O que mudou
+
+- A troca virou **troca de retângulo inteiro**: o bloco arrastado assume o retângulo do
+  vizinho e o vizinho assume o retângulo que ficou vago — inclusive quando os tamanhos são
+  diferentes. É sempre válido, porque os dois retângulos são disjuntos e o resto da grade não
+  é tocado.
+- A ordem continua sendo a mais discreta possível: primeiro o bloco fica onde o dedo soltou
+  e o vizinho é acomodado (vaga, empurrão, célula livre); só quando não há espaço é que os
+  dois trocam de lugar e, se preciso, de tamanho.
+- O aviso diz o que aconteceu: “trocou de lugar com gráficos (tamanhos trocados)”.
+- `sobreposto()` continua como peneira final: nenhum arranjo termina empilhado.
+
+### Estado
+
+- `SnoopView.exe` **3.4.3 / etapa 28**, SHA-256 `8B4AB805BB3DF2A93611C7F764308F59782320FFD4893DDD23101825C50E6B7F`
+- Verificado com toque real em 1024×600 nos perfis **Padrão, Completo, Gaming, Minimalista**
+  (arraste entre blocos de tamanhos diferentes, ida e volta), sem sobreposição e sem erro de
+  JavaScript.
