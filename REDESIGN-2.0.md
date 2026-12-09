@@ -1356,3 +1356,17 @@ O Snoop View é um app de bandeja (sem janela principal); o navegador do tablet 
   `B8B668E694332F8C69B59E4A043FE1B1517D114B3595C43A55DDC30755BEB98D`.
 - Cópias: `Backups\SnoopView-3.3.2-etapa23.exe` e `Backups\index-3.3.2-etapa23.html`.
 - `www\config.json` continua fora do commit (estado do usuário).
+
+### Publicação e catálogo (pós-Etapa 23)
+
+- **GitHub:** o projeto foi para o repositório público `https://github.com/xsnoopx/SnoopView`
+  (branch `master`), com o release `v3.3.2` levando `SnoopView.exe` (196.096 B) e
+  `SnoopView-Portatil-3.3.2.zip` (6.743.447 B). Antes disso o repo local não tinha remote.
+- **Snoop App's:** card novo em `snoop-apps-site/public/apps.js` (`id: "snoop-view"`),
+  ícone `assets/app-snoop-view.png` (o `logo-mark.png` do próprio app), acento `#00d0ff`,
+  ribbon NOVO, 15 recursos, 5 passos de instalação, 6 de uso e 5 dicas — no mesmo molde
+  dos outros cards (abas, contadores, busca, modal e ordenação são automáticos).
+  Download aponta para `releases/latest/download/SnoopView.exe` (repo público, sem proxy).
+- Site publicado no Cloudflare Pages (`wrangler pages deploy public`, projeto `snoop-apps`)
+  e conferido em https://snoop-apps.pages.dev/ — 10 apps, modal do Snoop View abrindo com
+  5 parágrafos.
