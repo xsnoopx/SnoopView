@@ -1307,3 +1307,52 @@ O Snoop View é um app de bandeja (sem janela principal); o navegador do tablet 
   `D53D20679B6D42934A7ACF88625814C53BA6C80BF427AFF97FB6DD1AB88F0BF6`.
 - Cópias: `Backups\SnoopView-3.3.0-etapa21.exe` e `Backups\index-3.3.1-etapa22.html`.
 - `www\config.json` continua fora do commit (estado do usuário).
+
+## Etapa 23 — Estúdio com movimento livre e fluido (3.3.2)
+
+### O que mudou
+
+- **A camada solta**: ao tocar num bloco do Estúdio ele sai da grade e vira uma camada
+  absoluta (com `z-index` alto) *antes* de qualquer medida. O quadro segue o dedo px a px —
+  sem pular de célula, sem travar no encaixe e sem voltar para o lugar antigo.
+- **Posição e tamanho vêm da grade, não do retângulo pintado**: o navegador arredonda o
+  `getBoundingClientRect()` em 1–2 px, o que fazia a célula alvo “desandar” e o cartão
+  aparecer maior que o lugar dele. A camada nasce em `(coluna-1) * cw` por
+  `(linha-1) * ch` e a largura/altura saem de `colunas * cw` / `linhas * ch`.
+- **A célula alvo é calculada pelo estilo escrito no gesto** (`style.left`/`style.top`
+  arredondados), e não pelo retângulo — a conta do gesto e a da solta falam a mesma língua.
+- **A grade só é escrita na solta**: `cfg.layout[k]` recebe o lugar escolhido (antes, um
+  `pousada` desatualizado devolvia o bloco para a célula inicial — o “trava e volta”).
+- **Crescer/encolher pelo puxador**: o canto superior esquerdo fica preso e só o puxador
+  segue o dedo, ao vivo. Se o tamanho pedido não couber, o bloco **encolhe coluna a coluna
+  até caber** em vez de ficar parado (o próprio bloco não bloqueia o teste de área livre —
+  `areaLivre` aceita agora o `k0` do bloco).
+- **Sem perder o gesto**: o `pointerup` decide pelo tamanho que estava sendo mostrado
+  (`viva`), nunca por um estado intermediário que apagava a mudança.
+- **Marcas de camada em memória** (`foraAux`): pegar um bloco que estava por cima o
+  levanta; o mapa é zerado a cada gesto novo, então nada “gruda” de uma sessão para outra.
+- **Nada de efeito de hover** e nenhuma rota nova: `/api/live`, `/api/history` e o
+  `config.json` continuam iguais.
+
+### Testes
+
+- `check-syntax.js`: 9 scripts, **0 erros**.
+- Movimentos na página real servida pelo app (janela 1024×600): `charts` 1,101 → **99,101**
+  (→ grade `[3,3,8,2]`) e de volta a **1,101** (`[1,3,8,2]`); `cpu` 1,1 → **99,1**
+  (`[3,1,4,2]`); `mem` → **295,101** (`[7,3,4,2]`); `clock` **295,201** (`[7,5,4,2]`).
+  Em todos os casos o bloco terminou visível e a linha de status mostrou
+  “layout alterado - não salvo” ou “encaixado por cima do vizinho - não salvo”.
+- Redimensionar: `charts` 391→**342** px (`[1,3,7,2]`), `cpu` 196→**98** px (`[1,1,2,2]`),
+  `clock` 196→**147** px (`[9,5,3,2]`). Crescer sobre área ocupada ficou bloqueado e o bloco
+  manteve o tamanho anterior — nenhum gesto “sumiu”.
+- `/api/live` respondeu 200 com o payload normal depois de reiniciar o aplicativo.
+- O `config.json` do usuário foi restaurado (os testes não deixam layout trocado).
+
+### Arquivos
+
+- `SnoopView.exe` **3.3.2 / etapa 23**, 196.096 B, SHA-256
+  `304B703E680B7E2F712D37E34FCEEE81917FAE25799317F4466078D39A962AEF`.
+- `www\index.html` 664.657 B, SHA-256
+  `B8B668E694332F8C69B59E4A043FE1B1517D114B3595C43A55DDC30755BEB98D`.
+- Cópias: `Backups\SnoopView-3.3.2-etapa23.exe` e `Backups\index-3.3.2-etapa23.html`.
+- `www\config.json` continua fora do commit (estado do usuário).

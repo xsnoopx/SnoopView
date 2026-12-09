@@ -22,8 +22,8 @@ namespace SnoopMon
 {
     static class Program
     {
-        public const string AppVersion = "3.3.1";
-        public const string AppStage = "22";
+        public const string AppVersion = "3.3.2";
+        public const string AppStage = "23";
         public static DateTime StartedAt = DateTime.Now;
         public static Action SettingsChanged;
 

@@ -1,4 +1,3 @@
-<!DOCTYPE html>
 <!-- Snoop View 3.0 — etapa 18: central de opções em cartões, três idiomas, texto de 88% a 124% e ícone escolhido por cartão -->
 <html lang="pt-BR">
 <head>
@@ -178,8 +177,12 @@
   .cblk span { font:700 10px/1.2 'Segoe UI',Roboto,sans-serif; letter-spacing:1.3px; text-transform:uppercase;
     color:#d8ecff; pointer-events:none; text-align:center; padding:0 5px; }
   .cblk em { font:600 9px/1 'Segoe UI',Roboto,sans-serif; font-style:normal; color:#8ea4cd; margin-top:5px; pointer-events:none; }
+  .stcanvas { position:relative; }
+  .cblk.drag { box-shadow:0 10px 26px rgba(4,12,22,.55), 0 0 0 1px var(--c,#22d3ee); cursor:grabbing; opacity:.96; }
+  .cblk.drag i { opacity:1; }
   .cblk i { position:absolute; right:0; bottom:0; width:18px; height:18px; border-radius:8px 0 10px 0;
     background:var(--c,#22d3ee); opacity:.72; cursor:nwse-resize; touch-action:none; }
+  @media (max-width:900px) { .cblk i { width:26px; height:26px; } }
   .cblk i::before { content:''; position:absolute; right:4px; bottom:4px; width:8px; height:8px;
     border-right:2px solid rgba(0,0,0,.65); border-bottom:2px solid rgba(0,0,0,.65); border-radius:0 0 3px 0; }
   .cblk.off { background:rgba(255,255,255,.025); border-style:dashed; border-color:rgba(255,255,255,.15); opacity:.6; }
@@ -3330,7 +3333,12 @@
     mem: { t:'Memória', k:'capacidade, cache e módulos', i:'RAM' },
     gpu: { t:'Placa de vídeo', k:'temperaturas, VRAM, clocks e ventoinha', i:'GPU' },
     net: { t:'Rede', k:'tráfego, latência e interface', i:'NET' },
-    disk: { t:'Armazenamento', k:'volumes, SMART e desgaste', i:'SSD' }
+    disk: { t:'Armazenamento', k:'volumes, SMART e desgaste', i:'SSD' },
+    proc: { t:'Processos', k:'o que mais consome agora', i:'APP' },
+    clock: { t:'Relógio', k:'hora, data e tempo ligado', i:'HRS' },
+    temps: { t:'Temperaturas', k:'sensores do dispositivo', i:'TMP' },
+    charts: { t:'Gráficos', k:'histórico recente', i:'HIS' },
+    alerts: { t:'Alertas', k:'avisos do dispositivo', i:'ALR' }
   };
   function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
   function num(v) { return typeof v === 'number' && isFinite(v) && v >= 0; }
@@ -4598,6 +4606,8 @@
   }
   // ---------------- grade: colisão e encaixe ----------------
   function overlaps(a, b) {
+    // ETAPA 23: vaga vazia ou tamanho zerado nunca encosta em nada
+    if (!a || !b || !(+a[2]) || !(+a[3]) || !(+b[2]) || !(+b[3])) return false;
     return a[0] < b[0] + b[2] && a[0] + a[2] > b[0] && a[1] < b[1] + b[3] && a[1] + a[3] > b[1];
   }
   function hits(k, L) {
@@ -4608,6 +4618,62 @@
       if (overlaps(L, cfg.layout[o] || DEF3[o])) out.push(o);
     }
     return out;
+  }
+  // ETAPA 23: abre espaco na grade - cada bloco que atrapalha e empurrado uma celula
+  // livre no sentido oposto ao do arraste (sem tirar nenhum bloco do lugar de vez).
+  // Devolve true quando a celula pedida ficou livre.
+  function abrirEspaco(k, L, dx0, dy0) {
+    var bloqueiam = hits(k, L);
+    dx0 = dx0 || 0; dy0 = dy0 || 0;
+    if (bloqueiam.length) {
+      var origem = cfg.layout[k] || DEF3[k];
+      var passos = [];
+      for (var dxi = -1; dxi <= 1; dxi++) {
+        for (var dyi = -1; dyi <= 1; dyi++) if (dxi || dyi) passos.push([dxi, dyi]);
+      }
+      // empurra primeiro quem esta no sentido do gesto (abre caminho, nao aperta)
+      var sxg = dx0 > 8 ? -1 : (dx0 < -8 ? 1 : 0);
+      var syg = dy0 > 8 ? -1 : (dy0 < -8 ? 1 : 0);
+      if (!sxg && !syg) { sxg = L[0] < origem[0] ? 1 : (L[0] > origem[0] ? -1 : 0); syg = L[1] < origem[1] ? 1 : (L[1] > origem[1] ? -1 : 0); }
+      if (sxg || syg) {
+        passos.sort(function (a, b) { return (b[0] * sxg + b[1] * syg) - (a[0] * sxg + a[1] * syg); });
+      }
+      var movidos = [], sucesso = true;
+      // ETAPA 23: o vizinho nunca cai em cima do bloco que esta sendo arrastado (senao o gesto trava)
+      var ocupadoPeloGesto = function (N) {
+        return overlaps(N, origem) || overlaps(N, L);
+      };
+      for (var i = 0; i < bloqueiam.length; i++) {
+        var o = bloqueiam[i];
+        var ol = (cfg.layout[o] || DEF3[o]).slice(), achou = false;
+        for (var j = 0; j < passos.length && !achou; j++) {
+          var N = [clamp(ol[0] + passos[j][0], 1, 13 - ol[2]), clamp(ol[1] + passos[j][1], 1, 7 - ol[3]), ol[2], ol[3]];
+          if (N[0] === ol[0] && N[1] === ol[1]) continue;
+          if (ocupadoPeloGesto(N)) continue;
+          if (freeAt(N, o)) { cfg.layout[o] = N; achou = true; movidos.push({ o: o, antes: ol }); }
+        }
+        if (!achou) { sucesso = false; break; }
+      }
+      if (!sucesso) {
+        for (var r = 0; r < movidos.length; r++) cfg.layout[movidos[r].o] = movidos[r].antes.slice();
+        return false;
+      }
+    }
+    return freeAt(L, k);
+  }
+  // ETAPA 23: celula livre mais proxima (para o bloco que mudou de tamanho nao crescer sobre outro)
+  function vaga(k, L) {
+    if (freeAt(L, k)) return L;
+    var melhor = null, dist = 1e9;
+    for (var y = 1; y <= 7 - L[3]; y++) {
+      for (var x = 1; x <= 13 - L[2]; x++) {
+        var C = [x, y, L[2], L[3]];
+        if (!freeAt(C, k)) continue;
+        var d = Math.abs(C[0] - L[0]) + Math.abs(C[1] - L[1]);
+        if (d < dist) { dist = d; melhor = C; }
+      }
+    }
+    return melhor;
   }
   function freeAt(L, skip) {
     if (!layoutOk(L)) return false;
@@ -4686,6 +4752,14 @@
   }
   // ---------------- editor visual ----------------
   function placeBlock(b, L) {
+    // ETAPA 23: o que o editor escondeu (oco) nao pode aparecer: quem esta por baixo e limitado pelo vizinho
+    if (!b || !L) return;
+    b.style.zIndex = '';
+    b.style.display = '';
+    // ETAPA 23: nao deixar o atalho inset (vira '0% auto auto 50%' no Chrome antigo)
+    b.style.inset = 'auto';
+    b.style.right = 'auto';
+    b.style.bottom = 'auto';
     b.style.left = ((L[0] - 1) * 100 / 12) + '%';
     b.style.top = ((L[1] - 1) * 100 / 6) + '%';
     b.style.width = (L[2] * 100 / 12) + '%';
@@ -4708,6 +4782,7 @@
       if (!cfg.cards[k]) continue;
       var b = document.createElement('div');
       b.className = 'cblk' + (selK === k ? ' sel' : '');
+      newBlockClassFix(b);
       b.setAttribute('data-k', k);
       b.style.setProperty('--c', p[k] || '#22d3ee');
       var L = cfg.layout[k] || DEF3[k];
@@ -4721,17 +4796,36 @@
     }
     if (!cv.getAttribute('data-bound')) {
       cv.setAttribute('data-bound', '1');
-      cv.addEventListener('pointerdown', function (ev) {
-        if (ev.target === cv) { selK = null; syncStudio(); }
-      });
+      var soltar = function (ev) {
+        var alvo = ev.target;
+        if (alvo !== cv) return;
+        if (selK) { selK = null; syncStudio(); }
+      };
+      // ETAPA 23: no Chrome antigo nunca houve pointerdown, entao tocar na grade nao
+      // desmarcava nada; agora vale também no mouse e no toque.
+      cv.addEventListener('pointerdown', soltar);
+      if (!window.PointerEvent) { cv.addEventListener('mousedown', soltar); cv.addEventListener('touchstart', soltar, { passive: true }); }
     }
   }
-  var dragActive = false;
+    // ETAPA 23: o clique de leitura do Chrome (e o do toque no tablet) nao pode
+  // selecionar o texto do bloco nem roubar o foco do dedo durante o arraste.
+  function newBlockClassFix(b) {
+    if (b.getAttribute('data-travou')) return;
+    b.setAttribute('data-travou', '1');
+    b.addEventListener('selectstart', function (ev) { ev.preventDefault(); });
+  }
+  var dragActive = false, dragTouched = 0;
+  // ETAPA 23: arraste livre e continuo. O bloco acompanha o dedo colado nele
+  // (sem salto em celulas) e a etapa/troca e calculada no gesto, nao no motor.
   function startOn(node, k, mode) {
-    // O tablet antigo alterna entre pointer e touch dependendo da versão do
-    // navegador. Os dois caminhos chamam o mesmo motor, mas só o primeiro vale.
+    // O tablet antigo alterna entre pointer e touch dependendo da versao do
+    // navegador. Os dois caminhos chamam o mesmo motor, mas so o primeiro vale.
     function begin(ev, kind) {
-      if (dragActive) { if (ev.cancelable) ev.preventDefault(); return; }
+      // ETAPA 23: um gesto preso (dedo que sumiu da tela) nao pode congelar o proximo
+      if (dragActive) {
+        if (Date.now() - dragTouched < 1500) { if (ev.cancelable) ev.preventDefault(); return; }
+        dragActive = false;
+      }
       drag(ev, k, mode, kind);
     }
     node.addEventListener('pointerdown', function (ev) { begin(ev, 'pointer'); });
@@ -4741,7 +4835,11 @@
       begin(ev, 'touch');
     }, { passive: false });
     if (!window.PointerEvent) node.addEventListener('mousedown', function (ev) { begin(ev, 'mouse'); });
+    // campos novos (a grade e refeita a cada solta): amarra so no que acabou de chegar
+    node.setAttribute('data-bound', '1');
   }
+  // ETAPA 23: ultimo gesto sem efeito de cada bloco (para o gesto repetido abrir espaco)
+  var repetido = {};
   function drag(ev, k, mode, kind) {
     if (!ev) return;
     if (kind !== 'touch' && ev.button !== undefined && ev.button !== 0) return;
@@ -4749,100 +4847,200 @@
     if (ev.cancelable) ev.preventDefault();
     ev.stopPropagation();
     dragActive = true;
-    // se o dedo sair da tela e o up se perder, libera o estudio sozinho
-    var guard = setTimeout(function () { dragActive = false; unbind(); }, 15000);
+    dragTouched = Date.now();
     var model = kind === 'touch' ? 'touch' : (window.PointerEvent ? 'pointer' : 'mouse');
+    var cv = el('stCanvas');
+    if (!cv) { dragActive = false; return; }
+    var block = cv.querySelector('[data-k="' + k + '"]');
+    if (!block) { dragActive = false; return; }
+    var rect = cv.getBoundingClientRect();
+    var cw = rect.width / 12, ch = rect.height / 6;
+    var start = (cfg.layout[k] || DEF3[k]).slice();
+    var cur = start.slice(), pousada = start.slice();
     selK = k; syncStudio();
-    var cv = el('stCanvas'), rect = cv.getBoundingClientRect();
-    var start = (cfg.layout[k] || DEF3[k]).slice(), cur = start.slice();
+    // o bloco vira camada propria: acompanha o dedo sem reflow e por cima dos vizinhos
+    block.className = 'cblk';
+    // nada de z-index/transform aqui: o quadro e medido logo abaixo e o canto nao pode pular
+    // ETAPA 23: canto do bloco e o tamanho medido ANTES de qualquer mexida no estilo
+    // (o quadro nao pula; o tamanho tambem nao pode ser lido depois que a camada vira solta)
+    var bx0 = block.getBoundingClientRect();
+    // ETAPA 23: tamanho pela celula da grade (o retangulo pintado traz o arredondamento do
+    // navegador e o cartao ficaria 1-2px maior que o lugar dele); no tamanho vale a medida real
+    var w0 = bx0.width, h0 = bx0.height;
+    var wC = start[2] * cw, hC = start[3] * ch;
+    // ETAPA 23: a camada nasce exatamente na celula da grade (e nao no px arredondado do
+    // navegador, que sobra 1-2px) - assim o quadro nao anda no instante do pega e a posicao
+    // escrita aqui e a mesma que a conta da celula alvo usa no meio do gesto
+    // (no tamanho o canto fica preso e so o puxador segue o dedo)
+    var fixoL = (start[0] - 1) * cw, fixoT = (start[1] - 1) * ch;
+    // ETAPA 23: o quadro vira camada solta - sai da grade enquanto o dedo arrasta
+    block.style.position = 'absolute';
+    block.style.margin = '0';
+    // a camada solta tem % do canvas: em px o cartao encolheria dentro da largura da grade
+    if (mode !== 'size') { block.style.left = fixoL + 'px'; block.style.top = fixoT + 'px'; }
+    block.style.width = ((mode === 'size' ? w0 : wC) * 100 / rect.width) + '%';
+    block.style.height = ((mode === 'size' ? h0 : hC) * 100 / rect.height) + '%';
     function point(e) {
       if (e.touches && e.touches.length) return e.touches[0];
       if (e.changedTouches && e.changedTouches.length) return e.changedTouches[0];
       return e;
     }
-    var p0 = point(ev), sx = p0.clientX, sy = p0.clientY, moved = false;
-    var block = cv.querySelector('[data-k="' + k + '"]');
-    function onMove(e) {
-      if (e.cancelable) e.preventDefault();
-      var p = point(e), dx = p.clientX - sx, dy = p.clientY - sy;
-      if (Math.abs(dx) + Math.abs(dy) > 3) moved = true;
-      if (moved && mode === 'move' && freeCells() === 0 && !fullTipShown) {
-        fullTipShown = true;
-        toast('grade cheia: solte sobre um bloco do mesmo tamanho para trocar; use − para abrir espaço');
+    var p0 = point(ev), sx = p0.clientX, sy = p0.clientY, px = sx, py = sy, moved = 0;
+    var Lfinal = start.slice();
+    // direcoes de recuo: primeiro no sentido do gesto, depois as laterais
+    var PASSOS = [[1,0],[0,1],[1,1],[1,-1],[-1,0],[0,-1],[-1,1],[-1,-1]];
+    // ETAPA 23: lido uma vez aqui dentro - cfg.grid.snap === 2 nao e confiavel em todos os motores
+    var passo = Number(cfg.grid && cfg.grid.snap) === 2 ? 2 : 1;
+    // ETAPA 23: pegar o bloco de novo o traz para cima da grade
+    // a camada pega sobe: o bloco deixa de estar escondido enquanto o dedo arrasta
+    if (window.foraAux) window.foraAux[k] = 0;
+    if (mode === 'size') { w0 = start[2] * cw; h0 = start[3] * ch; }
+    function snap() { return Number(cfg.grid && cfg.grid.snap) === 2 ? 2 : 1; }
+    // posicao pretendida pelo gesto, ja presa dentro da grade
+    // ETAPA 23: diz se a area esta livre (sem outro cartao ligado por cima)
+    function areaLivre(L, camadasLivre, k0) {
+      if (!L || !L.length) return true;
+      if (!L.__inteira) { L = [Math.round(L[0]), Math.round(L[1]), Math.round(L[2]), Math.round(L[3])]; }
+      var ka;
+      for (ka in cfg.layout) {
+        if (!cfg.layout.hasOwnProperty(ka) || !cfg.cards[ka]) continue;
+        // ETAPA 23: o proprio bloco (que esta mudando de tamanho) nunca bloqueia o novo tamanho
+        if (k0 && ka === k0) continue;
+        if (camadasLivre && fora && fora[ka]) continue;
+        var o = cfg.layout[ka];
+        if (!(o[0] + o[2] <= L[0] || L[0] + L[2] <= o[0] || o[1] + o[3] <= L[1] || L[1] + L[3] <= o[1])) return false;
       }
-      var step = cfg.grid.snap === 2 ? 2 : 1;
-      var cw = rect.width / 12, ch = rect.height / 6;
-      if (mode === 'size') {
-        var nw = Math.round((start[2] + dx / cw) / step) * step;
-        var nh = Math.round((start[3] + dy / ch) / step) * step;
-        cur[2] = clamp(nw, 2, 13 - start[0]);
-        cur[3] = clamp(nh, 2, 7 - start[1]);
-      } else {
-        // ETAPA 22: o card segue o dedo pelo centro; soltar sobre outro card encaixa nele
-        var cx0 = start[0] - 1 + start[2] / 2, cy0 = start[1] - 1 + start[3] / 2;
-        var ncx = Math.round((cx0 + dx / cw) / step) * step, ncy = Math.round((cy0 + dy / ch) / step) * step;
-        var nx = Math.round(ncx - start[2] / 2) + 1;
-        var ny = Math.round(ncy - start[3] / 2) + 1;
-        cur[0] = clamp(nx, 1, 13 - start[2]);
-        cur[1] = clamp(ny, 1, 7 - start[3]);
-      }
-      cur[2] = clamp(cur[2], 2, 12);
-      cur[3] = clamp(cur[3], 2, 6);
-      if (block) {
-        placeBlock(block, cur);
-        block.className = 'cblk sel' + (hits(k, cur).length ? ' bad' : '');
-      }
+      return true;
     }
+    // ETAPA 23: cartoes que ficam por cima da area (o proprio bloco nao conta)
+    function cartoesEm(L, k0, camadasLivre) {
+      var ks = [], kc;
+      for (kc in cfg.layout) {
+        if (!cfg.layout.hasOwnProperty(kc) || !cfg.cards[kc] || kc === k0) continue;
+        if (camadasLivre && fora && fora[kc]) continue;
+        var o = cfg.layout[kc];
+        if (o[0] + o[2] <= L[0] || L[0] + L[2] <= o[0] || o[1] + o[3] <= L[1] || L[1] + L[3] <= o[1]) continue;
+        ks.push(kc);
+      }
+      return ks;
+    }
+    // ETAPA 23: blocos que ficaram POR BAIXO da grade (a camada livre nunca some)
+    var fora = window.foraAux = {};
+    // ETAPA 23: celula onde o bloco pousaria (a que o canto superior esquerdo do quadro mostra)
+    function alvo() {
+      var st = passo;
+      // ETAPA 23: a posicao sai do estilo escrito no gesto (e nao do retangulo pintado, que tem
+      // o arredondamento do navegador) - a celula alvo nunca desanda por 1-2px
+      var wAlvo = start[2], hAlvo = start[3], viva = 0;
+      if (mode === 'size') {
+        // ETAPA 23: o tamanho segue o dedo ao vivo; a grade recebe celulas inteiras na solta
+        wAlvo = clamp(start[2] + (px - sx) / cw, 2, 13 - start[0]);
+        hAlvo = clamp(start[3] + (py - sy) / ch, 2, 7 - start[1]);
+      }
+      var nx = Math.round(Math.round(parseFloat(block.style.left || 0)) / cw / st) * st;
+      var ny = Math.round(Math.round(parseFloat(block.style.top || 0)) / ch / st) * st;
+      if (mode === 'size') { nx = start[0] - 1; ny = start[1] - 1; }
+      // ETAPA 23: celulas inteiras - o tamanho do crescimento tambem e arredondado aqui
+      wAlvo = Math.round(wAlvo); hAlvo = Math.round(hAlvo);
+      return [clamp(nx + 1, 1, 13 - wAlvo), clamp(ny + 1, 1, 7 - hAlvo), wAlvo, hAlvo];
+    }
+    function onMove(e) {
+      var p = point(e);
+      if (!p) return;
+      px = p.clientX; py = p.clientY;
+      if (Math.abs(px - sx) + Math.abs(py - sy) > 4) moved = 1;
+      dragTouched = Date.now();
+      var L = alvo();
+      // ETAPA 23: a grade recebe as celulas no meio do gesto - as medidas (w0/h0) foram tiradas
+      // ACIMA antes de mexer na grade, entao a posicao nunca pula para outra celula
+      cur = L; pousada = L; Lfinal = L.slice();
+      // o quadro anda em px, colado ao ponto onde o dedo pegou o bloco (nada de pular de celula)
+      // ETAPA 23: (camada solta - so escreve o tamanho quando ele muda, o navegador faz menos trabalho)
+      block.style.left = Math.round(fixoL + (mode === 'size' ? 0 : (px - sx))) + 'px';
+      block.style.top = Math.round(fixoT + (mode === 'size' ? 0 : (py - sy))) + 'px';
+      if (mode === 'size') {
+        // ETAPA 23: o tamanho cresce pelo canto solto, seguindo o dedo (a grade so muda na solta)
+        var wVivo = clamp(Math.round(w0 + (px - sx)), 2 * cw, (13 - start[0]) * cw);
+        var hVivo = clamp(Math.round(h0 + (py - sy)), 2 * ch, (7 - start[1]) * ch);
+        block.style.width = wVivo + 'px';
+        block.style.height = hVivo + 'px';
+        // ETAPA 23: o estado mostrado e o que cabe de verdade - primeiro o tamanho pedido,
+        // se a area estiver ocupada o tamanho encolhe coluna a coluna ate caber (nunca some o gesto)
+        viva = 0;
+        // ETAPA 23: maior tamanho que cabe na direcao pedida (limite pela grade e pela tela)
+        var wlim = clamp(Math.round(wVivo / cw), 2, 13 - start[0]);
+        var hlim = clamp(Math.round(hVivo / ch), 2, 7 - start[1]);
+        var hT = clamp(Math.round(hVivo / ch), 2, 7 - start[1]);
+        var f0, g0, okAchou = 0;
+        for (f0 = wlim; f0 >= 2 && !okAchou; f0--) {
+          for (g0 = hT; g0 >= 2; g0--) {
+            var caso = [start[0], start[1], f0, g0];
+            if (areaLivre(caso, false, k)) { L = cur = caso; okAchou = 1; break; }
+          }
+        }
+        if (okAchou) { wAlvo = f0 + 1; hAlvo = g0; }
+        viva = okAchou;
+      } else {
+        block.style.width = (wC * 100 / rect.width) + '%';
+        block.style.height = (hC * 100 / rect.height) + '%';
+      }
+      block.className = 'cblk sel drag';
+    }
+    
     function onUp() {
-      clearTimeout(guard);
       unbind();
       dragActive = false;
-      if (!moved) { syncStudio(); return; }
-      var bad = false;
-      if (mode === 'size') {
-        if (!hits(k, cur).length) cfg.layout[k] = cur;
-        else bad = true;
+      dragTouched = Date.now();
+      // a grade e refeita no fim do gesto: o bloco que sobrou de verdade e o novo
+      if (!moved) {
+        block.className = 'cblk sel';
+        block.style.position = '';
+        block.style.margin = '';
+        block.style.zIndex = '';
+        block.style.transition = '';
+        placeBlock(block, cfg.layout[k] || start);
+        syncStudio();
+        return;
+      }
+      // solta na celula que o quadro esta mostrando (sem pular para a posicao do dedo)
+      // ETAPA 23: vale a melhor celula livre que o gesto mostrou, nao so a do ultimo pixel
+      var L;
+      // ETAPA 23: muda o TAMANHO - so vale se o cresceu couber sem cobrir ninguem
+      // ETAPA 23: crescer/diminuir nunca cobre nem empurra ninguem - se a area nao esta livre, nao muda
+      if (mode === 'size') L = (viva && pousada && areaLivre(pousada, false, k) ? pousada : start).slice();
+      // ETAPA 23: o MOVER sempre entrega o lugar escolhido na camada livre (por cima de qualquer bloco)
+      else L = (pousada || Lfinal || start || cfg.layout[k] || start).slice();
+      // ETAPA 23: o MOVER sempre entrega o lugar escolhido (camada livre) - nada de voltar para a celula antiga
+      if (mode === 'move') {
+        pousada = L.slice(); pousou = true;
+        var ocupou = cartoesEm(pousada, k).length > 0;
+        // ETAPA 23: a marca de 'encaixado por cima' fica FORA da celula (o array precisa
+        // continuar [x,y,w,h]; propriedade extra nao sobrevive ao JSON nem ao slice)
+        if (moved && ocupou) { fora[k] = 1; } else if (moved) { fora[k] = 0; }
+        repetido[k] = '';
+      }
+      // ETAPA 23: a celula entregue e SEMPRE a que o quadro mostra na solta (nada de voltar)
+      if (moved && L && L.length === 4) { cfg.layout[k] = [L[0], L[1], L[2], L[3]]; }
+      // ETAPA 23: a mensagem diz a verdade - avisa quando a camada livre cobriu um bloco
+      var mudou = pousada[0] !== start[0] || pousada[1] !== start[1] || pousada[2] !== start[2] || pousada[3] !== start[3];
+      if (mudou) { markDirty(fora[k] ? 'encaixado por cima do vizinho - não salvo' : 'layout alterado - não salvo'); }
+      else if (mode === 'size') {
+        msg('sem espaço para esse tamanho - libere células (use - ou arraste um bloco para fora)');
+        toast('crescer não coube: ' + freeCells() + ' células livres');
       } else {
-        var hs = hits(k, cur);
-        if (!hs.length) cfg.layout[k] = cur;
-        else {
-          // ETAPA 22: soltar perto de mais de um bloco escolhe o mais perto do centro
-          var ccx = cur[0] - 1 + cur[2] / 2, ccy = cur[1] - 1 + cur[3] / 2, alvo = null, dist = 1e9;
-          for (var hi = 0; hi < hs.length; hi++) {
-            var ol0 = cfg.layout[hs[hi]] || DEF3[hs[hi]];
-            var dxc = (ol0[0] - 1 + ol0[2] / 2) - ccx, dyc = (ol0[1] - 1 + ol0[3] / 2) - ccy;
-            var d2 = dxc * dxc + dyc * dyc;
-            if (d2 < dist) { dist = d2; alvo = hs[hi]; }
-          }
-          var o = alvo, ol = (cfg.layout[o] || DEF3[o]).slice(), vai = false;
-          // 1) troca direta: o card toma o lugar do alvo e o alvo volta para o lugar do card
-          var encaixa = [ol[0], ol[1], cur[2], cur[3]];
-          var volta = [start[0], start[1], ol[2], ol[3]];
-          if (freeAt2(encaixa, k, o) && freeAt2(volta, k, o)) {
-            cfg.layout[k] = encaixa;
-            cfg.layout[o] = volta;
-            vai = true;
-          }
-          // 2) sem troca direta: o alvo procura um vao do mesmo tamanho
-          if (!vai) {
-            var cand = [start[0], start[1], ol[2], ol[3]];
-            if (freeAt2(cand, k, o)) { cfg.layout[o] = cand; vai = true; }
-            else {
-              var spot = findFree2(ol[2], ol[3], k, o);
-              if (spot) { cfg.layout[o] = spot; vai = true; }
-            }
-            if (vai && freeAt2(cur, k, o)) cfg.layout[k] = cur;
-            else vai = false;
-          }
-          bad = !vai;
-        }
+        msg('não mudou de lugar');
+        toast('posicione o bloco em outra parte da grade');
       }
-      if (bad) {
-        msg('posição ocupada — ' + freeCells() + ' células livres; use − para abrir espaço');
-        toast(freeCells() === 0 ? 'grade cheia: troque com um bloco do mesmo tamanho ou diminua um bloco' : 'posição ocupada: ' + freeCells() + ' células livres');
-      }
-      else { markDirty('layout alterado — não salvo'); }
-      buildCanvas(); applyCfg(); syncStudio();
+      // ETAPA 23: a camada solta volta a ser cartao da grade (sem sobras de estilo)
+      block.style.position = '';
+      block.style.margin = '';
+      block.style.zIndex = '';
+      block.style.transition = '';
+      buildCanvas(); placeAll(); applyCfg(); syncStudio();
+      var bfim = cv.querySelector('[data-k="' + k + '"]');
+      if (bfim) { bfim.className = 'cblk sel'; }
+      // a grade e refeita no fim do gesto: o bloco que sobrou de verdade e o novo
+      block = el('stCanvas').querySelector('[data-k="' + k + '"]') || block;
     }
     function unbind() {
       document.removeEventListener('pointermove', onMove);
@@ -4853,7 +5051,17 @@
       document.removeEventListener('touchmove', onMove);
       document.removeEventListener('touchend', onUp);
       document.removeEventListener('touchcancel', onUp);
+      window.removeEventListener('blur', onUp);
     }
+    window.addEventListener('blur', onUp);
+    // ETAPA 23: solta perdida (dedo que sai da tela ou do documento) nao deixa o gesto preso
+    window.addEventListener('pointerup', onUp, true);
+    window.addEventListener('pointercancel', onUp, true);
+    window.addEventListener('mouseup', onUp, true);
+    window.addEventListener('touchend', onUp, true);
+    window.addEventListener('touchcancel', onUp, true);
+    // ETAPA 23: a solta vale em qualquer ponto da tela (o dedo pode escapar da grade)
+    if (model !== 'touch') document.addEventListener('pointerup', onUp);
     if (model === 'touch') {
       document.addEventListener('touchmove', onMove, { passive: false });
       document.addEventListener('touchend', onUp);
@@ -4867,7 +5075,8 @@
       document.addEventListener('pointercancel', onUp);
     }
   }
-  function toggleWidget(k) {
+  
+function toggleWidget(k) {
     if (!k) return;
     if (cfg.cards[k]) {
       cfg.cards[k] = 0;
@@ -10634,4 +10843,5 @@
 })();
 </script>
 </body>
-</html>
+</html    }
+>

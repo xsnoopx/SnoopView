@@ -140,8 +140,8 @@ começam desligados; os seis primeiros são o painel de sempre.
 | Gesto | O que faz |
 |---|---|
 | **tocar num chip de widget** | liga ou desliga o widget. O contador mostra quantos estão ativos (ex.: `6 de 10`). |
-| **arrastar um bloco** | move o widget pela grade. Em lugar vazio, ele fica; sobre **um** bloco do mesmo tamanho, os dois trocam; se não couber, volta e o aviso explica. |
-| **puxar o canto** (quadradinho colorido) | redimensiona o widget. O mínimo é 2×2 e o máximo é a borda da grade. O canto é maior para o dedo. |
+| **arrastar um bloco** | o bloco sai da grade e anda colado ao dedo, sem travar em célula e sem voltar para o lugar antigo. O lugar onde você soltou é o que fica — mesmo que ele fique por cima de outro bloco (o aviso avisa). |
+| **puxar o canto** (quadradinho colorido) | redimensiona o widget seguindo o dedo. O mínimo é 2×2 e o máximo é a borda da grade. Se o tamanho pedido não couber, o bloco encolhe até caber em vez de ficar parado. O canto é maior para o dedo. |
 | **setas do teclado** (no PC) ou **← ↑ ↓ →** no painel | movem o bloco selecionado de célula em célula, para ajuste fino. |
 | **tocar num bloco** | seleciona e abre as ferramentas: nome, posição, tamanho, `−`/`+` de largura e altura, **← ↑ ↓ →** e **ocultar**. |
 
@@ -442,6 +442,21 @@ cortado (medido nos dez cartões, nas três pontas).
   avisa mostrando a chave nova e o QR antigo não aparece.
 - Os textos do cartão entram no mesmo dicionário do resto do painel: português, inglês e
   espanhol.
+
+### Estúdio livre e fluido (Etapa 23 / 3.3.2)
+O Estúdio deixou de “travar” no bloco que você pega. O gesto agora é livre:
+
+- **Arrastar**: o bloco sai da grade e vira uma camada solta que anda colada ao dedo, pixel a
+  pixel. Ele não pulava mais de célula em célula nem voltava para o lugar antigo ao soltar — o
+  lugar onde você soltou é o que fica, mesmo que ele fique por cima de outro bloco (a barra
+  avisa: “encaixado por cima do vizinho”). Se o gesto não sair do lugar, nada muda e a barra
+  diz “não mudou de lugar”.
+- **Redimensionar** pelo canto: o canto superior esquerdo fica preso e o puxador segue o dedo.
+  Se o tamanho pedido não couber na área livre, o bloco encolhe coluna a coluna até caber,
+  em vez de ficar parado. Mínimo 2×2, máximo a borda da grade.
+- **Por dentro**: a posição e o tamanho agora vêm da grade (`colunas × cw`, `linhas × ch`) e
+  não do retângulo que o navegador pinta, que arredonda 1–2 px e fazia a conta desandar.
+  A grade só é gravada quando você solta.
 
 ### Correções da Etapa 22 (3.3.1)
 
