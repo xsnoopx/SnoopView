@@ -22,8 +22,8 @@ namespace SnoopMon
 {
     static class Program
     {
-        public const string AppVersion = "3.3.2";
-        public const string AppStage = "23";
+        public const string AppVersion = "3.3.3";
+        public const string AppStage = "24";
         public static DateTime StartedAt = DateTime.Now;
         public static Action SettingsChanged;
 
@@ -35,6 +35,12 @@ namespace SnoopMon
             if (args != null && args.Length >= 2 && args[0] == "--tablet-access")
             {
                 TabletAccess.Apply(string.Equals(args[1], "add", StringComparison.OrdinalIgnoreCase));
+                return;
+            }
+            // ETAPA 24: modo elevado que cria a reserva de URL da porta 8090.
+            if (args != null && args.Length >= 1 && args[0] == "--port-access")
+            {
+                PortAccess.Apply();
                 return;
             }
             StartedAt = DateTime.Now;
@@ -2087,6 +2093,7 @@ namespace SnoopMon
         readonly int port;
         HttpListener listener;
         public string LastError = "";
+        public int LastErrorCode = 0;
         public HttpServer(Sampler s, int p) { sampler = s; port = p; try { ExportStore.Init(s.Local.Dir); } catch { } }
 
         string boundMode = "";
@@ -2114,6 +2121,7 @@ namespace SnoopMon
                 listener = l;
                 boundMode = mode;
                 LastError = "";
+                LastErrorCode = 0;
                 loopAlive = true;
                 var t = new Thread(() => Loop(l)) { IsBackground = true };
                 t.Start();
@@ -2122,6 +2130,8 @@ namespace SnoopMon
             catch (Exception ex)
             {
                 LastError = ex.Message;
+                var he = ex as HttpListenerException;
+                LastErrorCode = he != null ? he.ErrorCode : 0;
                 listener = null;
                 try { AppSettings.Log("escuta: falha ao abrir (" + mode + "): " + ex.Message); } catch { }
                 return false;
@@ -3542,6 +3552,9 @@ namespace SnoopMon
         {
             if (add)
             {
+                // ETAPA 24: junto com a regra do firewall, cria a reserva de URL do
+                // HTTP.sys - assim a porta abre mesmo quando o app inicia sem admin.
+                try { if (!PortAccess.Has()) PortAccess.Apply(); } catch { }
                 RunNetsh("advfirewall firewall delete rule name=\"" + RuleName + "\"");
                 RunNetsh("advfirewall firewall add rule name=\"" + RuleName +
                     "\" dir=in action=allow protocol=TCP localport=" + RulePort +
@@ -3666,6 +3679,79 @@ namespace SnoopMon
             return false;
         }
     }
+
+    // ETAPA 24: sem administrador o HTTP.sys recusa a porta 8090 com "Acesso
+    // negado", mesmo com a porta livre (nada escutando nela). Uma reserva de
+    // URL criada uma vez, com um único UAC, deixa o painel abrir em qualquer
+    // arranque - inclusive pelo item "Iniciar com o Windows", que roda sem
+    // elevação. Sem a reserva, só rodando como administrador a porta abria.
+    public static class PortAccess
+    {
+        public const string Url = "http://+:8090/";
+
+        public static bool Has()
+        {
+            string saida = Run("http show urlacl");
+            return saida != null && saida.IndexOf(":8090/", StringComparison.Ordinal) >= 0;
+        }
+
+        // Precisa de administrador: quem guarda a reserva é o serviço HTTP.sys.
+        public static bool Apply()
+        {
+            string user = "";
+            try { user = WindowsIdentity.GetCurrent().Name; } catch { }
+            if (!string.IsNullOrEmpty(user))
+                Run("http add urlacl url=" + Url + " user=\"" + user + "\" listen=yes");
+            if (Has()) return true;
+            Run("http add urlacl url=" + Url + " user=Everyone listen=yes");
+            return Has();
+        }
+
+        // Fora do administrador, abre o próprio Snoop View com UAC e espera.
+        public static bool ApplyElevated()
+        {
+            if (TabletAccess.IsAdmin()) return Apply();
+            var psi = new ProcessStartInfo(Application.ExecutablePath, "--port-access");
+            psi.UseShellExecute = true;
+            psi.Verb = "runas";
+            psi.WindowStyle = ProcessWindowStyle.Hidden;
+            try
+            {
+                using (var p = Process.Start(psi))
+                {
+                    if (p == null || !p.WaitForExit(30000)) return false;
+                }
+            }
+            catch (Win32Exception ex)
+            {
+                if (ex.NativeErrorCode == 1223) throw new OperationCanceledException();
+                return false;
+            }
+            Thread.Sleep(300);
+            return Has();
+        }
+
+        static string Run(string args)
+        {
+            try
+            {
+                var psi = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "netsh.exe"), args);
+                psi.UseShellExecute = false;
+                psi.CreateNoWindow = true;
+                psi.RedirectStandardOutput = true;
+                psi.RedirectStandardError = true;
+                using (var p = Process.Start(psi))
+                {
+                    string saida = p.StandardOutput.ReadToEnd();
+                    p.StandardError.ReadToEnd();
+                    if (!p.WaitForExit(15000)) { try { p.Kill(); } catch { } return null; }
+                    return saida;
+                }
+            }
+            catch { return null; }
+        }
+    }
+
     public class TrayApp : ApplicationContext
     {
         readonly NotifyIcon tray;
@@ -3686,8 +3772,37 @@ namespace SnoopMon
             try { AppSettings.Init(sampler.Local.Dir); } catch { }
             try { Integrity.Init(sampler.Local.Dir); } catch { }
 
+            // ETAPA 24: quando o Windows nega a porta (código 5 / 10013) com a
+            // porta livre, falta a reserva de URL do HTTP.sys - caso clássico de
+            // quem inicia pelo Windows, sem administrador. Uma vez criada, a
+            // porta abre em qualquer arranque.
+            bool reservaFeita = false;
+            try
+            {
+                if (PortAccess.Has()) reservaFeita = true;
+                else if (TabletAccess.IsAdmin()) reservaFeita = PortAccess.Apply();
+            }
+            catch { }
+
             server = new HttpServer(sampler, port);
             bool ok = server.Start();
+            if (!ok && IsAccessDenied(server.LastErrorCode) && !PortAccess.Has())
+            {
+                try
+                {
+                    AppSettings.Log("porta: negada pelo Windows - criando a reserva de URL");
+                    if (PortAccess.ApplyElevated())
+                    {
+                        reservaFeita = true;
+                        ok = server.Start();
+                        AppSettings.Log(ok ? "porta: aberta depois da reserva de URL" : "porta: reserva criada, escuta ainda falhou");
+                    }
+                    else AppSettings.Log("porta: reserva de URL nao foi criada");
+                }
+                catch (OperationCanceledException) { AppSettings.Log("porta: reserva de URL cancelada"); }
+                catch (Exception ex) { try { AppSettings.Log("porta: falha ao reservar a URL: " + ex.Message); } catch { } }
+            }
+
 
             // ETAPA 13: a coleta roda em thread própria (Sampler), fora da thread
             // da interface. O timer da bandeja só vigia a porta, a cada 2 s.
@@ -3851,17 +3966,44 @@ namespace SnoopMon
                 server.Stop();
                 Thread.Sleep(350);
                 bool ok = server.Start();
+                // ETAPA 24: porta livre e ainda assim negada = falta a reserva de
+                // URL do HTTP.sys. Uma vez criada, o painel abre sem administrador.
+                if (!ok && IsAccessDenied(server.LastErrorCode))
+                {
+                    if (MessageBox.Show("A porta " + port + " está negada pelo Windows.\n\n" + server.LastError +
+                            "\n\nNada está escutando nessa porta: o HTTP.sys recusou a escuta porque o aplicativo abriu sem administrador e a reserva da porta ainda não existe.\n\nCriar a reserva agora? (pede administrador uma única vez)",
+                            "Snoop View", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+                    {
+                        try
+                        {
+                            if (PortAccess.ApplyElevated())
+                            {
+                                server.Stop();
+                                Thread.Sleep(300);
+                                ok = server.Start();
+                                try { AppSettings.Log(ok ? "bandeja: porta liberada pela reserva de URL" : "bandeja: reserva de URL criada, escuta ainda falhou"); } catch { }
+                            }
+                        }
+                        catch (OperationCanceledException) { }
+                    }
+                }
                 string state = ok ? ("escutando em " + TabletUrl()) : ("porta " + port + " sem resposta" + (string.IsNullOrEmpty(server.LastError) ? "" : ": " + server.LastError));
                 try { AppSettings.Log("bandeja: servidor reiniciado (" + state + ")"); } catch { }
-                ShowBalloon(ok ? "Servidor reiniciado. Painel em " + TabletUrl() : "A porta " + port + " não abriu. " + server.LastError);
-                if (ok) return;
+                if (ok) { ShowBalloon("Servidor reiniciado. Painel em " + TabletUrl()); return; }
+                ShowBalloon("A porta " + port + " não abriu. " + server.LastError);
+                bool acesso = IsAccessDenied(server.LastErrorCode);
                 if (MessageBox.Show("A porta " + port + " continua sem abrir.\n\n" + server.LastError +
-                        "\n\nO caso comum é outro programa escutando nessa porta. Quer ver quais processos estão nela?",
-                        "Snoop View", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.Yes)
+                        (acesso
+                            ? "\n\nO Windows negou a permissão de escuta. Rode o Snoop View como administrador uma vez (ou crie a reserva da porta pelo menu) para liberar."
+                            : "\n\nO caso comum é outro programa escutando nessa porta. Quer ver quais processos estão nela?"),
+                        "Snoop View", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.Yes && !acesso)
                     ShowPortOwners();
             }
             catch (Exception ex) { ShowBalloon("Não foi possível reiniciar o servidor: " + ex.Message); }
         }
+
+        // ETAPA 24: 5 = ERROR_ACCESS_DENIED do HTTP.sys; 10013 = WSAEACCES.
+        static bool IsAccessDenied(int codigo) { return codigo == 5 || codigo == 10013; }
 
         void ShowPortOwners()
         {

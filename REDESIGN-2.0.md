@@ -1370,3 +1370,31 @@ O Snoop View é um app de bandeja (sem janela principal); o navegador do tablet 
 - Site publicado no Cloudflare Pages (`wrangler pages deploy public`, projeto `snoop-apps`)
   e conferido em https://snoop-apps.pages.dev/ — 10 apps, modal do Snoop View abrindo com
   5 parágrafos.
+## Etapa 24 — porta liberada sem administrador (3.3.3)
+
+### O que estava errado
+
+O painel escuta pelo HTTP.sys (`HttpListener`), que só aceita a reserva da porta 8090
+com administrador. Iniciado pelo item "Iniciar com o Windows" (chave `Run`, sem UAC),
+o `Start()` era recusado com **Acesso negado** — mesmo com a porta livre, sem nada
+escutando nela — e o aviso da bandeja culpava "outro programa na porta". O log de
+09/12 mostrava `escuta: falha ao abrir (+): Acesso negado` a cada 10 s.
+
+### O que mudou
+
+- **`PortAccess`**: consulta `netsh http show urlacl`, cria a reserva de
+  `http://+:8090/` para o usuário atual (com `Everyone` como reserva) e expõe
+  `ApplyElevated()`, que abre o próprio app com `--port-access` e um único UAC.
+- **Arranque**: se a escuta falhar com erro 5/10013 e a reserva não existir, o app
+  pede a reserva uma vez, reabre a porta e segue sem administrador nos arranques
+  seguintes.
+- **Bandeja**: "Reiniciar servidor" detecta o erro de permissão (em vez de acusar
+  outro programa) e oferece criar a reserva; "Acesso pelo dispositivo: liberar" agora
+  cria a regra do firewall e a reserva da porta no mesmo UAC.
+- `HttpServer` guarda `LastErrorCode`, então a mensagem distingue porta ocupada de
+  permissão negada.
+
+### Estado
+
+- `SnoopView.exe` **3.3.3 / etapa 24**, 199.680 B, SHA-256 `6FE12D7E0600F192101A7E673186F3A86378498BE9ED18259AB236E8C693A187`
+- Rodando sem administrador (iniciado pelo `explorer.exe`) escutando em `0.0.0.0:8090`.

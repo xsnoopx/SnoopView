@@ -443,6 +443,24 @@ cortado (medido nos dez cartões, nas três pontas).
 - Os textos do cartão entram no mesmo dicionário do resto do painel: português, inglês e
   espanhol.
 
+### Porta liberada sem administrador (Etapa 24 / 3.3.3)
+
+O painel escuta pelo HTTP.sys, e o HTTP.sys só entrega a porta 8090 para quem tem
+permissão de administrador. Quem iniciava o app pelo "Iniciar com o Windows" (chave
+`Run`, sem UAC) via o aviso **"A porta 8090 continua sem abrir — Acesso negado"** e o
+painel não atendia em lugar nenhum, mesmo com a porta vazia. O aviso ainda culpava outro
+programa, o que mandava a investigação para o lado errado.
+
+- **`PortAccess`** guarda a reserva de URL da porta (`netsh http add urlacl url=http://+:8090/`).
+  Ela é criada uma única vez, com um UAC, e vale para todos os arranques seguintes — inclusive
+  sem administrador.
+- **No arranque**, se a escuta falhar com erro 5 (`ERROR_ACCESS_DENIED`) ou 10013 e a reserva
+  não existir, o app pede a reserva, reabre a porta e continua. Se você cancelar o UAC, ele
+  segue como antes e tenta de novo no próximo "Reiniciar servidor".
+- **Na bandeja**, "Reiniciar servidor" distingue permissão negada de porta ocupada: no caso de
+  permissão ele oferece criar a reserva, em vez de abrir a lista de processos.
+- **"Acesso pelo dispositivo: liberar"** (firewall) agora cria a reserva da porta no mesmo
+  pedido de administrador.
 ### Estúdio livre e fluido (Etapa 23 / 3.3.2)
 O Estúdio deixou de “travar” no bloco que você pega. O gesto agora é livre:
 
