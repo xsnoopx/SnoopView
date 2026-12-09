@@ -22,10 +22,25 @@ namespace SnoopMon
         static int collectMs = DefaultCollectMs;
         static bool trayBalloon = true;
         static string exportFormat = "csv";
+        // ETAPA 29: atualizacao automatica (baixa a versao nova do GitHub e instala com um clique)
+        static bool autoUpdate = true;
+        static string lastCheck = "";
 
         public static int CollectMs { get { lock (sync) { return collectMs; } } }
         public static bool TrayBalloon { get { lock (sync) { return trayBalloon; } } }
         public static string ExportFormat { get { lock (sync) { return exportFormat; } } }
+        public static bool AutoUpdate { get { lock (sync) { return autoUpdate; } } }
+        public static string LastCheck { get { lock (sync) { return lastCheck; } } }
+
+        public static void SetAutoUpdate(bool on)
+        {
+            lock (sync) { autoUpdate = on; Save(); }
+        }
+
+        public static void SetLastCheck(string iso)
+        {
+            lock (sync) { lastCheck = iso ?? ""; Save(); }
+        }
 
         public static void Init(string historyDir)
         {
@@ -35,6 +50,8 @@ namespace SnoopMon
                 collectMs = DefaultCollectMs;
                 trayBalloon = true;
                 exportFormat = "csv";
+                autoUpdate = true;
+                lastCheck = "";
                 Load();
             }
         }
@@ -58,6 +75,8 @@ namespace SnoopMon
                     if (k == "collect") { if (int.TryParse(v, NumberStyles.Integer, CultureInfo.InvariantCulture, out n)) collectMs = ClampCollect(n); }
                     else if (k == "balloon") trayBalloon = v != "0";
                     else if (k == "export") exportFormat = ClampFormat(v);
+                    else if (k == "update") autoUpdate = v != "off" && v != "0";
+                    else if (k == "checked") lastCheck = v;
                 }
             }
             catch { }
@@ -73,6 +92,8 @@ namespace SnoopMon
                 sb.Append("collect=").Append(collectMs.ToString(CultureInfo.InvariantCulture)).Append("\r\n");
                 sb.Append("balloon=").Append(trayBalloon ? "1" : "0").Append("\r\n");
                 sb.Append("export=").Append(exportFormat).Append("\r\n");
+                sb.Append("update=").Append(autoUpdate ? "auto" : "off").Append("\r\n");
+                if (!string.IsNullOrEmpty(lastCheck)) sb.Append("checked=").Append(lastCheck).Append("\r\n");
                 string text = sb.ToString();
                 string err;
                 if (!Integrity.AtomicText(f, text, out err)) File.WriteAllText(f, text, new UTF8Encoding(false));
@@ -95,6 +116,7 @@ namespace SnoopMon
 
         static string B(bool v) { return v ? "true" : "false"; }
 
+
         public static string Json()
         {
             int c; bool balloon; string fmt;
@@ -109,6 +131,8 @@ namespace SnoopMon
             sb.Append(",\"exportFormat\":\"").Append(fmt).Append('"');
             sb.Append(",\"autostart\":").Append(B(Autostart.Enabled));
             sb.Append(",\"portable\":").Append(B(Portable.On));
+            sb.Append(",\"autoUpdate\":").Append(B(autoUpdate));
+            sb.Append(",\"checked\":\"").Append(Esc(lastCheck)).Append('"');
             sb.Append('}');
             return sb.ToString();
         }
@@ -128,12 +152,12 @@ namespace SnoopMon
                 }
                 if (f.TryGetValue("trayBalloon", out v)) trayBalloon = v == "1" || v == "true";
                 if (f.TryGetValue("exportFormat", out v)) exportFormat = ClampFormat(v);
+                if (f.TryGetValue("autoUpdate", out v)) autoUpdate = v == "1" || v == "true";
                 Save();
             }
             if (f.ContainsKey("autostart"))
             {
                 bool on = f["autostart"] == "1" || f["autostart"] == "true";
-                if (Portable.On && on) { error = "a versao portatil nao se registra na inicializacao do Windows"; return Json(); }
                 Autostart.Set(on);
             }
             return Json();

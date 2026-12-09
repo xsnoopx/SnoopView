@@ -1528,3 +1528,38 @@ de tamanho diferente e era recusada com “não há espaço”. O editor parecia
 - Verificado com toque real em 1024×600 nos perfis **Padrão, Completo, Gaming, Minimalista**
   (arraste entre blocos de tamanhos diferentes, ida e volta), sem sobreposição e sem erro de
   JavaScript.
+
+## Etapa 29 — atualização automática e um download só (3.4.4)
+
+### O que estava acontecendo
+
+O app era entregue como pasta portátil **e** como exe solto, e a pasta portátil não se
+registrava na inicialização do Windows (o item do menu ficava desabilitado de propósito).
+Quem usava a cópia extraída ficava sem abrir junto com o sistema e, pior, sem receber as
+correções: não havia nenhum caminho automático para a versão nova chegar ao PC.
+
+### O que mudou
+
+- **Atualização automática** (`Updater.cs`): ao abrir, depois de 20 s, e a cada 6 h o app
+  consulta `api.github.com/repos/xsnoopx/SnoopView/releases/latest`, compara a versão e, se
+  houver uma nova, baixa `SnoopView.zip` para `%TEMP%\SnoopView-update\`, extrai e confere
+  que o `SnoopView.exe` está lá. O estado aparece no menu da bandeja e na aba Sistema.
+- **Instalar com um clique**: o menu ganha “Instalar <versão> e reiniciar…”. Ele escreve um
+  `.cmd` que espera o app sair, faz `robocopy` dos arquivos novos por cima da pasta do app e
+  reabre — `www\config.json`, `history` e `Backups` ficam de fora da cópia, então layout,
+  perfis e histórico não são tocados.
+- **Um download só**: o release passa a trazer apenas **`SnoopView.zip`** com o programa
+  completo (exe, bibliotecas e a pasta `www`). A pasta `SnoopView-Portatil` e o zip paralelo
+  saíram; o `LEIA-ME.txt` dentro do zip explica extrair, rodar e ligar a inicialização.
+- **Iniciar com o Windows** deixou de ser bloqueado na cópia extraída: o item volta a
+  funcionar em qualquer pasta (inclusive no modo portátil).
+- Preferências novas em `history\app.txt`: `update=auto|off` e `checked=<data>`; o POST de
+  configurações também aceita `autoUpdate`, e `/api/system` publica `app.update`.
+
+### Estado
+
+- `SnoopView.exe` **3.4.4 / etapa 29**, SHA-256 `C41CB512D38B6F7C59C95470D379DF841FCBCB59B2520789B4F8C5ACCC299FA2`
+- Release `v3.4.4` com o único ativo `SnoopView.zip` (6.809.540 B).
+- Verificado no app real: a checagem chega em `state: current`, grava `update=auto` e
+  `checked=…` em `history\app.txt`, e a URL pública do zip baixa e extrai com
+  `SnoopView.exe` + `www\index.html`.

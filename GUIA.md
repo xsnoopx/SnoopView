@@ -694,3 +694,23 @@ APK do app já está nesta pasta: `PhoneBox-0.10.13.apk` (3,3 MB).
 | `assert failed: getprop("ro.product.device")` | TWRP 3.x (`lt02`) + zip que exige `lt023g` → use TWRP 2.7.1.0.KK |
 | Bootloop após a LineageOS | esperado nesse modelo → restaure o stock pelo Odin |
 | SIM Dashboard sumiu | reinstale o APK que você salvou (`adb install-multiple` se houver splits) |
+
+### Atualização automática e o zip único (Etapa 29 / 3.4.4)
+
+O download agora é **um zip só**, com o programa completo: `SnoopView.exe`, as bibliotecas e
+a pasta `www` do painel. Extraia em uma pasta fixa (ex.: `C:\SnoopView`) e rode o exe — não
+há instalador e nada é gravado fora dessa pasta, com exceção do item de inicialização.
+
+Para abrir junto com o Windows, clique com o botão direito no ícone da bandeja e marque
+**Iniciar com o Windows**. Isso passou a valer também para a pasta extraída do zip.
+
+**Atualizações.** O app confere sozinho se existe versão nova: 20 segundos depois de abrir e
+depois de 6 em 6 horas. Se houver, baixa em segundo plano e o menu passa a mostrar
+**Instalar <versão> e reiniciar…**. Um clique fecha o app por alguns segundos, troca os
+arquivos e reabre. Seu layout, seus perfis e o histórico ficam como estão — `config.json`,
+`history` e `Backups` nunca são sobrescritos.
+
+No mesmo menu: **Verificar atualização agora** (na hora, sem esperar) e **Atualizar
+automaticamente** (desliga a checagem e o download sozinho). A linha de estado abaixo do item
+conta o que aconteceu: tudo em dia, baixando, pronta para instalar ou falhou. A aba Sistema do
+painel também mostra esse estado, ao lado da versão do aplicativo.

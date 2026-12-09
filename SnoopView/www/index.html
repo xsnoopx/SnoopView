@@ -2289,6 +2289,7 @@
       </div>
       <div class="sysosright">
         <div class="sysomet"><span>aplicativo</span><b id="sys-appver">—</b></div>
+        <div class="sysomet"><span>atualizações</span><b id="sys-update">—</b></div>
         <div class="sysomet"><span>inicialização</span><b id="sys-firmware">—</b></div>
         <div class="sysomet"><span>leitura</span><b id="sys-updated">—</b></div>
       </div>
@@ -7560,6 +7561,15 @@ function toggleWidget(k) {
     el('sys-uptime').textContent = dur(os.uptime);
     el('sys-boot').textContent = dt(os.boot, true);
     el('sys-appver').textContent = 'v' + (app.version || '—') + (app.stage ? ' · etapa ' + app.stage : '');
+    var up = app.update || {};
+    var upTxt = '—';
+    if (up.state === 'ready') upTxt = up.latest + ' baixada · reinstale pelo menu';
+    else if (up.state === 'found' || up.state === 'downloading') upTxt = (up.latest || 'nova') + ' disponível';
+    else if (up.state === 'current') upTxt = 'em dia' + (up.checked ? ' · ' + up.checked : '');
+    else if (up.state === 'error') upTxt = 'checagem falhou';
+    else if (up.state === 'checking') upTxt = 'verificando…';
+    if (up.auto === false) upTxt = (upTxt === '—' ? '' : upTxt + ' · ') + 'automática desligada';
+    if (el('sys-update')) el('sys-update').textContent = upTxt;
     el('sys-firmware').textContent = (machine.firmware || '—') + (machine.secureBoot && machine.secureBoot !== '—' ? ' · SB ' + machine.secureBoot : '');
     el('sys-updated').textContent = 'agora';
 

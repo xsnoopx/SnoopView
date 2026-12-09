@@ -9,7 +9,8 @@ Requisito: .NET Framework 4.8 instalado (Windows 10/11 ja tem).
    & "C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe ^
      /out:SnoopView.new.exe /win32icon:icon.ico ^
      /r:System.Drawing.dll /r:System.Windows.Forms.dll /r:System.Management.dll /r:System.Core.dll ^
-     App.cs LocalHistory.cs Export.cs Settings.cs Sensors.cs Integrity.cs
+     /r:System.IO.Compression.dll /r:System.IO.Compression.FileSystem.dll ^
+     App.cs LocalHistory.cs Export.cs Settings.cs Sensors.cs Integrity.cs Updater.cs
 
 3. Substitua o executavel:
 

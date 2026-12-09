@@ -1,0 +1,42 @@
+Snoop View 3.4.4  ·  etapa 29
+
+O QUE VEM NESTE ZIP
+  O programa completo do Snoop View: o SnoopView.exe, as bibliotecas que ele usa
+  e a pasta www com o painel (HTML, imagens e sons). Nada mais.
+
+COMO USAR
+  1. Extraia o zip em uma pasta fixa, por exemplo C:\SnoopView.
+     Nao rode o exe de dentro do zip.
+  2. De dois cliques em SnoopView.exe. O icone aparece na bandeja, ao lado do relogio.
+  3. Clique com o botao direito no icone, escolha "Iniciar com o Windows" e o app
+     passa a abrir junto com o sistema - vale tambem para esta pasta extraida.
+  4. No tablet, abra o endereco que o menu copia (http://ip-do-pc:8090/).
+     PC e tablet precisam estar no mesmo Wi-Fi.
+  5. Se o tablet nao abrir, use o menu: Acesso pelo dispositivo: liberar...
+     e confirme o pedido de administrador (uma vez so).
+
+ATUALIZACAO AUTOMATICA
+  O app confere sozinho, ao abrir e de 6 em 6 horas, se existe versao nova no
+  GitHub e ja baixa o zip. Quando estiver pronto, o menu da bandeja mostra
+  "Instalar <versao> e reiniciar...". Um clique troca os arquivos e reabre -
+  seu layout, perfis e historico ficam como estao (config.json e history nao
+  sao tocados pela atualizacao).
+
+  No menu da bandeja tambem da para verificar na hora e desligar o modo
+  automatico ("Atualizar automaticamente").
+
+O QUE FICA NO SEU PC
+  www\config.json   layout, perfis e preferencias do painel
+  history\          historico local de leituras e eventos
+  Backups\          copias de seguranca do proprio app
+
+  Nada do painel sai para a internet: sem CDN, sem fonte, sem telemetria.
+  A unica conexao externa e a checagem de atualizacao no GitHub, e so quando
+  voce deixa o modo automatico ligado.
+
+REQUISITOS
+  Windows 7 a 11 64 bits, .NET Framework 4.x (ja vem no Windows).
+  O .exe nao tem assinatura digital: se o SmartScreen avisar, escolha
+  Mais informacoes -> Executar assim mesmo.
+
+Gratuito, feito por xSnoopx.

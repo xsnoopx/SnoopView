@@ -22,8 +22,8 @@ namespace SnoopMon
 {
     static class Program
     {
-        public const string AppVersion = "3.4.3";
-        public const string AppStage = "28";
+        public const string AppVersion = "3.4.4";
+        public const string AppStage = "29";
         public static DateTime StartedAt = DateTime.Now;
         public static Action SettingsChanged;
 
@@ -3389,7 +3389,8 @@ namespace SnoopMon
               .Append(",\"systemDrive\":\"").Append(E(systemDrive)).Append("\",\"bootDevice\":\"").Append(E(bootDevice))
               .Append("\",\"bootState\":\"").Append(E(bootState)).Append("\",\"domain\":\"").Append(E(domain)).Append("\"}");
             sb.Append(",\"app\":{\"version\":\"").Append(E(Program.AppVersion)).Append("\",\"stage\":\"").Append(E(Program.AppStage))
-              .Append("\",\"started\":\"").Append(D(Program.StartedAt)).Append("\",\"uptime\":").Append(N(Math.Max(0, (DateTime.Now - Program.StartedAt).TotalSeconds))).Append('}');
+              .Append("\",\"started\":\"").Append(D(Program.StartedAt)).Append("\",\"uptime\":").Append(N(Math.Max(0, (DateTime.Now - Program.StartedAt).TotalSeconds)))
+              .Append(",\"update\":").Append(Updater.Json()).Append('}');
             sb.Append(",\"machine\":{\"vendor\":\"").Append(E(machineVendor)).Append("\",\"model\":\"").Append(E(machineModel))
               .Append("\",\"type\":\"").Append(E(machineType)).Append("\",\"firmware\":\"").Append(E(firmware))
               .Append("\",\"secureBoot\":\"").Append(E(secureBoot)).Append("\"}");
@@ -3761,6 +3762,11 @@ namespace SnoopMon
         readonly int port = 8090;
         int ticks;
         ToolStripMenuItem menuAuto;
+        ToolStripMenuItem menuUpdate;      // ETAPA 29: verificar agora / instalar
+        ToolStripMenuItem menuUpdateAuto;  // atualizacao automatica
+        ToolStripMenuItem menuUpdateLast;  // estado da ultima verificacao
+        ToolStripMenuItem menuUpdateInstall; // instalar a versao baixada
+        bool updateBalloonShown;
         ToolStripMenuItem menuTablet, menuTabletRemove, menuRestart;
 
         public TrayApp()
@@ -3835,15 +3841,27 @@ namespace SnoopMon
             menu.Items.Add(menuRestart);
             menu.Items.Add("Configurações do painel…", null, (s, e) => Process.Start(new ProcessStartInfo(TabletUrl() + "?abrir=config") { UseShellExecute = true }));
             menu.Items.Add(new ToolStripSeparator());
-            var autostart = new ToolStripMenuItem(Portable.On ? "Iniciar com o Windows (só na versão instalada)" : "Iniciar com o Windows") { CheckOnClick = true };
+            var autostart = new ToolStripMenuItem("Iniciar com o Windows") { CheckOnClick = true };
             autostart.Checked = Autostart.Enabled;
-            autostart.Enabled = !Portable.On;
             autostart.Click += (s, e) => Autostart.Set(autostart.Checked);
             menuAuto = autostart;
             menu.Items.Add(autostart);
             var pawnSetup = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "extras", "PawnIO_setup.exe");
             if (!PawnIo.Installed && File.Exists(pawnSetup))
                 menu.Items.Add("Instalar driver de sensores (PawnIO)", null, (s, e) => PawnIo.Install(pawnSetup));
+            // ETAPA 29: atualizacao automatica
+            menu.Items.Add(new ToolStripSeparator());
+            menuUpdate = new ToolStripMenuItem("Verificar atualização agora");
+            menuUpdate.Click += (s, e) => Updater.CheckInBackground(true);
+            menu.Items.Add(menuUpdate);
+            menuUpdateInstall = new ToolStripMenuItem("Instalar e reiniciar…") { Visible = false };
+            menuUpdateInstall.Click += (s, e) => InstallUpdate();
+            menu.Items.Add(menuUpdateInstall);
+            menuUpdateLast = new ToolStripMenuItem("Atualizações: verificando…") { Enabled = false };
+            menu.Items.Add(menuUpdateLast);
+            menuUpdateAuto = new ToolStripMenuItem("Atualizar automaticamente") { CheckOnClick = true, Checked = AppSettings.AutoUpdate };
+            menuUpdateAuto.Click += (s, e) => AppSettings.SetAutoUpdate(menuUpdateAuto.Checked);
+            menu.Items.Add(menuUpdateAuto);
             menu.Items.Add("Sair", null, (s, e) => ExitApp());
 
             Icon appIcon;
@@ -3859,13 +3877,62 @@ namespace SnoopMon
                 Visible = true
             };
             tray.DoubleClick += (s, e) => OpenPanel();
-            menu.Opening += (s, e) => RefreshTabletAccess();
+            menu.Opening += (s, e) => { RefreshTabletAccess(); RefreshUpdateMenu(); };
+            Updater.Changed += () => { try { if (tray != null) tray.ContextMenuStrip.BeginInvoke(new Action(RefreshUpdateMenu)); } catch { } };
+            try { Updater.Start(); } catch { }
             Program.SettingsChanged = ApplySettings;
             ApplySettings();
             RefreshTabletAccess();
             if (AppSettings.TrayBalloon) ShowBalloon("Painel pronto em " + TabletUrl());
             // ETAPA 20: se a porta já estiver presa no arranque, avisa em vez de ficar mudo.
             if (!ok) ShowBalloon("A porta " + port + " não abriu" + (string.IsNullOrEmpty(server.LastError) ? "." : ": " + server.LastError) + " Use “Reiniciar servidor (porta ocupada)…” no menu.");
+        }
+
+        void RefreshUpdateMenu()
+        {
+            try
+            {
+                if (menuUpdateAuto != null) menuUpdateAuto.Checked = AppSettings.AutoUpdate;
+                if (menuUpdateLast == null) return;
+                bool ready = Updater.HasReady;
+                if (menuUpdateInstall != null)
+                {
+                    menuUpdateInstall.Visible = ready;
+                    menuUpdateInstall.Enabled = ready;
+                    if (ready) menuUpdateInstall.Text = "Instalar " + Updater.Latest + " e reiniciar…";
+                }
+                if (menuUpdate != null) menuUpdate.Enabled = !Updater.IsBusy;
+                if (menuUpdate != null) menuUpdate.Text = Updater.IsBusy ? "Verificando atualização…" : "Verificar atualização agora";
+                string st = Updater.State;
+                string txt;
+                if (st == "downloading") txt = "Atualizações: baixando " + Updater.Latest + "…";
+                else if (st == "ready") txt = "Atualizações: " + Updater.Latest + " pronta para instalar";
+                else if (st == "installing") txt = "Atualizações: instalando…";
+                else if (st == "checking") txt = "Atualizações: verificando…";
+                else if (st == "current") txt = "Atualizações: tudo em dia (v" + Program.AppVersion + ")";
+                else if (st == "error") txt = "Atualizações: " + (string.IsNullOrEmpty(Updater.LastError) ? "falhou" : Updater.LastError);
+                else txt = "Atualizações: automáticas" + (AppSettings.AutoUpdate ? "" : " (desligadas)");
+                menuUpdateLast.Text = txt + (AppSettings.AutoUpdate ? "" : " · modo manual");
+                menuUpdateLast.ToolTipText = string.IsNullOrEmpty(AppSettings.LastCheck) ? "verificação automática a cada 6 horas" : "última verificação: " + AppSettings.LastCheck;
+                if (ready && !updateBalloonShown)
+                {
+                    updateBalloonShown = true;
+                    ShowBalloon("Atualização " + Updater.Latest + " baixada. No menu da bandeja, escolha “Instalar " + Updater.Latest + " e reiniciar…”.");
+                }
+            }
+            catch { }
+        }
+
+        void InstallUpdate()
+        {
+            try
+            {
+                if (!Updater.HasReady) { RefreshUpdateMenu(); return; }
+                if (MessageBox.Show("Instalar a versão " + Updater.Latest + " agora? O painel fecha por alguns segundos e volta sozinho.", "Snoop View", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+                if (Updater.ApplyAndRestart()) ExitApp();
+                else MessageBox.Show("Não foi possível instalar agora. Tente de novo pelo menu.", "Snoop View", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+            catch { }
         }
 
         // ETAPA 11: o que muda na bandeja sem reiniciar o aplicativo
@@ -3876,6 +3943,7 @@ namespace SnoopMon
             {
                 if (tray != null) tray.Text = "Snoop View" + (server != null && server.LastError.Length > 0 ? " (porta ocupada)" : "");
                 if (menuAuto != null) menuAuto.Checked = Autostart.Enabled;
+                RefreshUpdateMenu();
             }
             catch { }
         }
