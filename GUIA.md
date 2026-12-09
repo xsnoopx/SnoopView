@@ -443,6 +443,17 @@ cortado (medido nos dez cartões, nas três pontas).
 - Os textos do cartão entram no mesmo dicionário do resto do painel: português, inglês e
   espanhol.
 
+### Gesto fino e troca de lugar (Etapa 27 / 3.4.2)
+
+A etapa 26 fez o toque chegar; faltava o Estúdio aceitar o gesto. Agora:
+
+- O bloco anda de **uma célula por vez**, acompanhando o dedo (antes eram duas).
+- Soltar um bloco em cima de outro **do mesmo tamanho** troca os dois de lugar na hora.
+- Se o vizinho não couber na vaga que sobrou, ele é empurrado no sentido do gesto; sem
+  espaço, a dica aparece e nada muda.
+- A grade nunca termina com dois blocos empilhados — era isso que deixava o editor
+  travado depois de uma solta infeliz.
+- A versão aparece no fim da linha de dica do Estúdio.
 ### O gesto do dedo no Estúdio (Etapa 26 / 3.4.1)
 
 No tablet, o arraste morria no primeiro instante: o Chrome manda `pointerdown` e depois

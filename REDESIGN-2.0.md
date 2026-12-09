@@ -1463,3 +1463,39 @@ o widget e ligá-lo de novo (o caminho que recoloca o bloco na grade).
 - Testado no navegador: sequência real do dedo (`pointerdown` → `touchstart` →
   `pointercancel` → `touchmove` → `touchend`) troca os blocos; só ponteiro também; mouse
   também; puxador do canto encolhe e cresce pelo toque.
+
+## Etapa 27 — o gesto fino e a troca de lugar na grade cheia (3.4.2)
+
+### O que ainda travava
+
+A etapa 26 acertou a entrega do toque, mas o Estúdio continuava recusando quase tudo. Dois
+defeitos somados:
+
+1. **O gesto andava de 2 em 2 células.** O `cfg.grid.snap` valia para o arraste, então num
+   tablet de 1024 (célula de 49 px) um dedo que andava uma célula voltava para o mesmo
+   lugar. Ajuste fino era impossível: o bloco seguia o dedo e voltava sozinho.
+2. **A troca de lugar se perdia na conta.** `encaixarBloco` procurava a vaga antiga do
+   bloco arrastado e testava com `freeAt(cand, v)` — mas o próprio bloco arrastado
+   ocupava parte dessa vaga quando o gesto era menor que a largura dele. Resultado:
+   soltar um bloco em cima de outro do mesmo tamanho, que é o caso normal da grade
+   cheia, recusava a troca.
+
+### O que mudou
+
+- O arraste anda **sempre de célula em célula** (`passo = 1`). O encaixe do config
+  continua mandando só no desenho da grade e nos encaixes automáticos.
+- Soltar um bloco em cima de **outro do mesmo tamanho** troca os dois de retângulo, sem
+  depender de sobra de espaço.
+- Quando o vizinho precisa sair da frente: primeiro a vaga antiga (sem encostar no bloco
+  arrastado), depois empurrão no sentido do gesto, depois a célula livre mais próxima.
+- `sobreposto()`: nenhum arranjo pode terminar com dois blocos por cima. Se a conta
+  falhar, a grade inteira volta como estava — nunca mais sobra um layout empilhado que
+  travava todas as soltas seguintes.
+- O Estúdio mostra a versão na linha de dica (`· v3.4.2`), dá para conferir no aparelho.
+
+### Estado
+
+- `SnoopView.exe` **3.4.2 / etapa 27**, SHA-256 `9EEC769218E89BF5755540953D7D9ACA2BA96222AD5915685966A811250A91C7`
+- Testado com toque real (Chrome sem janela, 1024×600, emulação de dedo): trocas
+  cruzadas entre cantos opostos da grade, movimento de uma célula, puxador encolhendo de
+  4 para 2 colunas, e 24 gestos aleatórios sem nenhuma sobreposição.

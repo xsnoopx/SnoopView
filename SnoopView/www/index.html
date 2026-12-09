@@ -3876,7 +3876,8 @@
     profiles: { active: 'Padrão', seeded: 0, items: {} }
   };
   // ---------------- unidades (ETAPA 11) ----------------
-  // as leituras continuam em °C e em bytes/s; a conversao acontece so na tela
+  var APP_VER = '3.4.2';
+// as leituras continuam em °C e em bytes/s; a conversao acontece so na tela
   function tempMode() { return cfg.units && cfg.units.temp === 'f' ? 'f' : 'c'; }
   function tempVal(v) { return tempMode() === 'f' ? (v * 9 / 5 + 32) : v; }
   function tempUnitTxt() { return tempMode() === 'f' ? '°F' : '°C'; }
@@ -4695,6 +4696,23 @@
   // ETAPA 25: o bloco vai para L e quem estava no caminho entra no lugar que ficou vago
   // (troca de lugar); se a vaga antiga nao servir, o vizinho procura a celula livre mais
   // proxima. Sem vaga nenhuma, nada muda e o gesto volta - sem deixar bloco por cima.
+  // ETAPA 27: nenhum bloco visivel pode ficar por cima de outro. Depois de qualquer
+  // arranjo a grade passa por esta peneira: se sobrou sobreposicao, o arranjo inteiro
+  // volta como estava. Era isso que deixava o editor travado: uma solta infeliz
+  // empilhava dois blocos e, dali em diante, toda tentativa caia em cima dos dois.
+  function sobreposto() {
+    var i, j, a, b;
+    for (i = 0; i < KINDS.length; i++) {
+      a = KINDS[i];
+      if (!cfg.cards[a]) continue;
+      for (j = i + 1; j < KINDS.length; j++) {
+        b = KINDS[j];
+        if (!cfg.cards[b]) continue;
+        if (overlaps(cfg.layout[a] || DEF3[a], cfg.layout[b] || DEF3[b])) return true;
+      }
+    }
+    return false;
+  }
   function encaixarBloco(k, L) {
     L = [+L[0], +L[1], +L[2], +L[3]];
     var antes = copiarLayout();
@@ -4702,16 +4720,45 @@
     cfg.layout[k] = L;
     var viz = hits(k, L);
     viz.sort(function (a, b) { return areaSobre(L, cfg.layout[b]) - areaSobre(L, cfg.layout[a]); });
-    for (var i = 0; i < viz.length; i++) {
-      var v = viz[i], Lv = (cfg.layout[v] || DEF3[v]).slice(), posto = null;
-      if (antigo[2] >= Lv[2] && antigo[3] >= Lv[3]) {
-        var cand = [antigo[0], antigo[1], Lv[2], Lv[3]];
-        if (freeAt(cand, v)) posto = cand;
+    // ETAPA 27: o caso comum da grade cheia e soltar um bloco em cima de outro DO MESMO
+    // tamanho. Aqui a troca e exata: cada um assume o retangulo do outro, sem depender de
+    // sobra de espaco (antes a conta esbarrava no proprio bloco arrastado e recusava).
+    if (viz.length === 1) {
+      var unico = viz[0], U = (cfg.layout[unico] || DEF3[unico]).slice();
+      if (U[2] === L[2] && U[3] === L[3]) {
+        cfg.layout[k] = U;
+        cfg.layout[unico] = antigo;
+        if (sobreposto()) { restaurarLayout(antes); return false; }
+        return viz;
       }
+    }
+    // sentido do gesto: e para la que o vizinho cede primeiro
+    var sxg = L[0] > antigo[0] ? 1 : (L[0] < antigo[0] ? -1 : 0);
+    var syg = L[1] > antigo[1] ? 1 : (L[1] < antigo[1] ? -1 : 0);
+    for (var i = 0; i < viz.length; i++) {
+      var v = viz[i], Lv = (cfg.layout[v] || DEF3[v]).slice(), posto = null, s, cand;
+      // 1) a vaga que o bloco arrastado deixou
+      if (antigo[2] >= Lv[2] && antigo[3] >= Lv[3]) {
+        cand = [antigo[0], antigo[1], Lv[2], Lv[3]];
+        // o bloco arrastado pode ainda cobrir parte da vaga antiga (gesto pequeno):
+        // a vaga vale para o vizinho desde que nao encoste nele
+        if (!overlaps(cand, L) && freeAt(cand, v)) posto = cand;
+      }
+      // 2) empurrar no sentido do gesto (o vizinho sai da frente e abre caminho)
+      if (!posto && (sxg || syg)) {
+        for (s = 1; s <= 6 && !posto; s++) {
+          cand = [clamp(Lv[0] + sxg * s, 1, 13 - Lv[2]), clamp(Lv[1] + syg * s, 1, 7 - Lv[3]), Lv[2], Lv[3]];
+          if (cand[0] === Lv[0] && cand[1] === Lv[1]) continue;
+          if (!layoutOk(cand)) continue;
+          if (freeAt(cand, v)) posto = cand;
+        }
+      }
+      // 3) a celula livre mais proxima
       if (!posto) posto = findFree2(Lv[2], Lv[3], v, k);
       if (!posto) { restaurarLayout(antes); return false; }
       cfg.layout[v] = posto;
     }
+    if (sobreposto()) { restaurarLayout(antes); return false; }
     return viz;
   }
   // ETAPA 25: diz se o + pode crescer (sem mexer na grade) - com a grade cheia o botao
@@ -4753,7 +4800,7 @@
       if (!novo || !layoutOk(novo) || !freeAt(novo, v)) { ok = false; break; }
       cfg.layout[v] = novo;
     }
-    if (!ok) { restaurarLayout(antes); return false; }
+    if (!ok || sobreposto()) { restaurarLayout(antes); return false; }
     return 'encolheu';
   }
   function freeAt(L, skip) {
@@ -4982,13 +5029,17 @@
     var Lfinal = start.slice();
     // direcoes de recuo: primeiro no sentido do gesto, depois as laterais
     var PASSOS = [[1,0],[0,1],[1,1],[1,-1],[-1,0],[0,-1],[-1,1],[-1,-1]];
-    // ETAPA 23: lido uma vez aqui dentro - cfg.grid.snap === 2 nao e confiavel em todos os motores
-    var passo = Number(cfg.grid && cfg.grid.snap) === 2 ? 2 : 1;
+    // ETAPA 27: o gesto anda SEMPRE de celula em celula. O encaixe de 2 celulas valia
+    // para o gesto e fazia o bloco voltar ao lugar quando o dedo andava uma celula
+    // (49px num tablet de 1024) - o editor parecia morto em qualquer ajuste fino.
+    // O encaixe do cfg.grid continua mandando so no visual da grade e no encaixe automatico.
+    var passo = 1;
     // ETAPA 23: pegar o bloco de novo o traz para cima da grade
     // a camada pega sobe: o bloco deixa de estar escondido enquanto o dedo arrasta
     if (window.foraAux) window.foraAux[k] = 0;
     if (mode === 'size') { w0 = start[2] * cw; h0 = start[3] * ch; }
-    function snap() { return Number(cfg.grid && cfg.grid.snap) === 2 ? 2 : 1; }
+    // ETAPA 27: o alvo do gesto tambem e celula a celula (ver o comentario do passo)
+    function snap() { return 1; }
     // posicao pretendida pelo gesto, ja presa dentro da grade
     // ETAPA 23: diz se a area esta livre (sem outro cartao ligado por cima)
     function areaLivre(L, camadasLivre, k0) {
@@ -5412,9 +5463,11 @@ function toggleWidget(k) {
       freeEl.title = free === 0 ? 'todos os 72 espaços estão ocupados — diminua um cartão para liberar espaço' : free + ' de 72 células livres';
     }
     var hint = el('st-hint');
-    if (hint) hint.textContent = free === 0
+    // ETAPA 27: a versao aparece no proprio Estudio - da para conferir no aparelho qual
+    // copia esta aberta sem abrir a central do sistema
+    if (hint) hint.textContent = (free === 0
       ? 'grade cheia · arraste um bloco por cima do outro: os dois trocam de lugar'
-      : 'arraste os blocos · puxe o canto para redimensionar · setas movem';
+      : 'arraste os blocos · puxe o canto para redimensionar · setas movem') + (APP_VER ? ' · v' + APP_VER : '');
     if (hide) { hide.disabled = !selected; hide.textContent = selected ? 'ocultar' : 'ocultar'; }
     renderIndicators();
     renderProfiles();
