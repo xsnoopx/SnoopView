@@ -1435,3 +1435,31 @@ mudança quando a área de destino estava **livre**:
 
 - `SnoopView.exe` **3.4.0 / etapa 25**, 199.680 B, SHA-256 `E4F0AE99E0FB2730CB193F9027640CBF8A7C9F3BE10DD83969ED23F166C251C4`
 - Painel em `http://192.168.1.240:8090/`, `cfg.layout` de teste restaurado (config.json sem alteração).
+
+## Etapa 26 — o gesto no dedo (3.4.1)
+
+### O que estava errado
+
+O bloqueio do Estúdio no tablet não era a regra de espaço (etapa 25): era o próprio
+gesto. No dedo, o Chrome manda `pointerdown` e logo depois `touchstart`. O
+`touchstart` chamava `preventDefault()` para a página não rolar — e, com o toque
+consumido, o Chrome **cancelava a sequência do ponteiro** (`pointercancel`). O
+`pointercancel` estava amarrado ao fim do arraste: o gesto morria no primeiro instante.
+O bloco nunca seguia o dedo, nada mudava na solta, e o único jeito de mexer era ocultar
+o widget e ligá-lo de novo (o caminho que recoloca o bloco na grade).
+
+### O que mudou
+
+- O dedo entra pelo **motor de toque** (`touchstart`/`touchmove`/`touchend`), não pelo
+  ponteiro. O `pointercancel` não encerra mais um gesto de toque.
+- Se o navegador mandar só eventos de ponteiro, o mesmo gesto continua andando: o
+  `pointermove` e o `pointerup` ficam como reserva, sem o `pointercancel`.
+- O mouse segue no caminho de sempre (`pointermove`/`pointerup`), sem mudança.
+- O `touchstart` continua impedindo a página de rolar durante o gesto.
+
+### Estado
+
+- `SnoopView.exe` **3.4.1 / etapa 26**, 199.680 B, SHA-256 `C911FE9E817019FEE6B1BB19D17AB6179AAE6C308DDC24BE88D38275A97CEC32`
+- Testado no navegador: sequência real do dedo (`pointerdown` → `touchstart` →
+  `pointercancel` → `touchmove` → `touchend`) troca os blocos; só ponteiro também; mouse
+  também; puxador do canto encolhe e cresce pelo toque.

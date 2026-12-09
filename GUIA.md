@@ -443,6 +443,17 @@ cortado (medido nos dez cartões, nas três pontas).
 - Os textos do cartão entram no mesmo dicionário do resto do painel: português, inglês e
   espanhol.
 
+### O gesto do dedo no Estúdio (Etapa 26 / 3.4.1)
+
+No tablet, o arraste morria no primeiro instante: o Chrome manda `pointerdown` e depois
+`touchstart`, e o toque que impedia a página de rolar fazia o navegador cancelar a
+sequência do ponteiro (`pointercancel`) — que estava amarrada ao fim do arraste. O bloco
+não seguia o dedo e só dava para mexer ocultando e ligando o widget de novo.
+
+- O dedo agora começa e termina o gesto pelos **eventos de toque**; o
+  `pointercancel` não derruba mais o arraste.
+- Se o navegador só mandar eventos de ponteiro, o gesto continua andando do mesmo jeito.
+- O mouse não mudou.
 ### Estúdio que edita com a grade cheia (Etapa 25 / 3.4.0)
 
 O layout padrão ocupa as 72 células (12 × 6). O Estúdio, porém, só mexia quando havia

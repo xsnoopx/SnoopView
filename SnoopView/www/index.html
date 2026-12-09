@@ -4909,7 +4909,18 @@
       }
       drag(ev, k, mode, kind);
     }
-    node.addEventListener('pointerdown', function (ev) { begin(ev, 'pointer'); });
+    // ETAPA 26: no dedo, o gesto tem de andar pelos eventos de toque. O pointerdown do
+    // Chrome do tablet comecava o arraste e o touchstart que vem logo depois chamava
+    // preventDefault (o dedo nao pode rolar a pagina) - e o navegador CANCELAVA a
+    // sequencia do dedo (pointercancel). O gesto morria no primeiro instante: o bloco
+    // nao seguia, nada mudava na solta, e so dava para mexer ocultando e ligando o
+    // widget de novo. Agora o pointerdown ignora o dedo e o caminho do toque e o unico.
+    node.addEventListener('pointerdown', function (ev) {
+      // o dedo entra pelo motor de toque (o touchstart que vem logo depois nao reinicia:
+      // so impede a pagina de rolar). Se o navegador nao mandar touchstart, o gesto ja
+      // esta vivo aqui; se mandar, ele continua o mesmo arraste no lugar.
+      begin(ev, ev.pointerType === 'touch' ? 'touch' : 'pointer');
+    });
     node.addEventListener('touchstart', function (ev) {
       if (ev.touches && ev.touches.length > 1) return;
       if (ev.cancelable) ev.preventDefault();
@@ -4930,6 +4941,7 @@
     dragActive = true;
     dragTouched = Date.now();
     var model = kind === 'touch' ? 'touch' : (window.PointerEvent ? 'pointer' : 'mouse');
+    // ETAPA 26: o pointercancel so encerra gesto que nasceu do pointer
     var cv = el('stCanvas');
     if (!cv) { dragActive = false; return; }
     var block = cv.querySelector('[data-k="' + k + '"]');
@@ -5144,24 +5156,30 @@
     }
     window.addEventListener('blur', onUp);
     // ETAPA 23: solta perdida (dedo que sai da tela ou do documento) nao deixa o gesto preso
-    window.addEventListener('pointerup', onUp, true);
-    window.addEventListener('pointercancel', onUp, true);
-    window.addEventListener('mouseup', onUp, true);
-    window.addEventListener('touchend', onUp, true);
-    window.addEventListener('touchcancel', onUp, true);
-    // ETAPA 23: a solta vale em qualquer ponto da tela (o dedo pode escapar da grade)
-    if (model !== 'touch') document.addEventListener('pointerup', onUp);
+    // ETAPA 26: cada gesto escuta so a familia que o comecou. No dedo o navegador
+    // cancela a sequencia do pointer logo depois do touchstart (que impede a pagina
+    // de rolar) e esse pointercancel encerrava o arraste no primeiro instante.
     if (model === 'touch') {
+      window.addEventListener('touchend', onUp, true);
+      window.addEventListener('touchcancel', onUp, true);
       document.addEventListener('touchmove', onMove, { passive: false });
       document.addEventListener('touchend', onUp);
       document.addEventListener('touchcancel', onUp);
-    } else if (model === 'mouse') {
-      document.addEventListener('mousemove', onMove);
-      document.addEventListener('mouseup', onUp);
-    } else {
+      // sem o cancel: se o navegador so mandar pointer (e nunca touch), o gesto ainda anda
       document.addEventListener('pointermove', onMove);
       document.addEventListener('pointerup', onUp);
+    } else {
+      window.addEventListener('pointerup', onUp, true);
+      window.addEventListener('pointercancel', onUp, true);
+      document.addEventListener('pointerup', onUp);
       document.addEventListener('pointercancel', onUp);
+      if (model === 'mouse') {
+        window.addEventListener('mouseup', onUp, true);
+        document.addEventListener('mousemove', onMove);
+        document.addEventListener('mouseup', onUp);
+      } else {
+        document.addEventListener('pointermove', onMove);
+      }
     }
   }
   
