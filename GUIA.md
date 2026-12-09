@@ -443,6 +443,26 @@ cortado (medido nos dez cartões, nas três pontas).
 - Os textos do cartão entram no mesmo dicionário do resto do painel: português, inglês e
   espanhol.
 
+### Estúdio que responde no dedo (Etapa 30 / 3.4.5)
+
+Se depois de trocar de perfil o Estúdio ficava parado — o bloco não saía do lugar, nada
+acontecia — é porque o motor antigo prendia o gesto aos blocos desenhados naquele momento,
+e a troca de perfil redesenhava a grade sem religar o toque. O motor foi refeito:
+
+- **Um listener só no canvas.** Qualquer bloco desenhado depois (troca de perfil, aplicar,
+  desfazer) já nasce arrastável, sem precisar recarregar a página.
+- **Arraste com fantasma:** o bloco fica e um retângulo tracejado mostra onde ele vai cair.
+- **Soltar em cima de outro bloco:** troca de lugar na hora, mesmo com tamanhos diferentes.
+  Se o alvo cobre dois blocos, o que estava por baixo é remanejado para o espaço que sobrou.
+  Se não houver vaga, o bloco desce de tamanho só o suficiente para caber e o aviso diz
+  “bloco menor para caber”. Só quando nem 2 × 2 cabe o aviso é “a grade está cheia”.
+- **Redimensionar pelo canto:** o bloco cresce e o vizinho encostado cede uma faixa (nunca
+  fica menor que 2 × 2). Quando não cabe, o aviso explica em vez de não fazer nada.
+- **Botões de ajuste fino** (+/–) do painel de ferramentas usam a mesma conta e voltaram a
+  funcionar.
+
+Vale para toque e para mouse, sem hover e sem duplo toque.
+
 ### Trocar de perfil e continuar arrastando (Etapa 28 / 3.4.3)
 
 Cada perfil guarda também o tamanho dos blocos (o `Completo`, por exemplo, usa 3×3 e 2×3).

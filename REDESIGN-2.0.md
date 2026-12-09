@@ -1563,3 +1563,49 @@ correções: não havia nenhum caminho automático para a versão nova chegar ao
 - Verificado no app real: a checagem chega em `state: current`, grava `update=auto` e
   `checked=…` em `history\app.txt`, e a URL pública do zip baixa e extrai com
   `SnoopView.exe` + `www\index.html`.
+
+## Etapa 30 — ESTÚDIO refeito do zero (3.4.5)
+
+### O que estava acontecendo
+
+Depois de trocar de perfil, o Estúdio ficava inerte: o arraste não começava, o bloco não
+acompanhava o dedo e nada mudava na tela. O motor antigo prendia o gesto a listeners
+ligados no momento em que cada bloco era desenhado e a um `dragActive` global que sobrava
+de um gesto anterior; depois de um `buildCanvas()` (troca de perfil, aplicar, desfazer) os
+blocos novos ficavam sem o listener. Com a grade cheia, o encaixe também desistia fácil: um
+bloco maior caindo sobre dois menores não tinha para onde ir e o gesto era descartado em
+silêncio.
+
+### O que mudou
+
+- **Um motor só, delegado no canvas** (`stLiga()` em `#stCanvas`, pasta `data-motor="30"`): um
+  único par de listeners de `touchstart`/`pointerdown` no contêiner resolve o bloco pelo
+  `closest('.cblk')`, então reconstruir a grade não deixa mais nenhum bloco surdo. O caminho
+  de toque é escolhido por `'ontouchstart' in window`, com trava de 800 ms contra o `mousedown`
+  sintético que o navegador dispara depois do toque.
+- **Arraste com fantasma**: o bloco original fica no lugar e um retângulo tracejado
+  (`div.cblk-ghost`) mostra o destino; o encaixe anda de célula em célula e nunca sai da
+  grade.
+- **Soltar em cima de outro bloco** (`encaixarBloco`) tenta, nesta ordem: área livre; troca
+  direta de retângulo (funciona entre tamanhos diferentes); cadeia de retângulos quando o
+  alvo cobre dois ou mais blocos; realocação dos cobertos para o buraco que sobrou e depois
+  para qualquer vaga livre do mesmo tamanho; e, em último caso, o bloco encolhe só o
+  suficiente para caber no canto apontado, com aviso na tela.
+- **Redimensionar pelo canto** (`alargarBloco`): o tamanho pedido ocupa a área livre; se não
+  couber, o vizinho encostado cede uma faixa (nunca abaixo de 2 × 2); se nem assim, o tamanho
+  desce célula a célula. Quando nada muda, o app avisa em vez de ficar parado.
+- **`cabeCrescer`** voltou a existir e usa a mesma conta, então os botões de ajuste fino do
+  painel de ferramentas voltam a crescer e encolher sem sobrepor.
+- **`syncStudio`** redesenha a grade sozinho quando o número de blocos desenhados não bate
+  com o perfil ativo, o que conserta a troca de perfil feita com o Estúdio fechado.
+
+### Estado
+
+- `SnoopView.exe` **3.4.5 / etapa 30**, SHA-256 `0044CAA14307B9FBD1BFFC77C1213A9CDD507CCB17031E6A57BCFEDD07104D2C`
+- Release `v3.4.5` com o único ativo `SnoopView.zip` (6.907.095 B, SHA-256 `A7F78F378CE1B80A09D79C377AD1260D8E952B0638AAF17A0506AFE7DA629504`).
+- Verificado com toque real em 1024×600: em **Completo** (blocos 3 × 3 e 2 × 3 misturados)
+  10/10 arrastes em cima do vizinho mais próximo trocam de lugar; **Gaming** 8/8,
+  **Minimalista** 4/4, **Diagnóstico** 7/8, **Monitoramento térmico** 5/6 e **Padrão** 4/5
+  (as falhas são grade lotada sem 2 × 2 livre, com aviso na tela). Redimensionar em
+  **Completo** cresceu `gpu` de 3 para 4 colunas e o vizinho cedeu a faixa; troca de perfil
+  dentro e fora do Estúdio seguida de arraste funcionou, sem erro de JavaScript.
