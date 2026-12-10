@@ -443,6 +443,25 @@ cortado (medido nos dez cartões, nas três pontas).
 - Os textos do cartão entram no mesmo dicionário do resto do painel: português, inglês e
   espanhol.
 
+### Descanso com tempo escolhido (Etapa 31 / 3.4.6)
+
+O painel entrava na tela de descanso sozinho depois de 15 minutos sem toque — e não havia jeito
+de mudar isso: era um número fixo no código. Quem só queria olhar o painel de vez em quando
+achava que o app "cai" sozinho no descanso.
+
+Agora existe a seção **Descanso** na central de configurações (engrenagem → Descanso):
+
+- **Descanso automático** com um liga-desliga: desligado, a tela nunca entra no descanso; o
+  botão da lua continua entrando quando você quiser.
+- **Tempo pronto:** 1 min, 5 min, 15 min, 30 min ou 1 hora, aplicado no toque.
+- **Tempo personalizado:** minutos e segundos (de 15 segundos a 24 horas), com o botão
+  *aplicar tempo personalizado*.
+- **DESLIGADO** num botão só, e **testar a tela de descanso** para ver como fica.
+- A escolha fica salva no `config.json` do PC (campo `rest`, em segundos; `0` = desligado),
+  vale na hora, sem recarregar, e **cada perfil pode ter a sua** — trocar de perfil não liga
+  de volta o que você desligou.
+- A central de opções ganhou o cartão **descanso** mostrando o tempo atual.
+
 ### Estúdio que responde no dedo (Etapa 30 / 3.4.5)
 
 Se depois de trocar de perfil o Estúdio ficava parado — o bloco não saía do lugar, nada

@@ -2643,7 +2643,12 @@
     'Inicialização': 'Startup', 'abrir com o Windows': 'open with Windows', 'Bandeja': 'Tray', 'ícone e avisos': 'icon and notices',
     'Notificações': 'Notifications', 'avisos na tela': 'on-screen notices', 'Perfis': 'Profiles', 'trocar, criar e excluir': 'switch, create, delete',
     'Exportação': 'Export', 'pasta e formato': 'folder and format', 'Offline': 'Offline', 'integridade e sensores': 'integrity and sensors',
-    'Restaurar': 'Restore', 'voltar aos padrões': 'back to defaults', 'Idiomas': 'Languages', 'Texto': 'Text', 'Central de opções': 'Options hub',
+    'Restaurar': 'Restore', 'voltar aos padrões': 'back to defaults',
+    'Descanso': 'Rest', 'tempo na tela': 'time on screen', 'Modo descanso': 'Rest mode', 'Tempo sem toque': 'Idle time',
+    'Descanso automático': 'Automatic rest', 'Estado agora': 'Current state', 'Tempo pronto': 'Ready times', 'Tempo personalizado': 'Custom time',
+    'aplicar tempo personalizado': 'apply custom time', 'testar a tela de descanso': 'test the rest screen', 'DESLIGADO': 'OFF', 'desligado': 'off',
+    'descanso': 'rest', 'entrar sozinho depois de um tempo': 'starts on its own after a while', 'sem toque': 'with no touch',
+    'vale na hora, já salvo neste PC': 'applies at once, saved on this PC', 'de 15 segundos a 24 horas': 'from 15 seconds to 24 hours', 'Idiomas': 'Languages', 'Texto': 'Text', 'Central de opções': 'Options hub',
     'cor': 'color', 'voltar': 'back', 'fechar': 'close', 'abrir': 'open', 'testar aviso': 'test warning', 'testar crítico': 'test critical',
     'Opções': 'Options',
     'Ícones': 'Icons',
@@ -2722,6 +2727,11 @@
     'painel': 'panel', 'detalhes': 'detalles', 'sistema': 'sistema', 'estúdio': 'estudio', 'controles': 'controles', 'diagnóstico': 'diagnóstico', 'exportar': 'exportar',
     'ao vivo': 'en vivo', 'atualizado agora': 'actualizado ahora', 'atualizado há ': 'actualizado hace ', 'seg': 's', 'min': 'min',
     'configurações': 'ajustes', 'tela cheia': 'pantalla completa', 'modo descanso': 'modo descanso',
+    'Descanso': 'Descanso', 'tempo na tela': 'tiempo en pantalla', 'Modo descanso': 'Modo descanso', 'Tempo sem toque': 'Tiempo sin tocar',
+    'Descanso automático': 'Descanso automático', 'Estado agora': 'Estado actual', 'Tempo pronto': 'Tiempos listos',
+    'Tempo personalizado': 'Tiempo personalizado', 'vale na hora, já salvo neste PC': 'se aplica al instante, guardado en este PC',
+    'de 15 segundos a 24 horas': 'de 15 segundos a 24 horas', 'DESLIGADO': 'APAGADO', 'descanso': 'descanso',
+    'entrar sozinho depois de um tempo': 'entra solo tras un tiempo', 'sem toque': 'sin tocar',
     'diminuir o texto de todo o painel': 'reducir el texto de todo el panel', 'aumentar o texto de todo o painel': 'aumentar el texto de todo el panel',
     'diminuir o texto': 'texto más pequeño', 'aumentar o texto': 'texto más grande',
     'editor visual': 'editor visual', 'prévia': 'vista previa', 'padrão': 'predeterminado', 'salvar': 'guardar', 'layout': 'diseño', 'aparência': 'apariencia', 'perfis': 'perfiles',
@@ -3872,7 +3882,7 @@
   function unitSpeed(mode) { return mode === 'bits' ? 'bits' : 'auto'; }
   var cfg = {
     cols: 3, pal: 'neon', sparks: 1, temps: 1, clock: 1, diskSel: '',
-    chartLen: 90, refresh: 1000, collect: 1000,
+    chartLen: 90, refresh: 1000, collect: 1000, rest: 900,
     units: defaultUnits(), notif: defaultNotif(),
     cards: baseCards(), layout: cloneLay(DEF3),
     theme: defaultTheme(), grid: { gap: 9, snap: 1, show: 1 }, ind: baseInd(),
@@ -3880,7 +3890,7 @@
     profiles: { active: 'Padrão', seeded: 0, items: {} }
   };
   // ---------------- unidades (ETAPA 11) ----------------
-  var APP_VER = '3.4.3';
+  var APP_VER = '3.4.6';
 // as leituras continuam em °C e em bytes/s; a conversao acontece so na tela
   function tempMode() { return cfg.units && cfg.units.temp === 'f' ? 'f' : 'c'; }
   function tempVal(v) { return tempMode() === 'f' ? (v * 9 / 5 + 32) : v; }
@@ -4178,6 +4188,14 @@
   function chartLenOk(v) { return v === 30 || v === 60 || v === 90 || v === 120 || v === 180; }
   function refreshOk(v) { return v === 1000 || v === 2000 || v === 5000 || v === 10000; }
   function collectOk(v) { return v === 1000 || v === 2000 || v === 3000 || v === 5000 || v === 10000; }
+  // ETAPA 31: modo descanso automatico - 0 desliga; qualquer outro valor e o tempo, em
+  // segundos, que o painel espera sem toque antes de entrar na tela de descanso.
+  function restOk(v) {
+    v = Math.round(Number(v));
+    if (!isFinite(v)) return 900;
+    if (v <= 0) return 0;
+    return v < 15 ? 15 : (v > 86400 ? 86400 : v);
+  }
   function safeDiskSel(v) {
     v = String(v === undefined || v === null ? '' : v);
     if (v.length > 200 || !/^[A-Za-z0-9:_,.*\-]*$/.test(v)) return '*';
@@ -4198,7 +4216,7 @@
       grid: { gap: cfg.grid.gap, snap: cfg.grid.snap, show: cfg.grid.show },
       theme: cloneTheme(cfg.theme), ind: cloneInd(cfg.ind), icon: cloneIcon(cfg.icon), font: cfg.font,
       diskSel: cfg.diskSel, sparks: cfg.sparks ? 1 : 0, temps: cfg.temps ? 1 : 0, clock: cfg.clock ? 1 : 0,
-      chartLen: cfg.chartLen, refresh: cfg.refresh
+      chartLen: cfg.chartLen, refresh: cfg.refresh, rest: cfg.rest
     };
   }
   function layoutOk(v) {
@@ -4231,6 +4249,7 @@
     if (s.clock !== undefined) cfg.clock = s.clock ? 1 : 0;
     if (chartLenOk(+s.chartLen)) cfg.chartLen = +s.chartLen;
     if (refreshOk(+s.refresh)) cfg.refresh = +s.refresh;
+    if (s.rest !== undefined) cfg.rest = restOk(s.rest);
     scheduleTick();
     return true;
   }
@@ -4253,7 +4272,11 @@
     if (!name || name === activeProfile() || !own(cfg.profiles.items, name)) return;
     saveCurrentProfile();
     var s = cfg.profiles.items[name];
+    // ETAPA 31: o tempo do descanso e uma preferencia do painel, nao um ajuste de layout:
+    // trocar de perfil nao pode ligar de volta o descanso que voce desligou.
+    var resto = cfg.rest;
     applyState(s);
+    cfg.rest = resto;
     cfg.profiles.active = name;
     selK = null;
     if (el('stProfileRename')) el('stProfileRename').value = '';
@@ -4267,6 +4290,7 @@
     if (profileNames().length >= 12) { msg('limite de 12 perfis — exclua um antes de criar outro'); return; }
     saveCurrentProfile();
     cfg.profiles.items[name] = snapState();
+    cfg.profiles.items[name].rest = cfg.rest;
     cfg.profiles.active = name;
     if (el('stProfileName')) el('stProfileName').value = '';
     syncStudio(); markDirty('perfil ' + name + ' criado — salve para manter');
@@ -4293,6 +4317,7 @@
     while (own(cfg.profiles.items, name)) { n++; name = base + ' ' + n; }
     saveCurrentProfile();
     cfg.profiles.items[name] = snapState();
+    cfg.profiles.items[name].rest = cfg.rest;
     cfg.profiles.active = name;
     syncStudio(); markDirty('perfil duplicado — salve para manter');
   }
@@ -5522,6 +5547,7 @@ function toggleWidget(k) {
       if (chartLenOk(+j.chartLen)) cfg.chartLen = +j.chartLen;
       if (refreshOk(+j.refresh)) cfg.refresh = +j.refresh;
       if (collectOk(+j.collect)) cfg.collect = +j.collect;
+      if (j.rest !== undefined) cfg.rest = restOk(j.rest);
       if (j.units && typeof j.units === 'object') {
         cfg.units = { temp: unitTemp(j.units.temp), speed: unitSpeed(j.units.speed) };
       }
@@ -6216,6 +6242,12 @@ function toggleWidget(k) {
       return out;
     },
     profiles: function () { return profileNames(); },
+    // ETAPA 31: o painel le o tempo do descanso (em s; 0 = desligado) e grava o novo
+    rest: function () { return restOk(cfg.rest === undefined ? 900 : cfg.rest); },
+    // quantos ms faltam para o descanso automatico entrar (null = desligado / nao se aplica)
+    idleLeft: function () { return (cfg.rest ? Math.max(0, restOk(cfg.rest) * 1000 - (Date.now() - lastAct)) : null); },
+    lastAct: function (v) { if (v) lastAct = +v; return lastAct; },
+    setRest: function (v) { cfg.rest = restOk(v); saveCfg(); return cfg.rest; },
     profileUse: function (name) { if (name && name !== activeProfile()) { switchProfile(name); saveCfg(); } },
     profileDelete: function () {
       var n = activeProfile();
@@ -6486,10 +6518,21 @@ function toggleWidget(k) {
   document.addEventListener('webkitfullscreenchange', fsChanged);
 
   /* ---------- atividade / descanso automático ---------- */
+  // ETAPA 31: o tempo deixou de ser fixo em 15 minutos. Ele vem das configurações
+  // (Descanso): 0 = DESLIGADO, qualquer outro valor = segundos sem toque.
   var lastAct = Date.now(), idleLimit = 15 * 60 * 1000;
-  var evs = ['pointerdown', 'keydown', 'touchstart', 'wheel'];
+  function lerIdle() {
+    var v = (window.SVN && SVN.rest) ? +SVN.rest() : 900;
+    if (!isFinite(v) || v < 0) v = 900;
+    return v * 1000;                 // 0 = desligado
+  }
+  idleLimit = lerIdle();
+  var evs = ['pointerdown', 'keydown', 'touchstart', 'wheel', 'touchmove', 'mousemove', 'click', 'scroll'];
   for (var i = 0; i < evs.length; i++) document.addEventListener(evs[i], function () { lastAct = Date.now(); }, true);
   setInterval(function () {
+    // relê a preferência algumas vezes por segundo de folga: mudar o tempo vale sem recarregar
+    idleLimit = lerIdle();
+    if (!idleLimit) return;          // DESLIGADO: nunca entra sozinho
     if (restOn || !el('v1') || el('v1').classList.contains('hidden')) return;
     if (Date.now() - lastAct > idleLimit) setRest(true);
   }, 20000);
@@ -6524,7 +6567,7 @@ function toggleWidget(k) {
     if (m && !seenSplash) m.textContent = 'ainda tentando conectar…';
   }, 5000);
 
-  window.SV2 = { onData: onData, offline: offline, onView: onView, rest: setRest, isRest: function () { return restOn; }, notify: toast, dot: dot, last: function () { return last; } };
+  window.SV2 = { onData: onData, offline: offline, onView: onView, rest: setRest, isRest: function () { return restOn; }, idle: function () { return lerIdle(); }, lastAct: function () { return lastAct; }, notify: toast, dot: dot, last: function () { return last; } };
 })();
 </script>
 <script>
@@ -10043,6 +10086,7 @@ function toggleWidget(k) {
     { k: 'hist', t: 'Histórico', d: 'gravação', icon: '<path d="M12 7v5l3.2 2.1"/><circle cx="12" cy="12" r="8"/>' },
     { k: 'wini', t: 'Início', d: 'Windows', icon: '<path d="M12 3.5a8.5 8.5 0 1 0 0 1 0 8.5z"/><circle cx="12" cy="12" r="2.4"/>' },
     { k: 'band', t: 'Bandeja', d: 'ícone', icon: '<rect x="3.5" y="8" width="17" height="8.5" rx="2"/><path d="M7 8V6.2h10V8"/>' },
+    { k: 'desc', t: 'Descanso', d: 'tempo na tela', icon: '<path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.4 8.4 0 1 0 10.6 10.6z"/><path d="M15.5 4.5l.7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7z" fill="currentColor" stroke="none"/>' },
     { k: 'noti', t: 'Avisos', d: 'na tela', icon: '<path d="M6 17.5V9.8a6 6 0 0 0 12 0v7.7"/><path d="M10 20h4"/>' },
     { k: 'perf', t: 'Perfis', d: 'trocar/criar', icon: '<circle cx="12" cy="8.5" r="3.4"/><path d="M5.5 20c0-3.4 2.9-5.6 6.5-5.6s6.5 2.2 6.5 5.6"/>' },
     { k: 'expo', t: 'Exportar', d: 'pasta', icon: '<path d="M12 3.5v10"/><path d="M8.2 9.8L12 13.6l3.8-3.8"/><path d="M4.5 15.5v3a1.6 1.6 0 0 0 1.6 1.6h11.8a1.6 1.6 0 0 0 1.6-1.6v-3"/>' },
@@ -10378,6 +10422,54 @@ function toggleWidget(k) {
     return h;
   }
 
+  // ETAPA 31: o descanso automatico era fixo em 15 min e nao dava para desligar.
+  // Agora ele tem um lugar proprio nas configuracoes, com DESLIGADO e tempo personalizado.
+  var REST_PRESETS = [60, 300, 900, 1800, 3600];
+  function restSec() {
+    var v = (+window.SVN && SVN.rest) ? +SVN.rest() : 900;
+    return isFinite(v) && v > 0 ? v : 0;
+  }
+  function restSecSaved() {
+    if (!window.SVN || !SVN.rest) return 900;
+    var v = +SVN.rest();
+    return isFinite(v) && v > 0 ? v : 0;
+  }
+  function restLabel(sec) {
+    if (!sec) return 'desligado';
+    var m = Math.round(sec / 60);
+    if (sec < 60) return sec + ' s';
+    if (sec % 3600 === 0) return (sec / 3600) + (sec === 3600 ? ' hora' : ' horas');
+    if (sec % 60 === 0) return m + ' min';
+    return Math.floor(sec / 60) + ' min ' + (sec % 60) + ' s';
+  }
+  function paneDesc() {
+    var sec = restSec(), saved = restSecSaved(), on = saved > 0;
+    var presets = [], i;
+    for (i = 0; i < REST_PRESETS.length; i++) presets.push({ v: REST_PRESETS[i], l: restLabel(REST_PRESETS[i]) });
+    var mm = Math.floor(saved / 60), ss = saved % 60;
+    var h = '<h3>Modo descanso</h3><div class="lead">Sem toque na tela, o painel entra sozinho na tela de descanso — relógio, data e as leituras principais, apagadas. Um toque na tela volta ao painel. Aqui você escolhe depois de quanto tempo isso acontece.</div>';
+    h += '<div class="setgrp">';
+    h += row('Descanso automático', on ? 'entra sozinho depois de ' + esc(restLabel(saved)) + ' sem toque' : 'nunca entra sozinho — só pelo botão da lua', sw('data-reston', on ? 1 : 0));
+    h += row('Estado agora', 'o que está valendo neste aparelho', '<b style="color:' + (on ? '#6fffdc' : '#8aa1bd') + ';font-size:8px">' + esc(on ? restLabel(saved) : 'desligado') + '</b>');
+    h += '</div>';
+    h += '<h3 style="margin-top:12px">Tempo sem toque</h3><div class="lead">Escolha um tempo pronto ou digite o seu, em minutos e segundos.</div><div class="setgrp">';
+    h += row('Tempo pronto', 'vale na hora, já salvo neste PC', seg('data-rest', presets, saved));
+    h += row('Tempo personalizado', 'de 15 segundos a 24 horas', '<div class="setrange">' +
+      '<input type="number" min="0" max="1439" step="1" value="' + mm + '" data-restmm aria-label="minutos até o descanso" style="width:52px">' +
+      '<span style="margin:0 4px;color:#8aa1bd;font-size:8px">min</span>' +
+      '<input type="number" min="0" max="59" step="1" value="' + ss + '" data-restss aria-label="segundos até o descanso" style="width:46px"></div>');
+    h += '</div>';
+    h += btns([{ a: 'rest-custom', l: 'aplicar tempo personalizado' }, { a: 'rest-test', l: 'testar a tela de descanso' }, { a: 'rest-off', l: 'DESLIGADO' }]);
+    h += '<div class="setnote"><b>Dica.</b> O descanso também é útil para proteger a tela: com ' + esc(restLabel(saved || 900)) + ' sem toque, o tablet apaga os números e deixa só o relógio. Se você prefere o painel sempre aceso, use <b>DESLIGADO</b>. Vale por perfil: cada perfil guarda o seu tempo.</div>';
+    h += '<div class="setfill"></div>' + notice();
+    return h;
+  }
+  function setRestSec(sec) {
+    if (!window.SVN || !SVN.setRest) { flash('preferências indisponíveis agora', true); return; }
+    var v = SVN.setRest(sec);
+    flash(v ? 'descanso depois de ' + restLabel(v) + ' sem toque' : 'descanso automático desligado');
+    paint();
+  }
   function paneNoti() {
     var N = SVN.get().notif || {};
     var h = '<h3>Preferências de notificações</h3><div class="lead">Controla os avisos que aparecem sobre o painel quando uma regra dispara.</div><div class="setgrp">';
@@ -10577,6 +10669,10 @@ function toggleWidget(k) {
       seg('data-prof', profileChips(prof.active), prof.active), '', 'perf');
     h += ocard('geral-expo', ICON_SVG.expo, 'exportação', 'pasta e formato', null,
       seg('data-fmt', [{ v: 'csv', l: 'CSV' }, { v: 'json', l: 'JSON' }, { v: 'txt', l: 'TXT' }], (srv.exportFormat || 'csv')), '', 'expo');
+    var rs = (window.SVN && SVN.rest) ? +SVN.rest() : 900;
+    h += ocard('geral-desc', '<path d="M20 14.6A8.2 8.2 0 0 1 9.4 4a8.4 8.4 0 1 0 10.6 10.6z"/><path d="M15.5 4.5l.7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7z" fill="currentColor" stroke="none"/>',
+      'descanso', 'entrar sozinho depois de um tempo', rs > 0,
+      '', '<div class="lb">' + esc(restLabel(rs || 900)) + '<s>sem toque</s></div>', 'desc');
     h += ocard('geral-noti', ICON_SVG.noti, 'notificações', 'avisos sobre o painel', N.on !== 0,
       '', '<div class="lb">' + (N.on !== 0 ? 'a partir de ' + notifMinLabel(N.min) : 'sem avisos') + '</div>', 'noti');
     h += ocard('geral-snd', ICON_SVG.snd, 'sons', 'aviso e crítico no dispositivo', !!sg.on,
@@ -10685,6 +10781,7 @@ function toggleWidget(k) {
       case 'wini': return paneWini();
       case 'band': return paneBand();
       case 'noti': return paneNoti();
+      case 'desc': return paneDesc();
       case 'perf': return panePerf();
       case 'expo': return paneExpo();
       case 'off': return paneOff();
@@ -10742,6 +10839,22 @@ function toggleWidget(k) {
   }
 
   function actions(act) {
+    if (act === 'rest-custom') {
+      var mm = el('setPane') ? el('setPane').querySelector('[data-restmm]') : null;
+      var ss = el('setPane') ? el('setPane').querySelector('[data-restss]') : null;
+      var m = mm ? Math.max(0, Math.min(1439, Math.round(+mm.value || 0))) : 0;
+      var s2 = ss ? Math.max(0, Math.min(59, Math.round(+ss.value || 0))) : 0;
+      var total = m * 60 + s2;
+      if (total <= 0) { setRestSec(0); return; }
+      if (total < 15) { flash('o mínimo é 15 segundos — use DESLIGADO para nunca entrar', true); return; }
+      setRestSec(total);
+      return;
+    }
+    if (act === 'rest-off') { setRestSec(0); return; }
+    if (act === 'rest-test') {
+      if (window.SV2 && SV2.rest) { SV2.rest(true); flash('toque na tela para voltar'); }
+      return;
+    }
     var cfg = SVN.get(); // ETAPA 18: a central de opções fica num módulo separado e não enxerga o cfg do painel
     switch (act) {
       case 'off-check': state.integ = null; state.sens = null; paint(); loadIntegrity(); break;
@@ -10806,7 +10919,8 @@ function toggleWidget(k) {
       t.getAttribute('data-samp') || t.getAttribute('data-ret') || t.getAttribute('data-auto') || t.getAttribute('data-balloon') ||
       t.getAttribute('data-fmt') || t.getAttribute('data-procsw') || t.getAttribute('data-prof') || t.getAttribute('data-sndon') ||
       t.getAttribute('data-lang') || t.getAttribute('data-font') || t.getAttribute('data-fontset') || t.getAttribute('data-oeon') ||
-      t.getAttribute('data-iccard') || t.getAttribute('data-ic') || t.getAttribute('data-sec')))) t = t.parentNode;
+      t.getAttribute('data-iccard') || t.getAttribute('data-ic') || t.getAttribute('data-sec') || t.getAttribute('data-rest') || 
+      t.getAttribute('data-reston')))) t = t.parentNode;
     if (!t || t === PANE || !t.getAttribute) return;
     var a = function (k) { return t.getAttribute(k); };
     var c;
@@ -10853,6 +10967,8 @@ function toggleWidget(k) {
     if (a('data-fmt')) { setServer('exportFormat', a('data-fmt'), 'formato padrão ' + a('data-fmt').toUpperCase()); return; }
     if (a('data-procsw')) { if (window.AL && AL.setProcEnabled) { AL.setProcEnabled(!procRulesOn()); flash(procRulesOn() ? 'leitura de processos ligada' : 'leitura de processos desligada'); paint(); } return; }
     if (a('data-sndon') !== null) { var sOn = a('data-sndon') === '1'; if (window.SVA) SVA.set({ on: sOn ? 0 : 1 }); flash(sOn ? 'som dos alertas desligado' : 'som dos alertas ligado'); paint(); return; }
+    if (a('data-rest') !== null) { setRestSec(+a('data-rest')); return; }
+    if (a('data-reston') !== null) { setRestSec(a('data-reston') === '1' ? 0 : (restSecSaved() || 900)); return; }
     if (a('data-prof')) { if (window.SVN) { SVN.profileUse(a('data-prof')); flash('perfil ' + a('data-prof') + ' aplicado'); paint(); } return; }
   });
 

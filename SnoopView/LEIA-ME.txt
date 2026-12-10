@@ -1,4 +1,4 @@
-Snoop View 3.4.5  ·  etapa 30
+Snoop View 3.4.6  ·  etapa 31
 
 O QUE VEM NESTE ZIP
   O programa completo do Snoop View: o SnoopView.exe, as bibliotecas que ele usa

@@ -1609,3 +1609,39 @@ silêncio.
   (as falhas são grade lotada sem 2 × 2 livre, com aviso na tela). Redimensionar em
   **Completo** cresceu `gpu` de 3 para 4 colunas e o vizinho cedeu a faixa; troca de perfil
   dentro e fora do Estúdio seguida de arraste funcionou, sem erro de JavaScript.
+
+
+## Etapa 31 — descanso com tempo escolhido (3.4.6)
+
+### O que estava acontecendo
+
+O descanso automático era `idleLimit = 15 * 60 * 1000` cravado no `index.html`: quinze minutos
+sem toque e o painel caía na tela de descanso, sem nenhuma opção para mudar ou desligar. Como
+o toque em qualquer lugar do painel reinicia a contagem, quem usa o tablet só para consultar
+de vez em quando via a tela "apagar sozinha" e não achava onde corrigir.
+
+### O que mudou
+
+- **Preferência nova** `cfg.rest` (segundos; `0` = DESLIGADO, padrão `900`), validada por
+  `restOk()` (mínimo 15 s, máximo 24 h), lida e gravada em `/api/config` e exposta em
+  `SVN.rest()` / `SVN.setRest()`.
+- **Seção "Descanso" na central de configurações** (`paneDesc`): liga-desliga
+  *Descanso automático*, tempos prontos (1, 5, 15, 30 min e 1 hora), campo de **tempo
+  personalizado** em minutos e segundos com o botão *aplicar*, o botão **DESLIGADO** e
+  *testar a tela de descanso*. O cartão **descanso** também aparece na tela Opções.
+- **Texto em três idiomas** (pt, en, es) para tudo o que a seção mostra.
+- **O vigia de inatividade** relê a preferência a cada verificação: mudar o tempo vale na
+  hora, sem recarregar a página, e com `0` ele simplesmente não entra mais sozinho.
+  `SV2.idle()` e `SVN.idleLeft()` expõem o limite para depuração.
+- **Por perfil, sem surpresa:** cada perfil guarda o seu tempo, mas trocar de perfil não
+  religa o descanso que você desligou (`switchProfile` preserva `cfg.rest`).
+
+### Estado
+
+- `SnoopView.exe` **3.4.6 / etapa 31**, SHA-256 `D7F007DB2F76D0DF139FF419C46214CC4A12443840ACAE502E28CC0B1F545A39`.
+- Release `v3.4.6` com o único ativo `SnoopView.zip` (6.908.140 B, SHA-256 `785C56E5A52B006ACF3326B2F479EC29A65F464A840187F48F0126CEE766A8E7`).
+- Verificado no app real, com toque em 1024×600: os cinco tempos prontos, o personalizado
+  (2 min 30 s → 150 s), o liga-desliga e o botão DESLIGADO gravam em `config.json`; com
+  DESLIGADO e uma hora de ociosidade o descanso **não** entra depois do ciclo do vigia; com
+  20 s ele **entra** sozinho; um toque sai e a contagem recomeça; o tempo fica após trocar de
+  perfil; e o arraste do Estúdio (etapa 30) continua funcionando.
