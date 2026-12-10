@@ -1690,3 +1690,58 @@ um perfil sem explicar que nada seria apagado.
 - Release `v3.4.7` com o único ativo `SnoopView.zip` (6.901.735 B, SHA-256 `3233F52788ACB157544D7021AC7124635DDECA122E3DE65D7734FEDD6A1A8BBE`).
 - `/api/system` no app em execução: `{"version":"3.4.7","stage":"32"}` e o verificador de
   atualização lendo `latest: 3.4.7` com estado `current`.
+
+## Etapa 33 — descanso com uso, temperatura e memória livre (3.4.8)
+
+Pedido: na tela de descanso, CPU e GPU com **uso e temperatura** e a memória com **uso e livre**.
+O usuário pediu exemplos antes; foram entregues três maquetes em tamanho real (1024×600) com
+leituras ao vivo do próprio PC, e a escolhida foi a **A — três colunas**.
+
+### O que mudou
+
+- `#rest .rmetrics`: três colunas de 230 px. Cada uma tem o nome da peça, um anel SVG de 104 px
+  com o uso em % dentro e, embaixo, a segunda leitura:
+  - processador: temperatura (pílula âmbar; vermelha a partir de 80 °C);
+  - vídeo: temperatura (mesma regra);
+  - memória: quanto está livre (pílula neutra, ex. "15,6 GB livre").
+- `paintRest()` foi dividido em `paintRest`, `restPct`, `restRing`, `restTemp` e `restBytes`,
+  para cada valor ter uma regra só.
+- Anel: `stroke-dasharray`/`stroke-dashoffset` calculados sobre o raio 46 (circunferência 289,0).
+  Nada de `conic-gradient` — o navegador do tablet antigo não tem.
+- Uso quase zero (0 < x < 2%): o anel mostra um risco mínimo e o número fica em tom fraco,
+  em vez de sumir. Zero aparece como zero.
+- Sensor ausente (≤ 0 ou não numérico): a pílula de temperatura fica escondida por
+  `visibility` (não `display`, para a coluna não pular) e o texto vira "—".
+- Temperatura respeita °C/°F de Configurações (`SVU.tempVal` + `SVU.tempUnit`).
+- Rótulos com `data-t`, então seguem o idioma: processador/processor/procesador,
+  uso/usage/uso, livre/free/libre e vídeo/video/vídeo.
+- `restBytes` formata em GB com uma casa ("15,6 GB"), evitando número que pula de tamanho.
+- Sem efeito de hover: só o toque para voltar que já existia.
+
+### Erro encontrado no caminho
+
+O primeiro `paintRest` chamou `bytesTxt()`, que existe em **outro** IIFE (linha ~6812). O painel
+mostrava "livre: —" e o console registrava `ReferenceError: bytesTxt is not defined`. Corrigido
+com um formatador local no escopo do descanso (`restBytes`).
+
+### Verificação
+
+- Chrome headless em 1024×600, toque real via `Input.dispatchTouchEvent` no botão de descanso.
+- Estado real do PC: CPU 65% / 50 °C, GPU 5% / 47 °C, memória 51% / 15,6 GB livre; anéis
+  99,9 / 275,6 / 140,9 de dashoffset (coerentes com 65% / 5% / 51%).
+- Caso quente injetado pelo caminho de dados do painel: 100% / 65% / 88%, 92 °C e 87 °C,
+  pílulas com a classe `hot` (vermelhas), memória "3,8 GB livre".
+- Sem estouro: `#rest` mede 1024×590, o mesmo que a tela inteira disponível.
+- Idiomas pt / en / es conferidos no descanso aberto: rótulos trocam corretamente.
+- Toque na tela volta ao painel (aba ativa continua com 7 abas) e o app segue na bandeja.
+- Console sem erros depois da correção.
+
+### Estado
+
+- `SnoopView.exe` **3.4.8 / etapa 33**, SHA-256 `D564F2BF79ACAD296A579A2B04F1E9DE3952A5E69CD3A25134FF3B38A1D64628`.
+- Release `v3.4.8` com o único ativo `SnoopView.zip` (6.894.911 B, 65 entradas, SHA-256
+  `247C53C586701107A1FE703E7D60B0586FD26E3BE3276CEBB359940EE1303330`), conferido por download.
+- `/api/system` no app em execução: `{"version":"3.4.8","stage":"33"}`, verificador de
+  atualização em `state: current`, `latest: 3.4.8`.
+- Zip sem `config.json`, sem `history\` e sem as páginas `exemplos-descanso*.html` (que ficam só
+  como maquete, no repositório).
