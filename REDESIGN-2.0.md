@@ -1645,3 +1645,48 @@ de vez em quando via a tela "apagar sozinha" e não achava onde corrigir.
   DESLIGADO e uma hora de ociosidade o descanso **não** entra depois do ciclo do vigia; com
   20 s ele **entra** sozinho; um toque sai e a contagem recomeça; o tempo fica após trocar de
   perfil; e o arraste do Estúdio (etapa 30) continua funcionando.
+
+## Etapa 32 — importar perfis quando a lista está cheia (3.4.7)
+
+### O que estava acontecendo
+
+O teto de perfis é 12, mas a conferência somava os nomes do arquivo aos que já existiam: um perfil
+repetido contava duas vezes. Importar 7 perfis num painel com 6 recusava com "o arquivo tem 7
+perfis e só há 6 espaços" mesmo quando 6 dos 7 eram novos e cabiam — e a mensagem mandava excluir
+um perfil sem explicar que nada seria apagado.
+
+### O que mudou
+
+- **`planImport(list)`** decide o destino de cada nome: `entrar` (nomes finais, com sufixo " (2)"
+  se o arquivo repetir um nome), `tira` (perfis mais antigos que cedem o lugar, só quando o número
+  de nomes novos passa das vagas livres: `novos − (MAXPROF − existe)`) e `repetidos` (nomes que
+  já existem e entram por cima). Nada mais conta o mesmo nome duas vezes.
+- **Uma const `MAXPROF = 12`** governa criar, duplicar, exportar, importar e carregar: o número
+  aparece igual em toda mensagem.
+- **Prévia honesta:** a caixa lista os perfis com widgets e tema, marca "troca o perfil que já
+  existe aqui" nos repetidos e, quando alguém sai, avisa quem sai antes do toque. O botão de
+  aplicar escreve a ação inteira ("importar 7 · tirar 5 · trocar 1").
+- **Desfazer de verdade:** `applyImport` guarda em `lastImport` quem saiu, quem foi trocado (dados
+  antigos), os nomes que entraram e a **ordem** da lista. O botão "cancelar" vira *desfazer
+  importação* e `undoImportSwap()` repõe a lista exatamente como era — mesmos perfis, mesma ordem.
+- **Estado da caixa sempre coerente:** depois de aplicar, a caixa nunca fica parecendo prévia
+  pendente; quando nada foi tocado (tudo entrou em vaga livre) ela fecha e a mensagem confirma.
+- **Contagem visível:** a aba Perfis mostra **"6 de 12"** no alto, com largura própria para o
+  texto não encostar na borda do painel.
+
+### O que foi testado no app real (toque CDP 1024×600 e arquivo de verdade)
+
+- 6 perfis + arquivo com 7 (1 repetido): botão "importar 7 · trocar 1", entram todos, contador
+  "12 de 12", sem remover ninguém; desfazer volta aos 6 originais.
+- 12 perfis + arquivo com 7: a caixa lista os 6 que saem, aplica, sobram 12 (7 do arquivo + 5
+  antigos); desfazer devolve os 12 originais **na ordem original**.
+- Arquivo inválido: "arquivo recusado" com o motivo, botão de aplicar desligado e o botão de
+  cancelar volta ao normal no próximo arquivo.
+- Importar de novo depois de desfazer: funciona.
+
+### Estado
+
+- `SnoopView.exe` **3.4.7 / etapa 32**, SHA-256 `0BE7133F2E34CBB3877E34A47B55F96F8692A18707C04E26D6E71D974643E267`.
+- Release `v3.4.7` com o único ativo `SnoopView.zip` (6.901.735 B, SHA-256 `3233F52788ACB157544D7021AC7124635DDECA122E3DE65D7734FEDD6A1A8BBE`).
+- `/api/system` no app em execução: `{"version":"3.4.7","stage":"32"}` e o verificador de
+  atualização lendo `latest: 3.4.7` com estado `current`.

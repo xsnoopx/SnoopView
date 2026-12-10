@@ -1853,6 +1853,8 @@
   .s8range input::-webkit-slider-runnable-track { height:3px; border-radius:3px; background:rgba(140,180,255,.18); }
   .s8range input::-webkit-slider-thumb { -webkit-appearance:none; width:12px; height:12px; border-radius:50%; background:#64e9ff; margin-top:-4.5px; box-shadow:0 0 8px rgba(34,211,238,.6); }
   .s8val { width:34px; flex:0 0 auto; text-align:right; font:600 8.5px/1 'Segoe UI',Roboto,sans-serif; color:#cfe5fa; font-variant-numeric:tabular-nums; }
+    /* quantos perfis existem de quantos cabem: o texto e maior que um numero, entao nao usa a largura fixa */
+    #stProfileCount { width:auto; margin-right:8px; }
   #stIconCard { width:auto; max-width:58%; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font-size:8px; color:#9fc0dd; }
   .s8toggle { display:flex; align-items:center; cursor:pointer; }
   .s8toggle .sw { width:29px; height:16px; border-radius:999px; background:rgba(255,255,255,.1); position:relative; margin-left:7px; }
@@ -3890,7 +3892,7 @@
     profiles: { active: 'Padrão', seeded: 0, items: {} }
   };
   // ---------------- unidades (ETAPA 11) ----------------
-  var APP_VER = '3.4.6';
+  var APP_VER = '3.4.7';
 // as leituras continuam em °C e em bytes/s; a conversao acontece so na tela
   function tempMode() { return cfg.units && cfg.units.temp === 'f' ? 'f' : 'c'; }
   function tempVal(v) { return tempMode() === 'f' ? (v * 9 / 5 + 32) : v; }
@@ -4287,7 +4289,7 @@
     var bad = nameError(name);
     if (bad) { msg(bad); return; }
     if (own(cfg.profiles.items, name)) { msg('já existe um perfil com esse nome'); return; }
-    if (profileNames().length >= 12) { msg('limite de 12 perfis — exclua um antes de criar outro'); return; }
+    if (profileNames().length >= MAXPROF) { msg('limite de ' + MAXPROF + ' perfis — exclua um antes de criar outro'); return; }
     saveCurrentProfile();
     cfg.profiles.items[name] = snapState();
     cfg.profiles.items[name].rest = cfg.rest;
@@ -4312,7 +4314,7 @@
     syncStudio(); markDirty('perfil renomeado para ' + name + ' — salve para manter');
   }
   function duplicateProfile() {
-    if (profileNames().length >= 12) { msg('limite de 12 perfis — exclua um antes de duplicar'); return; }
+    if (profileNames().length >= MAXPROF) { msg('limite de ' + MAXPROF + ' perfis — exclua um antes de duplicar'); return; }
     var base = cleanName(activeProfile()).slice(0, 25), name = base + ' 2', n = 2;
     while (own(cfg.profiles.items, name)) { n++; name = base + ' ' + n; }
     saveCurrentProfile();
@@ -4424,7 +4426,29 @@
     }
     cfg.profiles.seeded = 1;
   }
+  // quantos perfis o painel guarda de uma vez (trocar de perfil e importar respeitam este numero)
+  var MAXPROF = 12;
   var pendingImport = null;
+  // ETAPA 32: a ultima importacao que tirou perfis guarda quem saiu, para o aviso de desfazer
+  var lastImport = null;
+  function undoImportSwap() {
+    if (!lastImport) return;
+    // volta a lista ao que era antes de importar: tira o que entrou, devolve o que saiu (e o que foi trocado)
+    var n = 0, i, nm, entrou = lastImport.entrar || [];
+    for (i = 0; i < entrou.length; i++) if (own(cfg.profiles.items, entrou[i])) delete cfg.profiles.items[entrou[i]];
+    for (nm in lastImport.antes) {
+      if (own(lastImport.antes, nm)) { cfg.profiles.items[nm] = lastImport.antes[nm]; n++; }
+    }
+    // devolve tambem a ordem da lista (a ordem diz quem cede o lugar numa proxima importacao)
+    var ordem = lastImport.ordem || [], novo = {}, k2, nome;
+    for (k2 = 0; k2 < ordem.length; k2++) if (own(cfg.profiles.items, ordem[k2])) novo[ordem[k2]] = cfg.profiles.items[ordem[k2]];
+    for (nome in cfg.profiles.items) if (own(cfg.profiles.items, nome) && !own(novo, nome)) novo[nome] = cfg.profiles.items[nome];
+    cfg.profiles.items = novo;
+    lastImport = null;
+    syncStudio();
+    if (own(cfg.profiles.items, cfg.profiles.active)) applyState(cfg.profiles.items[cfg.profiles.active]);
+    markDirty(n + (n === 1 ? ' perfil voltou' : ' perfis voltaram') + ' — nada foi importado, salve para manter');
+  }
   function profileBundle(onlyActive) {
     saveCurrentProfile();
     var names = onlyActive ? [activeProfile()] : profileNames(), list = [];
@@ -4441,19 +4465,55 @@
     return String(v || 'perfil').normalize ? String(v || 'perfil').normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9._-]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase() : 'perfil';
   }
+  // o navegador do tablet costuma bloquear o download direto. O arquivo também aparece na tela
+  // (pronto para copiar) e, no Estúdio aberto no PC, é gravado direto na pasta escolhida.
   function downloadProfiles(onlyActive) {
     var bundle = profileBundle(onlyActive);
-    if (bundle.profiles.length > 12) { msg('limite de 12 perfis — exportação cancelada'); return; }
+    if (bundle.profiles.length > MAXPROF) { msg('limite de ' + MAXPROF + ' perfis — exportação cancelada'); return; }
     var text = JSON.stringify(bundle, null, 2);
     if (text.length > 262144) { msg('os perfis passaram do limite de 256 KB — exportação cancelada'); return; }
     var name = onlyActive ? 'snoopview-perfil-' + (slugName(activeProfile()) || 'perfil') + '.json' : 'snoopview-perfis.json';
-    var blob = new Blob([text], { type: 'application/json;charset=utf-8' });
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement('a');
-    a.href = url; a.download = name; a.style.display = 'none';
-    document.body.appendChild(a); a.click();
-    setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); URL.revokeObjectURL(url); }, 1200);
-    msg((onlyActive ? 'perfil exportado' : 'todos os perfis exportados') + ' — downloads/' + name);
+    showExportBox(name, text);
+    // ETAPA 32: no PC, grava direto na pasta escolhida em Exportar (o tablet só copia da tela)
+    if (!window.SVAPP) {
+      var alvo = '/api/export/save?name=' + encodeURIComponent(name) + '&ext=' + encodeURIComponent('json');
+      fetch(alvo, { method: 'POST', headers: { 'Content-Type': 'application/json;charset=utf-8' }, body: text })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) {
+          if (j && j.ok) msg('perfil exportado — ' + (j.path || j.folder || 'pasta escolhida'));
+        }, function () { });
+    }
+    try {
+      var blob = new Blob([text], { type: 'application/json;charset=utf-8' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = name; a.style.display = 'none';
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); URL.revokeObjectURL(url); }, 1200);
+      msg((onlyActive ? 'perfil exportado' : 'todos os perfis exportados') + ' — confira em downloads/' + name + ' (ou copie do bloco na tela)');
+    } catch (e2) {
+      msg('o navegador não deixou salvar — copie o texto do bloco na tela');
+    }
+  }
+  function showExportBox(name, text) {
+    var box = el('stImportBox'), title = el('stImportTitle'), list = el('stImportList'), apply = el('stImportApply');
+    if (!box) return;
+    box.classList.remove('hidden'); box.className = 's8importbox';
+    if (title) title.textContent = name + ' · pronto';
+    if (list) {
+      list.innerHTML = '';
+      var ta = document.createElement('textarea');
+      ta.id = 'stExportText'; ta.readOnly = true; ta.spellcheck = false;
+      ta.style.width = '100%'; ta.style.height = '150px'; ta.style.fontSize = '11px'; ta.style.resize = 'none';
+      ta.value = text;
+      // tocar no bloco seleciona tudo, para copiar
+      ta.addEventListener('click', function () { try { ta.select(); } catch (e) { } });
+      list.appendChild(ta);
+      var dica = document.createElement('div'); dica.className = 's8importwarn';
+      dica.textContent = 'toque no bloco para selecionar tudo e copie. também dá para importar este arquivo pelo botão importar.';
+      list.appendChild(dica);
+    }
+    if (apply) { apply.disabled = true; apply.textContent = 'importar'; }
   }
   function numIn(v, a, b) { return typeof v === 'number' && isFinite(v) && Math.floor(v) === v && v >= a && v <= b; }
   function bitIn(v, d) { return v === undefined ? d : (v === 0 || v === false ? 0 : (v === 1 || v === true ? 1 : null)); }
@@ -4544,7 +4604,7 @@
     if (!root || typeof root !== 'object' || Array.isArray(root)) throw new Error('formato de arquivo desconhecido');
     if (root.format !== 'snoopview-profiles' || root.version !== 1) throw new Error('este não é um arquivo de perfis do Snoop View');
     if (!root.profiles || !Array.isArray(root.profiles) || !root.profiles.length) throw new Error('o arquivo não contém perfis');
-    if (root.profiles.length > 12) throw new Error('o arquivo tem mais de 12 perfis');
+    if (root.profiles.length > MAXPROF) throw new Error('o arquivo tem mais de ' + MAXPROF + ' perfis');
     var list = [], seen = {};
     for (var i = 0; i < root.profiles.length; i++) {
       var p = root.profiles[i];
@@ -4574,23 +4634,45 @@
     pendingImport = null;
     var box = el('stImportBox'), title = el('stImportTitle'), list = el('stImportList'), apply = el('stImportApply');
     if (!box) return;
+    var cn = el('stImportCancel'); if (cn) { cn.removeAttribute('data-act'); cn.textContent = 'cancelar'; }
     box.classList.remove('hidden'); box.className = 's8importbox bad';
     if (title) title.textContent = 'arquivo recusado';
     if (list) { list.innerHTML = ''; var p = document.createElement('div'); p.textContent = text; list.appendChild(p); }
-    if (apply) apply.disabled = true;
+    if (apply) { apply.disabled = true; apply.textContent = 'importar'; }
+  }
+
+  // O ESTÚDIO SÓ GUARDA 12 PERFIS. Antes, importar um arquivo com mais perfis do que espaço era
+  // recusado — até quando o arquivo só repetia perfis que já existiam (importar sobrepõe). Agora:
+  // perfil repetido entra por cima do de mesmo nome, perfil novo ocupa vaga livre e, sem vaga, o
+  // perfil mais antigo da lista cede o lugar. Nada é apagado de vez: dá para desfazer.
+  function planImport(list) {
+    var items = cfg.profiles.items, n = profileNames(), entrar = [], i = 0;
+    for (i = 0; i < list.length; i++) {
+      var base = list[i].name.slice(0, 28), nm = base, c = 1;
+      while (entrar.indexOf(nm) >= 0) { c++; nm = base.slice(0, 28 - String(c).length - 3) + ' (' + c + ')'; }
+      entrar.push(nm);
+    }
+    // quem cede o lugar, na ordem dos mais antigos (os primeiros na lista de perfis)
+    var insere = {}, tira = [], j;
+    for (i = 0; i < entrar.length; i++) insere[entrar[i]] = 1;
+    var novos = 0;
+    for (i = 0; i < entrar.length; i++) if (!own(items, entrar[i])) novos++;
+    var falta = Math.max(0, novos - Math.max(0, MAXPROF - n.length));
+    for (j = 0; j < n.length && tira.length < falta; j++) if (!insere[n[j]]) tira.push(n[j]);
+    return { entrar: entrar, tira: tira, repetidos: entrar.filter(function (x) { return own(items, x); }) };
   }
   function showImportPreview(list) {
-    var need = profileNames().length + list.length;
-    if (need > 12) { importError('o arquivo tem ' + list.length + ' perfis e só há ' + (12 - profileNames().length) + ' espaços. exclua um perfil antes de importar.'); return; }
-    var used = {}, final = [], i;
+    if (list.length > MAXPROF) { importError('o arquivo tem ' + list.length + ' perfis e o painel guarda ' + MAXPROF + '.'); return; }
+    var plano = planImport(list), swap = plano.repetidos.concat(plano.tira), final = [], i;
     for (i = 0; i < list.length; i++) {
-      var nm = uniqueImportName(list[i].name, used);
-      used[nm] = 1; final.push({ name: nm, data: list[i].data });
+      final.push({ name: plano.entrar[i], data: list[i].data, sobre: own(cfg.profiles.items, plano.entrar[i]) });
     }
     pendingImport = final;
+    pendingImport.tira = plano.tira;
     var box = el('stImportBox'), title = el('stImportTitle'), boxList = el('stImportList'), apply = el('stImportApply');
     if (!box) return;
-    box.classList.remove('hidden'); box.className = 's8importbox';
+    box.classList.remove('hidden');
+    var cn2 = el('stImportCancel'); if (cn2) { cn2.removeAttribute('data-act'); cn2.textContent = 'cancelar'; }
     if (title) title.textContent = final.length + (final.length === 1 ? ' perfil validado' : ' perfis validados');
     if (boxList) {
       boxList.innerHTML = '';
@@ -4600,10 +4682,31 @@
         var on = 0, k;
         for (k = 0; k < KINDS.length; k++) if (final[i].data.cards[KINDS[k]]) on++;
         row.appendChild(b); row.appendChild(document.createTextNode(' · ' + on + ' widgets · ' + (THEMES.hasOwnProperty(final[i].data.theme.name) ? THEMES[final[i].data.theme.name].label : THEMES.neon.label)));
+        if (final[i].sobre) row.appendChild(document.createTextNode(' · troca o perfil que já existe aqui'));
         boxList.appendChild(row);
       }
     }
-    if (apply) apply.disabled = false;
+    if (swap.length) {
+      // sem vaga: mostra quem sai de cena e pede um segundo toque, de propósito
+      box.className = 's8importbox bad';
+      if (title) title.textContent = 'mais perfis do que espaço';
+      var aviso = document.createElement('div');
+      aviso.className = 's8importwarn';
+      var cedem = plano.tira;
+      aviso.textContent = 'o painel guarda ' + MAXPROF + ' perfis e o arquivo traz ' + final.length + '. ' +
+        (cedem.length ? 'para caber, ' + (cedem.length === 1 ? 'este perfil sai' : 'estes perfis saem') + ' da lista: ' + cedem.join(', ') + '. ' +
+          'nada é apagado de vez — desfazer devolve tudo.' : 'os perfis que já existem entram por cima dos de mesmo nome.');
+      if (boxList) boxList.appendChild(aviso);
+      if (apply) {
+        var rot = 'importar ' + final.length;
+        if (plano.tira.length) rot += ' · tirar ' + plano.tira.length;
+        if (plano.repetidos.length) rot += ' · trocar ' + plano.repetidos.length;
+        apply.disabled = false; apply.innerHTML = ''; apply.textContent = rot;
+      }
+      return;
+    }
+    box.className = 's8importbox';
+    if (apply) { apply.disabled = false; apply.textContent = 'importar'; }
   }
   function readProfileFile(file) {
     if (!file) return;
@@ -4621,17 +4724,55 @@
     pendingImport = null;
     var box = el('stImportBox'); if (box) box.classList.add('hidden');
     var f = el('stProfileFile'); if (f) f.value = '';
+    var cn = el('stImportCancel'); if (cn) { cn.removeAttribute('data-act'); cn.textContent = 'cancelar'; }
+    var ap0 = el('stImportApply'); if (ap0) { ap0.disabled = true; ap0.textContent = 'importar'; }
   }
   function applyImport() {
     if (!pendingImport || !pendingImport.length) return;
-    if (profileNames().length + pendingImport.length > 12) { importError('limite de 12 perfis — importação cancelada'); return; }
+    if (pendingImport.length > MAXPROF) { importError('limite de ' + MAXPROF + ' perfis — importação cancelada'); return; }
     saveCurrentProfile();
-    var count = pendingImport.length;
-    for (var i = 0; i < pendingImport.length; i++) cfg.profiles.items[pendingImport[i].name] = pendingImport[i].data;
+    // sem vaga, os mais antigos cedem o lugar: guardamos quem saiu (e quem foi trocado) para o botao desfazer
+    var count = pendingImport.length, tirou = pendingImport.tira || [], i;
+    if (!tirou.length && pendingImport[0] && pendingImport[0].tira) tirou = pendingImport[0].tira;
+    var antes = {}, entrando = [], nm;
+    for (i = 0; i < pendingImport.length; i++) entrando.push(pendingImport[i].name);
+    for (i = 0; i < tirou.length; i++) if (entrando.indexOf(tirou[i]) < 0 && own(cfg.profiles.items, tirou[i])) antes[tirou[i]] = cfg.profiles.items[tirou[i]];
+    for (i = 0; i < entrando.length; i++) if (own(cfg.profiles.items, entrando[i])) antes[entrando[i]] = cfg.profiles.items[entrando[i]];
+    lastImport = { entrar: entrando.slice(), tirou: [], antes: antes, ordem: profileNames().slice() };
+    var chaves = [], t0;
+    for (t0 in antes) { if (own(antes, t0)) chaves.push(t0); }   // sem apagar durante o for-in
+    for (i = 0; i < chaves.length; i++) if (entrando.indexOf(chaves[i]) < 0) { lastImport.tirou.push(chaves[i]); delete cfg.profiles.items[chaves[i]]; }
+    for (i = 0; i < pendingImport.length; i++) cfg.profiles.items[pendingImport[i].name] = pendingImport[i].data;
+    tirou = lastImport.tirou;
+    if (own(cfg.profiles.items, cfg.profiles.active)) applyState(cfg.profiles.items[cfg.profiles.active]);
     pendingImport = null;
-    var box = el('stImportBox'); if (box) box.classList.add('hidden');
-    var f = el('stProfileFile'); if (f) f.value = '';
-    syncStudio(); markDirty(count + (count === 1 ? ' perfil importado' : ' perfis importados') + ' — salve para manter');
+    var box = el('stImportBox'), lista = el('stImportList'), tit = el('stImportTitle'), f = el('stProfileFile');
+    if (f) f.value = '';
+    // a caixa sempre termina dizendo o que aconteceu: tira a cara de "prévia pendente" do botao importar
+    var trocados = [];
+    for (i = 0; i < entrando.length; i++) if (own(antes, entrando[i])) trocados.push(entrando[i]);
+    if (box && (tirou.length || trocados.length)) {
+      box.classList.remove('hidden'); box.className = 's8importbox';
+      if (tit) tit.textContent = count + (count === 1 ? ' perfil importado' : ' perfis importados');
+      if (lista) {
+        lista.innerHTML = '';
+        // o desfazer fica com um toque: o botao "cancelar" da caixa passa a ser "desfazer importação"
+        var av = document.createElement('div');
+        av.className = 's8importwarn';
+        var partes = [];
+        if (tirou.length) partes.push('saíram da lista: ' + tirou.join(', '));
+        if (trocados.length) partes.push('trocados no lugar: ' + trocados.join(', '));
+        av.textContent = partes.join('. ') + ' — dá para voltar atrás agora, antes de salvar.';
+        lista.appendChild(av);
+        var b2 = el('stImportCancel'), b3 = el('stImportApply');
+        if (b2) { b2.setAttribute('data-act', 'import-undo'); b2.textContent = 'desfazer importação'; }
+        if (b3) { b3.disabled = true; b3.textContent = 'importar'; }
+      }
+    } else if (box) {
+      closeImport();
+    }
+    syncStudio();
+    markDirty(count + (count === 1 ? ' perfil importado' : ' perfis importados') + (tirou.length || trocados.length ? ' · ' + (tirou.length ? tirou.length + (tirou.length === 1 ? ' saiu' : ' saíram') + ' da lista' : trocados.length + (trocados.length === 1 ? ' foi trocado' : ' foram trocados')) + ' (dá para voltar atrás)' : ' — salve para manter'));
   }
   // ---------------- grade: colisão e encaixe ----------------
   function overlaps(a, b) {
@@ -5296,7 +5437,7 @@ function toggleWidget(k) {
         ss.appendChild(o);
       }
     }
-    var pc = el('stProfileCount'); if (pc) pc.textContent = names.length;
+    var pc = el('stProfileCount'); if (pc) pc.textContent = names.length + ' de ' + MAXPROF;
     var pad = activeProfile() === 'Padrão';
     var del = el('stProfileDel');
     if (del) del.disabled = pad || names.length <= 1;
@@ -5562,7 +5703,7 @@ function toggleWidget(k) {
       if (j.profiles && j.profiles.items && typeof j.profiles.items === 'object') {
         var count = 0;
         for (var pn in j.profiles.items) {
-          if (!Object.prototype.hasOwnProperty.call(j.profiles.items, pn) || count >= 12) continue;
+          if (!Object.prototype.hasOwnProperty.call(j.profiles.items, pn) || count >= MAXPROF) continue;
           var st = j.profiles.items[pn];
           if (!st || typeof st !== 'object') continue;
           var pnm = cleanName(pn).slice(0, 28);
@@ -5896,8 +6037,23 @@ function toggleWidget(k) {
     if (pfile) pfile.addEventListener('change', function () {
       readProfileFile(pfile.files && pfile.files[0] ? pfile.files[0] : null);
     });
-    var pican = el('stImportCancel'); if (pican) pican.addEventListener('click', closeImport);
+    var pican = el('stImportCancel');
+    if (pican) pican.addEventListener('click', function () {
+      // depois de importar, este botao vira "desfazer importação": fecha a caixa e devolve os perfis
+      var desfaz = pican.getAttribute && pican.getAttribute('data-act') === 'import-undo';
+      closeImport();
+      if (desfaz) undoImportSwap();
+    });
     var piapp = el('stImportApply'); if (piapp) piapp.addEventListener('click', applyImport);
+    var ibox = el('stImportBox');
+    if (ibox) ibox.addEventListener('click', function (e) {
+      var t = e.target;
+      while (t && t !== ibox && t.getAttribute && t.getAttribute('data-act') !== 'import-undo') t = t.parentNode;
+      if (t && t.getAttribute && t.getAttribute('data-act') === 'import-undo') {
+        // fecha pelo caminho normal (devolve os botoes), e so depois desfaz — tipo de ajuda a leitura
+        closeImport(); undoImportSwap();
+      }
+    });
     var prf = el('stRefresh'); if (prf) prf.addEventListener('change', function () {
       cfg.refresh = refreshOk(+prf.value) ? +prf.value : 1000;
       scheduleTick(); syncStudio(); markDirty('atualização em ' + (cfg.refresh / 1000) + ' s — não salvo');

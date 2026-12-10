@@ -443,6 +443,22 @@ cortado (medido nos dez cartões, nas três pontas).
 - Os textos do cartão entram no mesmo dicionário do resto do painel: português, inglês e
   espanhol.
 
+### Importar perfis quando não há vaga (Etapa 32 / 3.4.7)
+
+Importar um arquivo de perfis podia terminar em "arquivo recusado: o arquivo tem 7 perfis e só há
+6 espaços" — mesmo quando o arquivo apenas repetia perfis que já existiam (que entram por cima, sem
+ocupar vaga nova). A conta contava o mesmo nome duas vezes. Agora:
+
+- o arquivo é conferido de verdade: perfil de nome repetido **troca** o que já existe, perfil novo
+  ocupa vaga livre e, sem vaga livre, os perfis **mais antigos da lista** cedem o lugar;
+- a caixa mostra quem sai antes de você confirmar, e o botão diz exatamente o que vai fazer
+  ("importar 7 · tirar 5 · trocar 1");
+- depois de importar, o mesmo botão vira **desfazer importação** e devolve a lista exatamente como
+  estava, **inclusive a ordem** — nada é apagado de vez enquanto você não salvar;
+- a aba Perfis mostra **"6 de 12"** no canto: quantos perfis existem e quantos cabem;
+- o aviso "arquivo recusado" só aparece quando o arquivo é inválido (JSON quebrado, perfil sem
+  widget, posição fora da grade, mais de 12 perfis de uma vez).
+
 ### Descanso com tempo escolhido (Etapa 31 / 3.4.6)
 
 O painel entrava na tela de descanso sozinho depois de 15 minutos sem toque — e não havia jeito

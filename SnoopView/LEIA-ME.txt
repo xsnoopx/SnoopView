@@ -1,8 +1,20 @@
-Snoop View 3.4.6  ·  etapa 31
+Snoop View 3.4.7  ·  etapa 32
 
 O QUE VEM NESTE ZIP
   O programa completo do Snoop View: o SnoopView.exe, as bibliotecas que ele usa
   e a pasta www com o painel (HTML, imagens e sons). Nada mais.
+
+PERFIS: IMPORTAR MAIS DE UM ARQUIVO
+  O painel guarda ate 12 perfis. Ao importar, o arquivo e conferido na hora e a
+  caixa mostra o que vai acontecer antes de aplicar:
+
+  - perfil com nome igual a um que ja existe entra por cima dele (troca);
+  - perfil novo ocupa uma vaga livre;
+  - sem vaga livre, os perfis mais antigos da lista cedem o lugar.
+
+  Nada e apagado de vez: depois de importar, o botao vira "desfazer importacao"
+  e devolve a lista exatamente como estava - inclusive a ordem. A contagem no
+  alto da aba Perfis mostra "6 de 12", ou seja, quantos existem e quantos cabem.
 
 COMO USAR
   1. Extraia o zip em uma pasta fixa, por exemplo C:\SnoopView.
