@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Snoop View · descanso · opção B</title>
+<style>
+  html,body{margin:0;height:100%;background:#04070f;color:#eef4ff;
+    font-family:'Segoe UI',Roboto,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;overflow:hidden}
+  .rest{position:fixed;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background-color:#04070f;
+    background-image:radial-gradient(90% 70% at 50% -10%,#0b1a31 0%,#050b16 55%,#03060c 100%)}
+  .brand{position:absolute;top:26px;display:flex;align-items:center;opacity:.55}
+  .brand .mk{display:block;width:16px;height:16px;border-radius:5px;margin-right:8px;background:conic-gradient(from 200deg,#22d3ee,#4f8bff,#a78bfa)}
+  .brand span{font-size:9.5px;letter-spacing:3px;text-transform:uppercase;color:#9fb2d8}
+  .hint{position:absolute;bottom:22px;font-size:10px;letter-spacing:1.1px;color:#5f6f94}
+  .clock{font-size:96px;font-weight:200;letter-spacing:-4px;color:#f2f9ff;line-height:1;
+    text-shadow:0 0 60px rgba(34,211,238,.22);font-variant-numeric:tabular-nums}
+  .date{font-size:11px;letter-spacing:2.8px;text-transform:uppercase;color:#8a9ac0;margin-top:8px;text-align:center}
+  .strip{display:flex;align-items:center;margin-top:44px;padding:14px 8px;border-radius:18px;
+    border:1px solid rgba(138,182,255,.10);background:rgba(10,20,38,.55)}
+  .item{display:flex;align-items:center;padding:0 22px}
+  .item+.item{border-left:1px solid rgba(138,182,255,.12)}
+  .ring{position:relative;width:58px;height:58px;flex:none}
+  .ring .val b.fraco{color:#7f8fb5}
+  .ring .val{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;color:#bff6ff;font-variant-numeric:tabular-nums}
+  .ring .val i{font-size:8px;font-style:normal;color:#8a9ac0;margin-left:1px}
+  .txt{display:flex;flex-direction:column;gap:6px;margin-left:12px}
+  .nm{font-size:8.5px;letter-spacing:2px;text-transform:uppercase;color:#66759a}
+  .pill{display:inline-flex;align-items:center;padding:4px 10px;border-radius:999px;
+    border:1px solid rgba(251,191,36,.35);background:rgba(251,191,36,.07);color:#fbbf24;
+    font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}
+  .pill svg{width:12px;height:12px;stroke:#fbbf24;fill:none;stroke-width:2;stroke-linecap:round;margin-right:6px}
+  .pill.hot{border-color:rgba(255,107,107,.4);background:rgba(255,107,107,.08);color:#ff8f8f}
+  .pill.hot svg{stroke:#ff8f8f}
+  .livre{font-size:12px;color:#8a9ac0;font-variant-numeric:tabular-nums;padding:4px 0}
+  .livre b{color:#dff3ff;font-weight:600;margin-right:3px}
+</style></head>
+<body>
+<div class="rest">
+  <div class="brand"><i class="mk"></i><span>Snoop View</span></div>
+
+  <div class="clock" id="clock">--:--</div>
+  <div class="date" id="date">—</div>
+
+  <div class="strip">
+    <div class="item">
+      <div class="ring">
+        <svg width="58" height="58" viewBox="0 0 58 58">
+          <circle cx="29" cy="29" r="24" stroke="rgba(138,182,255,.13)" stroke-width="5" fill="none"/>
+          <circle id="rc" cx="29" cy="29" r="24" stroke="#22d3ee" stroke-width="5" fill="none" stroke-linecap="round"
+            stroke-dasharray="150.8" stroke-dashoffset="150.8" transform="rotate(-90 29 29)"/>
+        </svg>
+        <div class="val"><b id="vc">—</b><i>%</i></div>
+      </div>
+      <div class="txt">
+        <div class="nm">cpu</div>
+        <div class="pill" id="pc"><svg viewBox="0 0 24 24"><path d="M12 3.5v9.2"/><path d="M12 16.8a4.3 4.3 0 1 0 0-8.6 4.3 4.3 0 0 0 0 8.6z"/></svg><span id="tc">—</span></div>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="ring">
+        <svg width="58" height="58" viewBox="0 0 58 58">
+          <circle cx="29" cy="29" r="24" stroke="rgba(138,182,255,.13)" stroke-width="5" fill="none"/>
+          <circle id="rg" cx="29" cy="29" r="24" stroke="#a78bfa" stroke-width="5" fill="none" stroke-linecap="round"
+            stroke-dasharray="150.8" stroke-dashoffset="150.8" transform="rotate(-90 29 29)"/>
+        </svg>
+        <div class="val"><b id="vg">—</b><i>%</i></div>
+      </div>
+      <div class="txt">
+        <div class="nm">gpu</div>
+        <div class="pill" id="pg"><svg viewBox="0 0 24 24"><path d="M12 3.5v9.2"/><path d="M12 16.8a4.3 4.3 0 1 0 0-8.6 4.3 4.3 0 0 0 0 8.6z"/></svg><span id="tg">—</span></div>
+      </div>
+    </div>
+
+    <div class="item">
+      <div class="ring">
+        <svg width="58" height="58" viewBox="0 0 58 58">
+          <circle cx="29" cy="29" r="24" stroke="rgba(138,182,255,.13)" stroke-width="5" fill="none"/>
+          <circle id="rm" cx="29" cy="29" r="24" stroke="#2ee6a8" stroke-width="5" fill="none" stroke-linecap="round"
+            stroke-dasharray="150.8" stroke-dashoffset="150.8" transform="rotate(-90 29 29)"/>
+        </svg>
+        <div class="val"><b id="vm">—</b><i>%</i></div>
+      </div>
+      <div class="txt">
+        <div class="nm">memória</div>
+        <div class="livre"><b id="fm">—</b>livres</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hint">toque para voltar · o app continua na bandeja do PC</div>
+</div>
+toque para voltar · o app continua na bandeja do PC</div>
+</div>
+
+<script>
+(function () {
+  function el(id) { return document.getElementById(id); }
+  function set(id, t) { var e = el(id); if (e) e.textContent = t; }
+  function um(v) { return (Math.round(v * 10) / 10).toFixed(1).replace('.', ','); }
+  function gb(b) { return um(b / 1073741824); }
+  function marca(id, pct) {
+    var b = el(id); if (!b) return;
+    b.className = pct > 0 && pct < 2 ? 'fraco' : '';
+  }
+  function arco(id, pct) {
+    var c = el(id); if (!c) return;
+    var r = parseFloat(c.getAttribute('r')), circ = 2 * Math.PI * r;
+    var p = pct > 0 && pct < 1 ? 1 : pct;            // 0,4% ainda aparece como um risco
+    c.setAttribute('stroke-dasharray', circ.toFixed(1));
+    c.setAttribute('stroke-dashoffset', (circ * (1 - p / 100)).toFixed(1));
+  }
+  function temp(pillId, txtId, v) {
+    var p = el(pillId), t = el(txtId);
+    if (!p) return;
+    if (typeof v !== 'number' || v <= 0) { p.style.display = 'none'; return; }
+    p.style.display = 'flex';
+    p.className = v >= 80 ? 'pill hot' : 'pill';
+    if (t) t.textContent = Math.round(v) + '\u00B0C';
+  }
+  function relogio() {
+    var d = new Date();
+    set('clock', d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }));
+    set('date', d.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' }));
+  }
+  function aplica(d) {
+    var cpu = d.cpu && typeof d.cpu.total === 'number' ? d.cpu.total : 0;
+    var gpu = d.gpu && typeof d.gpu.percent === 'number' ? d.gpu.percent : 0;
+    var mem = d.mem && typeof d.mem.percent === 'number' ? d.mem.percent : 0;
+    set('vc', Math.round(cpu)); marca('vc', cpu); arco('rc', cpu);
+    set('vg', Math.round(gpu)); marca('vg', gpu); arco('rg', gpu);
+    set('vm', Math.round(mem)); marca('vm', mem); arco('rm', mem);
+    if (d.mem && typeof d.mem.free === 'number') set('fm', gb(d.mem.free) + ' GB');
+    temp('pc', 'tc', d.temp ? d.temp.cpu : -1);
+    temp('pg', 'tg', d.temp ? d.temp.gpu : -1);
+  }
+  function busca() {
+    var x = new XMLHttpRequest();
+    x.open('GET', '/api/live?_=' + (+new Date()), true);
+    x.onreadystatechange = function () {
+      if (x.readyState === 4 && x.status === 200) { try { aplica(JSON.parse(x.responseText)); } catch (e) { } }
+    };
+    try { x.send(); } catch (e) { }
+  }
+  relogio(); busca();
+  setInterval(relogio, 1000); setInterval(busca, 2000);
+  document.body.addEventListener('click', function () { location.href = 'exemplos-descanso.html'; });
+  document.body.addEventListener('touchstart', function () { location.href = 'exemplos-descanso.html'; });
+})();
+</script>
+</body></html>

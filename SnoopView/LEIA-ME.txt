@@ -1,4 +1,4 @@
-Snoop View 3.4.7  ·  etapa 32
+Snoop View 3.4.8  ·  etapa 33
 
 O QUE VEM NESTE ZIP
   O programa completo do Snoop View: o SnoopView.exe, as bibliotecas que ele usa
@@ -15,6 +15,18 @@ PERFIS: IMPORTAR MAIS DE UM ARQUIVO
   Nada e apagado de vez: depois de importar, o botao vira "desfazer importacao"
   e devolve a lista exatamente como estava - inclusive a ordem. A contagem no
   alto da aba Perfis mostra "6 de 12", ou seja, quantos existem e quantos cabem.
+
+TELA DE DESCANSO: LEITURAS
+  Com o modo descanso ligado, ao lado do relogio aparecem tres colunas:
+
+    processador   uso em % (com o anel) e a temperatura
+    video         uso em % (com o anel) e a temperatura
+    memoria       uso em % (com o anel) e quanto esta livre
+
+  - o anel acompanha o uso e a cor segue a peca (azul, lilas, verde);
+  - a temperatura passa a vermelho acima de 80 graus;
+  - sensor que nao existe aparece como um traco, nunca como numero inventado;
+  - um toque na tela volta ao painel, e o app continua na bandeja.
 
 COMO USAR
   1. Extraia o zip em uma pasta fixa, por exemplo C:\SnoopView.

@@ -623,11 +623,28 @@
   #rest .rclock { font-size:84px; font-weight:200; letter-spacing:-3px; font-variant-numeric:tabular-nums;
     color:#f2f9ff; text-shadow:0 0 50px rgba(34,211,238,.2); }
   #rest .rdate { font-size:11px; letter-spacing:2.6px; text-transform:uppercase; color:var(--muted); margin-top:4px; }
-  #rest .rmetrics { display:flex; align-items:center; margin-top:34px; }
-  #rest .rm { display:flex; flex-direction:column; align-items:center; padding:0 30px; }
+  #rest .rmetrics { display:flex; align-items:flex-start; margin-top:26px; }
+  #rest .rm { display:flex; flex-direction:column; align-items:center; width:230px; }
   #rest .rm + .rm { border-left:1px solid rgba(138,182,255,.14); }
-  #rest .rm b { font-size:22px; font-weight:600; color:#eaf4ff; font-variant-numeric:tabular-nums; }
-  #rest .rm span { font-size:9px; letter-spacing:1.8px; text-transform:uppercase; color:var(--dim); margin-top:5px; }
+  #rest .rcap { font-size:9px; letter-spacing:2.2px; text-transform:uppercase; color:var(--dim); margin-bottom:12px; }
+  #rest .rring { position:relative; width:104px; height:104px; }
+  #rest .rring svg { display:block; }
+  #rest .rring circle { transition:stroke-dashoffset .6s ease; }
+  #rest .rval { position:absolute; top:0; left:0; right:0; bottom:0; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; }
+  #rest .rval b { font-size:30px; font-weight:600; color:#bff6ff; letter-spacing:-1px; font-variant-numeric:tabular-nums; }
+  #rest .rval b.fraco { color:var(--dim); font-size:26px; }
+  #rest .rval span { font-size:8px; letter-spacing:1.6px; text-transform:uppercase; color:var(--dim); margin-top:3px; }
+  #rest .rpill { display:flex; align-items:center; margin-top:12px; padding:6px 13px; border-radius:999px;
+    border:1px solid rgba(251,191,36,.35); background:rgba(251,191,36,.07); color:#fbbf24;
+    font-size:15px; font-weight:600; font-variant-numeric:tabular-nums; }
+  #rest .rpill svg { width:14px; height:14px; stroke:#fbbf24; fill:none; stroke-width:1.9; stroke-linecap:round; margin-right:7px; }
+  #rest .rpill.hot { border-color:rgba(255,107,107,.4); background:rgba(255,107,107,.08); color:#ff8f8f; }
+  #rest .rpill.hot svg { stroke:#ff8f8f; }
+  #rest .rpill.neutro { border-color:rgba(138,182,255,.22); background:rgba(138,182,255,.05);
+    font-size:12px; color:var(--muted); font-weight:400; }
+  #rest .rpill.neutro b { font-size:14px; font-weight:600; color:#dff3ff; }
+  #rest .rpill.neutro span { letter-spacing:0; text-transform:none; }
   #rest .rhint { position:absolute; bottom:26px; font-size:10px; letter-spacing:1.1px; color:#5f6f94; }
   #rest .rbrand { position:absolute; top:30px; display:flex; align-items:center; opacity:.55; }
   #rest .rbrand img { width:18px; height:18px; border-radius:6px; margin-right:8px; }
@@ -2588,9 +2605,42 @@
     <div class="rclock" id="r-clock">--:--</div>
     <div class="rdate" id="r-date">—</div>
     <div class="rmetrics">
-      <div class="rm"><b id="r-cpu">—</b><span>cpu</span></div>
-      <div class="rm"><b id="r-gpu">—</b><span>gpu</span></div>
-      <div class="rm"><b id="r-mem">—</b><span>ram</span></div>
+      <div class="rm">
+        <div class="rcap" data-t="processador">processador</div>
+        <div class="rring">
+          <svg width="104" height="104" viewBox="0 0 104 104" aria-hidden="true">
+            <circle cx="52" cy="52" r="46" stroke="rgba(138,182,255,.13)" stroke-width="7" fill="none"/>
+            <circle id="r-cpu-arc" cx="52" cy="52" r="46" stroke="#22d3ee" stroke-width="7" fill="none"
+              stroke-linecap="round" stroke-dasharray="289.0" stroke-dashoffset="289.0" transform="rotate(-90 52 52)"/>
+          </svg>
+          <div class="rval"><b id="r-cpu">—</b><span data-t="uso">uso</span></div>
+        </div>
+        <div class="rpill" id="r-cpu-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v9.2"/><path d="M12 16.8a4.3 4.3 0 1 0 0-8.6 4.3 4.3 0 0 0 0 8.6z"/></svg><span id="r-cpu-temp">—</span></div>
+      </div>
+      <div class="rm">
+        <div class="rcap" data-t="vídeo">vídeo</div>
+        <div class="rring">
+          <svg width="104" height="104" viewBox="0 0 104 104" aria-hidden="true">
+            <circle cx="52" cy="52" r="46" stroke="rgba(138,182,255,.13)" stroke-width="7" fill="none"/>
+            <circle id="r-gpu-arc" cx="52" cy="52" r="46" stroke="#a78bfa" stroke-width="7" fill="none"
+              stroke-linecap="round" stroke-dasharray="289.0" stroke-dashoffset="289.0" transform="rotate(-90 52 52)"/>
+          </svg>
+          <div class="rval"><b id="r-gpu">—</b><span data-t="uso">uso</span></div>
+        </div>
+        <div class="rpill" id="r-gpu-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5v9.2"/><path d="M12 16.8a4.3 4.3 0 1 0 0-8.6 4.3 4.3 0 0 0 0 8.6z"/></svg><span id="r-gpu-temp">—</span></div>
+      </div>
+      <div class="rm">
+        <div class="rcap" data-t="memória">memória</div>
+        <div class="rring">
+          <svg width="104" height="104" viewBox="0 0 104 104" aria-hidden="true">
+            <circle cx="52" cy="52" r="46" stroke="rgba(138,182,255,.13)" stroke-width="7" fill="none"/>
+            <circle id="r-mem-arc" cx="52" cy="52" r="46" stroke="#2ee6a8" stroke-width="7" fill="none"
+              stroke-linecap="round" stroke-dasharray="289.0" stroke-dashoffset="289.0" transform="rotate(-90 52 52)"/>
+          </svg>
+          <div class="rval"><b id="r-mem">—</b><span data-t="uso">uso</span></div>
+        </div>
+        <div class="rpill neutro" id="r-mem-pill"><b id="r-mem-free">—</b>&nbsp;<span data-t="livre">livre</span></div>
+      </div>
     </div>
     <div class="rbrand"><img src="logo-mark.png" alt=""><span>Snoop View</span></div>
     <div class="rhint">toque para voltar · o app continua na bandeja do PC</div>
@@ -2692,7 +2742,7 @@
     'oculto': 'hidden',
     'ligado': 'on',
     'desligado': 'off',
-    'em uso': 'in use',
+    'em uso': 'in use', 'uso': 'usage', 'livre': 'free',
     'usar': 'use',
     'frequência': 'frequency',
     'temperatura': 'temperature',
@@ -2799,7 +2849,7 @@
     'oculto': 'oculto',
     'ligado': 'encendido',
     'desligado': 'apagado',
-    'em uso': 'en uso',
+    'em uso': 'en uso', 'uso': 'uso', 'livre': 'libre',
     'usar': 'usar',
     'frequência': 'frecuencia',
     'temperatura': 'temperatura',
@@ -3892,7 +3942,7 @@
     profiles: { active: 'Padrão', seeded: 0, items: {} }
   };
   // ---------------- unidades (ETAPA 11) ----------------
-  var APP_VER = '3.4.7';
+  var APP_VER = '3.4.8';
 // as leituras continuam em °C e em bytes/s; a conversao acontece so na tela
   function tempMode() { return cfg.units && cfg.units.temp === 'f' ? 'f' : 'c'; }
   function tempVal(v) { return tempMode() === 'f' ? (v * 9 / 5 + 32) : v; }
@@ -6628,15 +6678,59 @@ function toggleWidget(k) {
   }
 
   /* ---------- modo descanso ---------- */
+  /* ETAPA 33: cada coluna mostra uso (anel + %) e a segunda leitura pedida:
+     CPU e GPU com temperatura, memória com quanto está livre. Sensor que não
+     existe aparece como "—", nunca como número inventado. */
+  function restRing(id, pct) {
+    var c = el(id); if (!c) return;
+    var p = typeof pct === 'number' && isFinite(pct) ? pct : 0;
+    if (p < 0) p = 0; if (p > 100) p = 100;
+    var circ = 2 * Math.PI * 46;
+    var vis = (p > 0 && p < 2) ? 2 : p;          // uso quase zero ainda aparece como um risco
+    c.setAttribute('stroke-dasharray', circ.toFixed(1));
+    c.setAttribute('stroke-dashoffset', (circ * (1 - vis / 100)).toFixed(1));
+  }
+  function restPct(id, pct) {
+    var b = el(id); if (!b) return;
+    var ok = typeof pct === 'number' && isFinite(pct) && pct >= 0;
+    b.textContent = ok ? NF.format(pct) + '%' : '—';
+    b.className = ok && pct < 2 ? 'fraco' : '';
+    restRing(id + '-arc', ok ? pct : 0);
+  }
+  /* ETAPA 33: o descanso tem escopo proprio (nao enxerga bytesTxt de outro bloco),
+     entao o "livre" e formatado aqui, do mesmo jeito do resto do painel.
+     Em GB sempre sai com uma casa ("17,0 GB"), para o numero nao ficar pulando. */
+  var RF1 = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  function restBytes(v) {
+    if (typeof v !== 'number' || !isFinite(v) || v <= 0) return '—';
+    if (v < 1048576) return NF.format(v / 1024) + ' KB';
+    if (v < 1073741824) return NF.format(v / 1048576) + ' MB';
+    return RF1.format(v / 1073741824) + ' GB';
+  }
+  function restTemp(pillId, txtId, v) {
+    var p = el(pillId), s = el(txtId); if (!p || !s) return;
+    if (typeof v !== 'number' || !isFinite(v) || v <= 0) {
+      p.style.visibility = 'hidden';
+      s.textContent = '—';
+      return;
+    }
+    p.style.visibility = 'visible';
+    p.className = v >= 80 ? 'rpill hot' : 'rpill';
+    s.textContent = NF.format(SVU.tempVal(v)) + ' ' + SVU.tempUnit();
+  }
   function paintRest() {
     if (!last) return;
     var d = last, now = new Date();
     el('r-clock').textContent = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
     var dt = now.toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long' });
     el('r-date').textContent = dt;
-    el('r-cpu').textContent = NF.format(d.cpu.total) + '%';
-    el('r-gpu').textContent = d.temp.gpu > 0 ? NF.format(SVU.tempVal(d.temp.gpu)) + '°' : '—';
-    el('r-mem').textContent = NF.format(d.mem.percent) + '%';
+    restPct('r-cpu', d.cpu ? d.cpu.total : null);
+    restPct('r-gpu', d.gpu ? d.gpu.percent : null);
+    restPct('r-mem', d.mem ? d.mem.percent : null);
+    restTemp('r-cpu-pill', 'r-cpu-temp', d.temp ? d.temp.cpu : null);
+    restTemp('r-gpu-pill', 'r-gpu-temp', d.temp ? d.temp.gpu : null);
+    var fr = el('r-mem-free');
+    if (fr) fr.textContent = restBytes(d.mem ? d.mem.free : null);
   }
   function setRest(on) {
     restOn = on;

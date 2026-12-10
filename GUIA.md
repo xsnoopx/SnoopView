@@ -443,6 +443,23 @@ cortado (medido nos dez cartões, nas três pontas).
 - Os textos do cartão entram no mesmo dicionário do resto do painel: português, inglês e
   espanhol.
 
+### Descanso com uso, temperatura e memória livre (Etapa 33 / 3.4.8)
+
+A tela de descanso mostrava só um número por peça — e o da GPU era a temperatura, o que deixava a
+tela sem dizer o que realmente importa quando o PC está trabalhando sozinho. Agora ela fica assim:
+
+| coluna | anel | embaixo do anel |
+| --- | --- | --- |
+| processador | uso em % | temperatura (âmbar, vermelha acima de 80 °C) |
+| vídeo | uso em % | temperatura (âmbar, vermelha acima de 80 °C) |
+| memória | uso em % | quanto está livre ("15,6 GB livre") |
+
+- o anel acompanha o uso em tempo real; uso muito baixo continua com o número visível, só mais discreto;
+- a temperatura respeita a unidade escolhida em Configurações (°C ou °F);
+- peça sem sensor aparece como **—**, nunca com um número inventado;
+- os rótulos mudam de idioma com o painel (processador / processor / procesador);
+- um toque na tela continua voltando ao painel, e nada disso interfere no modo descanso por tempo.
+
 ### Importar perfis quando não há vaga (Etapa 32 / 3.4.7)
 
 Importar um arquivo de perfis podia terminar em "arquivo recusado: o arquivo tem 7 perfis e só há
